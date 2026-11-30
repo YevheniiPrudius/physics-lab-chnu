@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Зародкоутворення · стохастична модель · лабораторія</title>
+<!-- meta:start -->
+<meta name="description" content="Подолання енергетичного бар&#x27;єру: критичний зародок, формула Зельдовича, точна кінетика Беккера–Дерінга.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Зародкоутворення · стохастична модель · лабораторія">
+<meta property="og:description" content="Подолання енергетичного бар&#x27;єру: критичний зародок, формула Зельдовича, точна кінетика Беккера–Дерінга.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/models/model-4_1-nucleation.html">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/models/model-4_1-nucleation.css">
+</head>
+<body>
+<div class="app">
+
+<nav class="top-nav">
+  <a class="home-link" href="../index.html" aria-label="Повернутися на головну сторінку">← На головну</a>
+  <div class="top-nav-tabs" aria-label="Перемикання сторінок моделі">
+    <button id="tab-sim" class="active" data-page="sim"><span class="nav-title">Симуляція</span></button>
+    <button id="tab-docs" data-page="docs"><span class="nav-title">Документація</span></button>
+  </div>
+</nav>
+
+<div class="page active" id="page-sim">
+
+<header>
+  <div class="title-block">
+    <h1>Зародкоутворення · <em>стохастична модель</em></h1>
+    <p class="subtitle">ІНТЕРАКТИВНА ЛАБОРАТОРІЯ · КЛАСИЧНА ТЕОРІЯ ЗАРОДЖЕННЯ · БАР'ЄР І КРИТИЧНИЙ РОЗМІР · ЛАНЦЮГ БЕККЕРА–ДЕРІНГА · ФОРМУЛА ЗЕЛЬДОВИЧА</p>
+  </div>
+  <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusLabel">PAUSE</span></div>
+</header>
+
+<div class="panels">
+
+  <div class="panel spin-panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">i.</span>енергетичний ландшафт і кластери</div>
+      <div class="panel-header-right">
+        <div class="legend">
+          <span class="legend-item" data-info="obs_dG"><span class="legend-swatch" style="background:#0066cc;"></span>ΔG(n)</span>
+          <span class="legend-item" data-info="obs_walk"><span class="legend-swatch" style="background:#c2410c;border-radius:50%;"></span>кластери</span>
+          <span class="legend-item" data-info="obs_nstar"><span class="legend-swatch" style="background:transparent;border-top:2px dashed #1d8348;height:0;"></span>n*</span>
+        </div>
+        <button class="icon-btn" id="pngMainBtn">↓ PNG</button>
+      </div>
+    </div>
+    <canvas class="spin-canvas" id="mainCanvas" style="height:420px;"></canvas>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">ii.</span>керування</div></div>
+      <div class="panel-body">
+        <div class="button-row">
+          <button class="primary" id="startBtn">▶ Старт</button>
+          <button id="pauseBtn">‖ Пауза</button>
+          <button class="danger" id="resetBtn">↻ Скинути</button>
+          <button id="csvBtn">↓ CSV</button>
+        </div>
+        <div class="select-group" style="margin-top:14px;"><label>Розмірність зародка</label><div id="dimMount"></div></div>
+        <p class="mode-note" id="modeNote"></p>
+        <div class="controls-grid" style="margin-top:18px;">
+          <div>
+            <div class="slider-block" id="blk_dmu">
+              <div class="slider-label"><span class="name" data-info="dmu">Δ<span class="greek">μ</span> · рушійна сила, k<sub>B</sub>T</span><span class="value" id="dmu_val">0.30</span></div>
+              <input type="range" id="dmu_slider" min="0.08" max="1.2" step="0.01" value="0.3">
+            </div>
+            <div class="slider-block" id="blk_B">
+              <div class="slider-label"><span class="name" data-info="B">B · поверхнева енергія</span><span class="value" id="B_val">3.0</span></div>
+              <input type="range" id="B_slider" min="0.5" max="8" step="0.1" value="3">
+            </div>
+            <div class="slider-block" id="blk_k0">
+              <div class="slider-label"><span class="name" data-info="k0">k<sub>0</sub> · частота приєднання</span><span class="value" id="k0_val">1.0</span></div>
+              <input type="range" id="k0_slider" min="0.2" max="5" step="0.1" value="1">
+            </div>
+          </div>
+          <div>
+            <div class="slider-block" id="blk_walkers">
+              <div class="slider-label"><span class="name" data-info="walkers">майданчиків (кластерів)</span><span class="value" id="walkers_val">300</span></div>
+              <input type="range" id="walkers_slider" min="20" max="2000" step="20" value="300">
+            </div>
+            <div class="slider-block" id="blk_speed">
+              <div class="slider-label"><span class="name" data-info="speed">швидкість часу</span><span class="value" id="speed_val">1×</span></div>
+              <input type="range" id="speed_slider" min="0" max="6" step="1" value="3">
+            </div>
+          </div>
+        </div>
+        <div class="progress-line" id="progressLine">—</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iii.</span>спостереження</div></div>
+      <div class="panel-body">
+        <div class="stat-grid">
+          <div class="stat accent"><div class="label"><span class="sym">t</span>модельний час</div><div class="value" id="st_t">0</div></div>
+          <div class="stat accent"><div class="label"><span class="sym">N</span>подій зародження</div><div class="value" id="st_events">0</div></div>
+          <div class="stat"><div class="label"><span class="sym">n</span>* критичний розмір</div><div class="value" id="st_nstar">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">ΔG</span>* бар'єр, k<sub>B</sub>T</div><div class="value" id="st_barrier">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">n</span><sub>max</sub> найбільший кластер</div><div class="value" id="st_nmax">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">Z</span> множник Зельдовича</div><div class="value sm" id="st_Z">—</div></div>
+
+          <div class="stat-group-title">швидкість зародження на один майданчик</div>
+          <div class="stat"><div class="label"><span class="sym">J</span><sub>sim</sub> симуляція</div><div class="value sm" id="st_Jsim">—</div></div>
+          <div class="stat exact"><div class="label"><span class="sym">1/τ</span> точна теорія ланцюга</div><div class="value sm" id="st_Jth">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">J</span><sub>БД</sub> потік Беккера–Дерінга</div><div class="value sm" id="st_Jbd">—</div></div>
+          <div class="stat exact"><div class="label"><span class="sym">J</span><sub>CNT</sub> формула Зельдовича</div><div class="value sm" id="st_Jcnt">—</div></div>
+        </div>
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--text-mute);line-height:1.75;" id="st_extra">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">iv.</span>траєкторії <span style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· n(t)</span></div>
+        <div class="panel-header-right"><button class="icon-btn" id="pngTrajBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="graph-canvas" id="trajGraph" style="height:300px;"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">v.</span>розподіл розмірів <span style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· N(n)</span></div>
+        <div class="panel-header-right">
+          <div class="legend">
+            <span class="legend-item" data-info="obs_dist"><span class="legend-swatch" style="background:#0066cc;"></span>симуляція</span>
+            <span class="legend-item" data-info="obs_eq"><span class="legend-swatch" style="background:transparent;border-top:2px dashed #1d8348;height:0;"></span>e<sup>−ΔG/kT</sup></span>
+          </div>
+          <button class="icon-btn" id="pngDistBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="distGraph" style="height:300px;"></canvas>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">vi.</span>залежність від рушійної сили та перевірка</div>
+      <div class="panel-header-right">
+        <div class="view-toggle" id="scanToggle">
+          <button data-view="J" class="active">J(Δμ)</button>
+          <button data-view="arr">ln J від 1/Δμ<sup>d−1</sup></button>
+          <button data-view="p">p(n)</button>
+        </div>
+        <button class="icon-btn" id="clearPtsBtn">очистити точки</button>
+        <button class="icon-btn" id="pngScanBtn">↓ PNG</button>
+      </div>
+    </div>
+    <div class="panel-body" style="padding:14px 18px 0;">
+      <table class="params" style="width:100%;font-size:12.5px;">
+        <thead><tr><th>величина</th><th>виміряно</th><th>теорія</th><th>зміст</th></tr></thead>
+        <tbody id="checkBody"><tr><td colspan="4">запустіть симуляцію</td></tr></tbody>
+      </table>
+    </div>
+    <canvas class="graph-canvas" id="scanGraph" style="height:320px;"></canvas>
+    <div class="panel-body" style="padding:10px 18px 14px;font-size:11.5px;color:var(--text-mute);line-height:1.6;" id="scanCaption"></div>
+  </div>
+
+</div>
+</div>
+
+<div class="page" id="page-docs">
+  <div class="docs-layout">
+    <aside class="docs-toc">
+      <div class="docs-toc-title">Зміст</div>
+      <ul class="docs-toc-list" id="docsTocList">
+        <li><a href="#sec-why"><span class="roman">i.</span>Чому є бар'єр</a></li>
+        <li><a href="#sec-cnt"><span class="roman">ii.</span>Критичний зародок</a></li>
+        <li><a href="#sec-chain"><span class="roman">iii.</span>Ланцюг Беккера–Дерінга</a></li>
+        <li><a href="#sec-rate"><span class="roman">iv.</span>Швидкість зародження</a></li>
+        <li><a href="#sec-sim"><span class="roman">v.</span>Як це змодельовано</a></li>
+        <li><a href="#sec-obs"><span class="roman">vi.</span>Що вимірюється</a></li>
+        <li><a href="#sec-exp"><span class="roman">vii.</span>Досліди</a></li>
+        <li><a href="#sec-params"><span class="roman">viii.</span>Параметри</a></li>
+        <li><a href="#sec-limits"><span class="roman">ix.</span>Обмеження</a></li>
+        <li><a href="#sec-refs"><span class="roman">x.</span>Джерела</a></li>
+      </ul>
+    </aside>
+    <article class="docs-content">
+      <h1>Зародкоутворення · <em>стохастична модель</em></h1>
+      <p class="lede">Нова фаза може бути термодинамічно вигідною і все одно не виникати: виграш пропорційний об'єму зародка, а програш — площі його поверхні, тож малі зародки невигідні, і система мусить випадково подолати енергетичний бар'єр. Вершина цього бар'єра відповідає критичному розміру: менші кластери радше розчиняються, більші — ростуть. Модель 3.1 приймала швидкість появи зародків як заданий параметр, тут вона виводиться. Симуляція трактує розмір кластера як випадкове блукання з приєднанням і відривом окремих атомів, вимірює стаціонарний потік через бар'єр і звіряє його з точним розв'язком відповідного ланцюга рівнянь та з класичною наближеною формулою.</p>
+
+      <section id="sec-why">
+        <h2><span class="roman">i.</span>Чому зародження має бар'єр</h2>
+        <p>Хай нова фаза вигідніша за стару на Δμ у розрахунку на частинку. Здавалося б, перетворення має початися одразу. Але кластер має межу, а межа коштує енергії. Для кластера з n частинок:</p>
+        <div class="formula-block" data-tex="\Delta G(n) = -\Delta\mu\, n + B\, n^{(d-1)/d}"><span class="formula-fallback">ΔG(n) = −Δμ·n + B·n^((d−1)/d)</span></div>
+        <p>Перший доданок — виграш об'єму, він росте лінійно. Другий — програш на поверхні: у двовимірному випадку периметр ∝ √n, у тривимірному площа ∝ n<sup>2/3</sup>. На малих n перемагає поверхня, на великих — об'єм. Між ними максимум, і це бар'єр.</p>
+        <p class="muted">Коефіцієнт B зібраний з поверхневої енергії σ та об'єму на частинку: у 2D B = 2σ√(πa), у 3D B = (36π)<sup>1/3</sup>σa<sup>2/3</sup>. У моделі він задається безпосередньо, щоб не плодити зайвих величин. Усі енергії — в одиницях k<sub>B</sub>T.</p>
+      </section>
+
+      <section id="sec-cnt">
+        <h2><span class="roman">ii.</span>Критичний зародок</h2>
+        <p>Умова dΔG/dn = 0 дає критичний розмір і висоту бар'єра:</p>
+        <div class="formula-block" data-tex="d=2:\quad n^{*} = \Bigl(\frac{B}{2\Delta\mu}\Bigr)^{2},\qquad \Delta G^{*} = \frac{B^{2}}{4\Delta\mu}"><span class="formula-fallback">2D: n* = (B/2Δμ)², ΔG* = B²/4Δμ</span></div>
+        <div class="formula-block" data-tex="d=3:\quad n^{*} = \Bigl(\frac{2B}{3\Delta\mu}\Bigr)^{3},\qquad \Delta G^{*} = \frac{4B^{3}}{27\,\Delta\mu^{2}}"><span class="formula-fallback">3D: n* = (2B/3Δμ)³, ΔG* = 4B³/27Δμ²</span></div>
+        <p>Звідси головний практичний висновок: бар'єр різко падає з ростом рушійної сили, у 3D як 1/Δμ². Оскільки швидкість входить в експоненту, невелике збільшення переохолодження змінює швидкість зародження на порядки.</p>
+        <div class="callout">Критичний зародок не «стабільний» і не «нестабільний» — він у нестійкій рівновазі. Формально це означає, що ймовірність вирости для нього дорівнює приблизно ½. Модель це перевіряє: вигляд «p(n)» на панелі vi показує точно пораховану ймовірність дорости, і в точці n* вона справді близька до 0.5.</div>
+      </section>
+
+      <section id="sec-chain">
+        <h2><span class="roman">iii.</span>Ланцюг Беккера–Дерінга</h2>
+        <p>Кластер росте й розчиняється по одній частинці, тобто його розмір — це марковський процес народження–загибелі:</p>
+        <div class="formula-block" data-tex="k_{+}(n) = k_0\, n^{(d-1)/d},\qquad k_{-}(n) = k_{+}(n-1)\,e^{\,\Delta G(n)-\Delta G(n-1)}"><span class="formula-fallback">k₊(n) = k₀·n^((d−1)/d);  k₋(n) = k₊(n−1)·exp(ΔG(n) − ΔG(n−1))</span></div>
+        <p>Приєднання пропорційне поверхні кластера. Швидкість відриву не задається окремо: вона випливає з <em class="acc">детального балансу</em>, тобто з умови, що в рівновазі розподіл має бути больцманівським:</p>
+        <div class="formula-block" data-tex="k_{+}(n-1)\,N_{\text{eq}}(n-1) = k_{-}(n)\,N_{\text{eq}}(n),\qquad N_{\text{eq}}(n) \propto e^{-\Delta G(n)/k_BT}"><span class="formula-fallback">k₊(n−1)·N_eq(n−1) = k₋(n)·N_eq(n),  N_eq(n) ∝ exp(−ΔG(n)/k_BT)</span></div>
+        <p>Саме тому модель не має жодного підігнаного параметра для розчинення: уся кінетика визначається термодинамікою ΔG(n) і однією частотою k₀.</p>
+      </section>
+
+      <section id="sec-rate">
+        <h2><span class="roman">iv.</span>Швидкість зародження: три рівні опису</h2>
+        <h3><span class="num">1.</span>Точний потік ланцюга</h3>
+        <p>Для стаціонарного стану з джерелом при n = 1 і стоком при великому n потік дорівнює</p>
+        <div class="formula-block" data-tex="J_{\text{БД}} = \Bigl[\sum_{n=1}^{M-1}\frac{1}{k_{+}(n)\,N_{\text{eq}}(n)}\Bigr]^{-1}"><span class="formula-fallback">J = [Σ 1/(k₊(n)·N_eq(n))]⁻¹</span></div>
+        <h3><span class="num">2.</span>Формула Зельдовича</h3>
+        <p>Якщо бар'єр високий, сума набирається майже цілком поблизу n*, і її можна взяти методом перевалу:</p>
+        <div class="formula-block" data-tex="J_{\text{CNT}} = Z\,k_{+}(n^{*})\,e^{-\Delta G^{*}/k_BT},\qquad Z = \sqrt{\frac{|\Delta G''(n^{*})|}{2\pi k_BT}}"><span class="formula-fallback">J = Z·k₊(n*)·exp(−ΔG*/k_BT),  Z = √(|ΔG''(n*)|/2πk_BT)</span></div>
+        <p>Множник Зельдовича Z враховує, що навіть надкритичні зародки можуть випадково розчинитися: він дорівнює приблизно 0.01–0.1 і показує, наскільки «розмита» вершина бар'єра.</p>
+        <h3><span class="num">3.</span>Середній час очікування</h3>
+        <p>Симуляція вимірює не потік, а час до першої події для окремого кластера. Для ланцюга з відбивною межею при n = 1 він теж рахується точно:</p>
+        <div class="formula-block" data-tex="\tau = \sum_{n=1}^{M-1}\frac{1}{k_{+}(n)N_{\text{eq}}(n)}\sum_{m=1}^{n}N_{\text{eq}}(m)"><span class="formula-fallback">τ = Σ_n [1/(k₊(n)N_eq(n))] · Σ_{m≤n} N_eq(m)</span></div>
+        <p>Саме 1/τ і є тією величиною, з якою треба порівнювати виміряну швидкість. Панель iii показує всі три числа поруч, тож видно і те, що симуляція відтворює теорію, і те, наскільки наближення Зельдовича близьке до точного потоку.</p>
+      </section>
+
+      <section id="sec-sim">
+        <h2><span class="roman">v.</span>Як це змодельовано</h2>
+        <ol class="steps">
+          <li><b>Незалежні майданчики.</b> Моделюється кілька сотень кластерів одночасно. Кожен стартує з n = 1 і живе своїм життям.</li>
+          <li><b>Точний алгоритм Гіллеспі.</b> Для стану n повна швидкість R = k₊ + k₋; час до наступної події береться з експоненційного розподілу, напрямок — з імовірностями k₊/R і k₋/R. Це точний розіграш марковського ланцюга, без дискретизації часу.</li>
+          <li><b>Межі.</b> При n = 1 відрив нікуди не веде, тому межа відбивна. Досягнення n<sub>abs</sub> ≈ 3n* зараховується як подія зародження, після чого майданчик починає з n = 1.</li>
+          <li><b>Вимірювання.</b> Швидкість J = події / сумарний час; похибка ≈ 1/√(кількість подій), бо події пуассонівські. Розподіл розмірів — це частка часу, проведеного в кожному n.</li>
+        </ol>
+      </section>
+
+      <section id="sec-obs">
+        <h2><span class="roman">vi.</span>Що вимірюється</h2>
+        <ul class="bullet-list">
+          <li><b>Ландшафт з кластерами.</b> Кожна точка — кластер на своєму місці кривої ΔG(n). Видно, що переважна більшість товчеться біля n = 1.</li>
+          <li><b>Траєкторії n(t).</b> Випадкове блукання: довгі невдалі спроби і рідкісний успішний прорив за n*.</li>
+          <li><b>Розподіл розмірів.</b> Для підкритичних n він збігається з больцманівським exp(−ΔG/k<sub>B</sub>T). Поблизу n* симуляція йде нижче: частина кластерів вибуває через поглинальну межу, і саме це відхилення кількісно описує множник Зельдовича.</li>
+          <li><b>J(Δμ).</b> Точний потік і формула Зельдовича як криві, точки симуляцій накопичуються після кожного прогону.</li>
+          <li><b>ln J від 1/Δμ<sup>d−1</sup>.</b> Класичний спосіб обробки експерименту: нахил прямої дає поверхневу енергію.</li>
+          <li><b>p(n).</b> Імовірність дорости до межі раніше, ніж повернутися до n = 1.</li>
+        </ul>
+      </section>
+
+      <section id="sec-exp">
+        <h2><span class="roman">vii.</span>Досліди</h2>
+        <ul class="bullet-list">
+          <li><b>Експоненційна чутливість.</b> Δμ = 0.25, потім 0.35 при B = 3. Бар'єр падає з 9 до 6.4 k<sub>B</sub>T, а швидкість зростає приблизно в 10 разів.</li>
+          <li><b>Межа застосовності CNT.</b> Поставте великий Δμ, щоб n* став порядку 3–5. Відношення J<sub>Зельдовича</sub>/J<sub>точне</sub> помітно відхилиться від одиниці: наближення перевалу не працює, коли бар'єр низький і «широкий» лише на кілька частинок.</li>
+          <li><b>Критичний зародок.</b> Вигляд «p(n)»: переконайтеся, що p(n*) ≈ 0.5 для різних Δμ і для обох розмірностей.</li>
+          <li><b>Роль частоти приєднання.</b> Подвойте k₀: усі швидкості зростуть удвічі, а бар'єр, критичний розмір і розподіл не зміняться. Кінетика і термодинаміка розділені.</li>
+          <li><b>2D проти 3D.</b> При однакових Δμ і B у 3D бар'єр вищий, а залежність від Δμ різкіша.</li>
+          <li><b>Пряма Арреніуса.</b> Зберіть 4–5 точок при різних Δμ і перемкніть на «ln J від 1/Δμ»: точки лягають на пряму.</li>
+        </ul>
+      </section>
+
+      <section id="sec-params">
+        <h2><span class="roman">viii.</span>Параметри</h2>
+        <table class="params">
+          <thead><tr><th>параметр</th><th>діапазон</th><th>зміст</th></tr></thead>
+          <tbody>
+            <tr><td>Δμ</td><td>0.08 – 1.2 k<sub>B</sub>T</td><td>Виграш вільної енергії на частинку, тобто міра переохолодження.</td></tr>
+            <tr><td>B</td><td>0.5 – 8</td><td>Поверхневий доданок; разом із Δμ задає бар'єр.</td></tr>
+            <tr><td>k₀</td><td>0.2 – 5</td><td>Частота приєднання на одиницю поверхні; задає масштаб часу.</td></tr>
+            <tr><td>майданчиків</td><td>20 – 2000</td><td>Скільки незалежних кластерів моделюється одночасно.</td></tr>
+            <tr><td>швидкість часу</td><td>1 – 10 000</td><td>Скільки одиниць часу минає за секунду анімації.</td></tr>
+            <tr><td>d</td><td>2 або 3</td><td>Розмірність зародка.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="sec-limits">
+        <h2><span class="roman">ix.</span>Обмеження</h2>
+        <ul class="bullet-list">
+          <li><b>Капілярне наближення.</b> Поверхнева енергія вважається такою ж, як у плоскої межі, хоча критичний зародок часто складається з десятків частинок. Це головне джерело похибки CNT, через яке експериментальні швидкості інколи відрізняються від теорії на порядки.</li>
+          <li><b>Сферичний (круглий) зародок.</b> Форма не оптимізується, анізотропія поверхневої енергії не врахована.</li>
+          <li><b>Одна змінна.</b> Стан кластера описується лише його розміром. Реально важливі ще форма, склад і структура, а для сплавів шлях через бар'єр може бути двовимірним.</li>
+          <li><b>Немає взаємодії.</b> Майданчики незалежні: кластери не конкурують за речовину і не змінюють пересичення. Виснаження розчину — це вже тема 03 і 04.</li>
+          <li><b>Однорідне зародження.</b> На стінках, домішках і дефектах бар'єр менший через змочування; гетерогенне зародження в моделі не розглядається.</li>
+        </ul>
+      </section>
+
+      <section id="sec-refs">
+        <h2><span class="roman">x.</span>Джерела</h2>
+        <ol class="ref-list">
+          <li>R. Becker, W. Döring, <em>Kinetische Behandlung der Keimbildung in übersättigten Dämpfen</em>, Ann. Phys. <b>416</b>, 719 (1935). <a href="https://doi.org/10.1002/andp.19354160806" target="_blank" rel="noopener">doi:10.1002/andp.19354160806</a>
+            <span class="why">Кінетична теорія зародження як ланцюг приєднань і відривів — основа цієї моделі.</span></li>
+          <li>Я. Б. Зельдович, <em>К теории образования новой фазы. Кавитация</em>, ЖЭТФ <b>12</b>, 525 (1942).
+            <span class="why">Стаціонарний потік через бар'єр і множник Z, що враховує зворотне розчинення.</span></li>
+          <li>M. Volmer, A. Weber, <em>Keimbildung in übersättigten Gebilden</em>, Z. Phys. Chem. <b>119</b>, 277 (1926).
+            <span class="why">Перше формулювання критичного зародка й бар'єра.</span></li>
+          <li>D. Kashchiev, <em>Nucleation: Basic Theory with Applications</em>, Butterworth-Heinemann (2000).
+            <span class="why">Сучасний підручник: вивід усіх формул цієї сторінки, зокрема точного потоку й часу очікування.</span></li>
+          <li>K. F. Kelton, A. L. Greer, <em>Nucleation in Condensed Matter</em>, Pergamon (2010).
+            <span class="why">Застосування до кристалізації розплавів і стекол, порівняння теорії з експериментом.</span></li>
+          <li>D. T. Gillespie, <em>Exact stochastic simulation of coupled chemical reactions</em>, J. Phys. Chem. <b>81</b>, 2340 (1977). <a href="https://doi.org/10.1021/j100540a008" target="_blank" rel="noopener">doi:10.1021/j100540a008</a>
+            <span class="why">Алгоритм точного розіграшу марковського процесу, використаний у симуляції.</span></li>
+          <li>P. G. Debenedetti, <em>Metastable Liquids: Concepts and Principles</em>, Princeton University Press (1996).
+            <span class="why">Метастабільність, межа стійкості та місце класичної теорії зародження серед інших підходів.</span></li>
+          <li>G. M. Torrie, J. P. Valleau — про межі капілярного наближення див. огляд: R. P. Sear, <em>Nucleation: theory and applications to protein solutions and colloidal suspensions</em>, J. Phys.: Condens. Matter <b>19</b>, 033101 (2007). <a href="https://doi.org/10.1088/0953-8984/19/3/033101" target="_blank" rel="noopener">doi:10.1088/0953-8984/19/3/033101</a>
+            <span class="why">Де і чому класична теорія помиляється, і які поправки застосовують.</span></li>
+        </ol>
+      </section>
+    </article>
+  </div>
+</div>
+
+</div>
+<script src="../js/models/model-4_1-nucleation.js"></script>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ефект Кіркендала · лабораторія</title>
+<!-- meta:start -->
+<meta name="description" content="Сплав A–B з вакансіями у 2D і 3D: зсув маркерів x_K ∝ √t, стоки вакансій, рівняння Даркена і вітер вакансій Меннінга, режим Нернста–Планка.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Ефект Кіркендала · лабораторія">
+<meta property="og:description" content="Сплав A–B з вакансіями у 2D і 3D: зсув маркерів x_K ∝ √t, стоки вакансій, рівняння Даркена і вітер вакансій Меннінга, режим Нернста–Планка.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/models/model-6_2-kirkendall.html">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/models/model-6_2-kirkendall.css">
+</head>
+<body>
+<div class="app">
+<nav class="top-nav">
+  <a class="home-link" href="../index.html" aria-label="Повернутися на головну сторінку">← На головну</a>
+  <div class="top-nav-tabs" aria-label="Перемикання сторінок моделі">
+    <button id="tab-sim" class="active" data-page="sim"><span class="nav-title">Симуляція</span></button>
+    <button id="tab-docs" data-page="docs"><span class="nav-title">Документація</span></button>
+  </div>
+</nav>
+
+<div class="page active" id="page-sim">
+
+<header>
+  <div class="title-block">
+    <h1>Ефект Кіркендала · <em>власні коефіцієнти дифузії, стоки вакансій і зсув маркерів</em></h1>
+    <p class="subtitle">ІНТЕРАКТИВНА ЛАБОРАТОРІЯ · ВИПАДКОВИЙ СПЛАВ A–B З ВАКАНСІЯМИ · v = (D<sub>A</sub> − D<sub>B</sub>)∂x<sub>A</sub>/∂x · D̃ = x<sub>B</sub>D<sub>A</sub> + x<sub>A</sub>D<sub>B</sub> · ВІТЕР ВАКАНСІЙ МЕННІНГА · РЕЖИМ НЕРНСТА–ПЛАНКА</p>
+  </div>
+  <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusLabel">PAUSE</span></div>
+</header>
+
+<div class="panels">
+
+  <div class="panel spin-panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">i.</span><span id="latTitle">ґратка</span> <span id="latSub" style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;"></span></div>
+      <div class="panel-header-right">
+        <div class="view-toggle" id="latView" hidden><button data-v="vol" class="active">Об'єм</button><button data-v="slice">Шар</button></div>
+        <div class="walk-legend" id="latLegend"></div>
+        <label class="walk-legend" style="cursor:pointer;"><input type="checkbox" id="showEvents" checked style="accent-color:var(--accent);"> події стоків</label>
+        <button class="icon-btn" id="pngLatBtn">↓ PNG</button>
+      </div>
+    </div>
+    <div class="lat-stage" id="latStage">
+      <canvas class="spin-canvas" id="latCanvas" style="height:520px;"></canvas>
+      <canvas class="spin-canvas vol-canvas" id="volCanvas" style="height:440px;" hidden></canvas>
+      <canvas class="vol-overlay" id="volOverlay" hidden></canvas>
+    </div>
+    <div class="vol-bar" id="volBar" hidden>
+      <span class="vol-bar-label">суцільні</span>
+      <div class="view-toggle" id="volShow">
+        <button data-v="A" class="active">A</button><button data-v="B">B</button><button data-v="both">усі</button><button data-v="vac">лише вакансії</button>
+      </div>
+      <span class="vol-bar-note" id="volNote"></span>
+      <label class="vol-bar-auto"><input type="checkbox" id="volAuto" style="accent-color:var(--accent);"> обертати</label>
+    </div>
+    <div class="vol-bar" id="sliceBar" hidden>
+      <span class="vol-bar-label">шар</span>
+      <input type="range" id="z_slider" min="0" max="15" step="1" value="0" style="flex:1;max-width:260px;">
+      <span class="vol-bar-note" id="sliceNote">z = 0</span>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">ii.</span>керування</div></div>
+      <div class="panel-body">
+        <div class="button-row">
+          <button class="primary" id="startBtn">▶ Старт</button>
+          <button id="pauseBtn">‖ Пауза</button>
+          <button class="danger" id="resetBtn">↻ Скинути</button>
+          <button id="csvBtn">↓ CSV</button>
+        </div>
+        <label class="endless-card" id="endlessCard"><input type="checkbox" id="endless" class="endless-switch"><span class="endless-text"><b>Без зупинки</b><span>рахувати й після рекомендованої межі t<sub>max</sub>, доки не натиснуто «Пауза»</span></span></label>
+        <div class="select-group" style="margin-top:14px;"><label>Сценарій</label><div id="scenMount"></div></div>
+
+        <div class="controls-grid" style="margin-top:18px;">
+          <div>
+            <div class="select-group"><label>Вимірність</label>
+              <div id="dimMount"></div>
+            </div>
+            <div class="select-group"><label>Початок</label>
+              <div id="startMount"></div>
+            </div>
+            <div class="slider-block" id="blk_ratio">
+              <div class="slider-label"><span class="name" data-info="ratio"><span class="greek">ν</span><sub>A</sub>/<span class="greek">ν</span><sub>B</sub> · відношення частот</span><span class="value" id="ratio_val">10</span></div>
+              <input type="range" id="ratio_slider" min="0" max="7" step="1" value="4" data-lo="1" data-hi="100">
+            </div>
+            <div class="slider-block" id="blk_k">
+              <div class="slider-label"><span class="name" data-info="k">k · потужність стоків</span><span class="value" id="k_val">0.005</span></div>
+              <input type="range" id="k_slider" min="0" max="7" step="1" value="5" data-lo="0" data-hi="0.02">
+            </div>
+            <div class="slider-block" id="blk_L">
+              <div class="slider-label"><span class="name" data-info="L">L<sub>x</sub> · довжина зразка</span><span class="value" id="L_val">128</span></div>
+              <input type="range" id="L_slider" min="0" max="4" step="1" value="2" data-lo="64" data-hi="192">
+            </div>
+          </div>
+          <div>
+            <div class="slider-block" id="blk_cV">
+              <div class="slider-label"><span class="name" data-info="cV"><span class="greek">c</span><sub>V</sub> · рівноважна частка вакансій</span><span class="value" id="cV_val">0.020</span></div>
+              <input type="range" id="cV_slider" min="0.001" max="0.05" step="0.001" value="0.02">
+            </div>
+            <div class="slider-block" id="blk_xA">
+              <div class="slider-label"><span class="name" data-info="xA">x<sub>A</sub> · частка атомів A у сплаві</span><span class="value" id="xA_val">0.50</span></div>
+              <input type="range" id="xA_slider" min="0.02" max="0.98" step="0.01" value="0.5">
+            </div>
+          </div>
+        </div>
+        <div class="time-controls">
+          <div class="slider-block" id="blk_speed">
+            <div class="slider-label"><span class="name" data-info="speed">швидкість часу</span><span class="value" id="speed_val">1×</span></div>
+            <input type="range" id="speed_slider" min="0" max="6" step="1" value="3" data-lo="0.15×" data-hi="8×">
+          </div>
+        </div>
+        <div class="progress-line" id="progressLine">—</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iii.</span>спостереження</div></div>
+      <div class="panel-body">
+        <div class="stat-grid" id="statGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">iv.</span><span id="profTitle">профіль</span></div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="profToggle"><button data-v="x" class="active">x<sub>A</sub>(x)</button><button data-v="v">c<sub>V</sub>(x)</button></div>
+          <button class="icon-btn" id="pngProfBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="profGraph" style="height:310px;"></canvas>
+      <div class="legend graph-legend" id="profLegend"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">v.</span><span id="kinTitle">кінетика</span></div>
+        <div class="panel-header-right"><button class="icon-btn" id="pngKinBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="graph-canvas" id="kinGraph" style="height:310px;"></canvas>
+      <div class="legend graph-legend" id="kinLegend"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">vi.</span><span id="dTitle">коефіцієнти дифузії</span></div>
+      <div class="panel-header-right"><button class="icon-btn" id="pngDBtn">↓ PNG</button></div>
+    </div>
+    <canvas class="graph-canvas" id="dGraph" style="height:280px;"></canvas>
+    <div class="legend graph-legend" id="dLegend"></div>
+    <div class="panel-body" style="padding:14px 18px 6px;">
+      <table class="check-table">
+        <thead><tr><th>перевірка</th><th>виміряно</th><th>теорія</th><th>зміст</th></tr></thead>
+        <tbody id="checkBody"><tr><td colspan="4">—</td></tr></tbody>
+      </table>
+    </div>
+    <div class="panel-body" style="padding:6px 18px 14px;font-size:11.5px;color:var(--text-mute);line-height:1.6;" id="checkCaption"></div>
+  </div>
+
+</div>
+</div>
+
+<div class="page" id="page-docs">
+  <div class="docs-layout">
+    <aside class="docs-toc">
+      <div class="docs-toc-title">Зміст</div>
+      <ul class="docs-toc-list" id="docsTocList">
+        <li><a href="#sec-what"><span class="roman">i.</span>Що описує модель</a></li>
+        <li><a href="#sec-flux"><span class="roman">ii.</span>Власні потоки і вакансії</a></li>
+        <li><a href="#sec-sink"><span class="roman">iii.</span>Стоки і рух ґратки</a></li>
+        <li><a href="#sec-darken"><span class="roman">iv.</span>Рівняння Даркена</a></li>
+        <li><a href="#sec-manning"><span class="roman">v.</span>Кореляції: Меннінг</a></li>
+        <li><a href="#sec-np"><span class="roman">vi.</span>Без стоків: Нернст–Планк</a></li>
+        <li><a href="#sec-impl"><span class="roman">vii.</span>Як це пораховано</a></li>
+        <li><a href="#sec-exp"><span class="roman">viii.</span>Досліди</a></li>
+        <li><a href="#sec-params"><span class="roman">ix.</span>Параметри</a></li>
+        <li><a href="#sec-limits"><span class="roman">x.</span>Обмеження</a></li>
+        <li><a href="#sec-refs"><span class="roman">xi.</span>Джерела</a></li>
+      </ul>
+    </aside>
+    <article class="docs-content">
+      <h1>Ефект Кіркендала · <em>власні коефіцієнти дифузії, стоки вакансій і зсув маркерів</em></h1>
+      <p class="lede">Коли два метали дифундують один в одного, їхні власні коефіцієнти дифузії зазвичай різні. Тоді через межу в один бік іде більше атомів, ніж у протилежний, назустріч тече потік вакансій, і сама кристалічна ґратка зсувається відносно країв зразка — вставлені в неї маркери помітно пересуваються. Щоб це було можливим, кристал мусить десь народжувати й поглинати вакансії: на дислокаціях і межах зерен. Модель рахує сплав A–B з вакансіями на рівні окремих стрибків, і видно, як величина зсуву залежить від ефективності цих стоків: від режиму з повним їх набором, де справджується класичний опис через власні коефіцієнти, до режиму без стоків, де система змушена зберігати сумарний потік і зсуву не виникає.</p>
+
+      <section id="sec-what">
+        <h2><span class="roman">i.</span>Що описує модель</h2>
+        <p>У 1947 році Смігельскас і Кіркендал обмотали брусок латуні (Cu–Zn) молібденовими дротинками й покрили міддю. Після відпалу дротинки зблизилися: латунна серцевина зменшилася. Цинк виходив із латуні швидше, ніж мідь входила в неї, — отже, атоми різних сортів мають різні <em class="acc">власні</em> коефіцієнти дифузії, і уявлення про обмін атомів місцями «один на один» хибне. Це був вирішальний аргумент на користь вакансійного механізму дифузії. Через рік Даркен дав феноменологічну теорію: власні коефіцієнти D<sub>A</sub>, D<sub>B</sub>, швидкість маркерів і коефіцієнт взаємної дифузії D̃.</p>
+        <p>Модель — <em class="acc">випадковий бінарний сплав з вакансіями</em> на квадратній (2D) або простій кубічній (3D) ґратці зі сталою a = 1. Кожен вузол зайнятий атомом A, атомом B або вакансією V. Атом сорту i обмінюється з сусідньою вакансією з частотою ν<sub>i</sub>; інших взаємодій немає, тож сплав термодинамічно ідеальний (Φ = 1), а вся фізика — кінетична. Одиниця часу — 1/ν<sub>A</sub>, тобто ν<sub>A</sub> = 1, а ν<sub>B</sub> = ν<sub>A</sub>/(ν<sub>A</sub>/ν<sub>B</sub>).</p>
+        <ul class="bullet-list">
+          <li><b>Дифузійна пара.</b> Ліворуч чистий A, праворуч чистий B, вакансії розкидані випадково з рівноважною часткою c<sub>V</sub>. Уздовж x — непроникні стінки, ліва нерухома й задає лабораторну систему відліку; поперек — 64 ряди (2D) або 16×16 = 256 рядів (3D) з періодичними межами.</li>
+          <li><b>Однорідний сплав.</b> Атоми A і B розставлені випадково з часткою x<sub>A</sub>, межі періодичні, стоків немає. Тут вимірюються мічені коефіцієнти дифузії D<sub>A</sub>*, D<sub>B</sub>* і кореляційні фактори f<sub>A</sub>, f<sub>B</sub>.</li>
+        </ul>
+      </section>
+
+      <section id="sec-flux">
+        <h2><span class="roman">ii.</span>Власні потоки і зустрічний потік вакансій</h2>
+        <p>Атом A переходить з площини j у сусідню площину j + 1, лише якщо там вакансія. У наближенні середнього поля (без кореляцій) потік через площину</p>
+        <div class="formula-block" data-tex="J_A=\nu_A\bigl(c_{A,j}\,c_{V,j+1}-c_{V,j}\,c_{A,j+1}\bigr)\;\simeq\;-\nu_A a^2\bigl(c_V\nabla c_A-c_A\nabla c_V\bigr)"><span class="formula-fallback">J_A = ν_A(c_A,j c_V,j+1 − c_V,j c_A,j+1) ≈ −ν_A a²(c_V∇c_A − c_A∇c_V)</span></div>
+        <p>і так само для B. Тут c<sub>i</sub> — частки вузлів. Якщо вакансії розподілені рівномірно, J<sub>A</sub> = −D<sub>A</sub>∇c<sub>A</sub> з <em class="acc">власним</em> коефіцієнтом D<sub>A</sub> = c<sub>V</sub>ν<sub>A</sub>a². Кожен стрибок атома — це обмін з вакансією, тож вакансії переносять сумарний потік атомів назад:</p>
+        <div class="formula-block" data-tex="J_V=-(J_A+J_B)"><span class="formula-fallback">J_V = −(J_A + J_B)</span></div>
+        <p>За ν<sub>A</sub> &gt; ν<sub>B</sub> атомів A праворуч іде більше, ніж атомів B ліворуч, і вакансії течуть ліворуч — з боку B на бік A. Усі потоки тут виміряні <em>відносно ґратки</em>.</p>
+      </section>
+
+      <section id="sec-sink">
+        <h2><span class="roman">iii.</span>Стоки вакансій і рух ґратки</h2>
+        <p>Якщо вакансії лише течуть, на боці A вони накопичуються, на боці B — вичерпуються. У реальному кристалі цьому перешкоджають стоки й джерела: крайові дислокації, межі зерен, поверхні. У моделі це <em class="acc">ефективна модель стоків зі зміною кількості вузлів</em>, натхненна переповзанням дислокацій: поглинаючи вакансію, ряд ґратки коротшає на один вузол, народжуючи — подовжується. Самих дислокацій, їхнього руху й пружної енергії модель не містить. Кінетика першого порядку: у кожній площині x надлишок вакансій зникає зі швидкістю</p>
+        <div class="formula-block" data-tex="\frac{\partial c_V}{\partial t}=-\frac{\partial}{\partial x}\bigl(J_V+v\,c_V\bigr)-k\,\bigl(c_V-c_V^{eq}\bigr)"><span class="formula-fallback">∂c_V/∂t = −∂(J_V + v c_V)/∂x − k(c_V − c_V^eq)</span></div>
+        <p>Коли вузли зникають у площині x, усе, що праворуч, зсувається ліворуч. Тому ґратка рухається відносно лівої стінки зі швидкістю</p>
+        <div class="formula-block" data-tex="v(x,t)=-\int_0^x k\,\bigl(c_V-c_V^{eq}\bigr)\,dx'"><span class="formula-fallback">v(x) = −∫₀ˣ k(c_V − c_V^eq) dx′</span></div>
+        <p>Маркер, вбудований у ґратку, рухається разом з нею: dx<sub>K</sub>/dt = v(x<sub>K</sub>). Атоми в лабораторній системі переносяться і дифузією, і рухом ґратки: ∂c<sub>i</sub>/∂t = −∂(J<sub>i</sub> + v c<sub>i</sub>)/∂x.</p>
+        <p>Важлива характеристика — довжина, яку вакансія проходить до поглинання:</p>
+        <div class="formula-block" data-tex="\ell=\sqrt{D_V/k}"><span class="formula-fallback">ℓ = √(D_V/k)</span></div>
+        <p>Якщо ℓ набагато менша за ширину зони дифузії, стоки <em>ідеальні</em>: c<sub>V</sub> ≈ c<sub>V</sub><sup>eq</sup> скрізь, а весь зустрічний потік вакансій поглинається там, де виникає. Якщо ℓ більша за зразок — стоків фактично немає (розділ vi). Між цими межами — режим скінченних стоків, у якому працює модель за замовчуванням.</p>
+      </section>
+
+      <section id="sec-darken">
+        <h2><span class="roman">iv.</span>Рівняння Даркена</h2>
+        <p>За ідеальних стоків c<sub>V</sub> стале, і з умови балансу вузлів v = J<sub>V</sub>/(1 − c<sub>V</sub>) ≈ −(J<sub>A</sub> + J<sub>B</sub>). Оскільки ∇c<sub>B</sub> = −∇c<sub>A</sub>, отримуємо швидкість ґратки й потік у лабораторній системі:</p>
+        <div class="formula-block" data-tex="v=(D_A-D_B)\,\frac{\partial x_A}{\partial x},\qquad \tilde J_A=J_A+v\,x_A=-\tilde D\,\frac{\partial x_A}{\partial x},\qquad \tilde D=x_B D_A+x_A D_B"><span class="formula-fallback">v = (D_A − D_B)∂x_A/∂x,  J̃_A = −D̃∂x_A/∂x,  D̃ = x_B D_A + x_A D_B</span></div>
+        <p>Це рівняння Даркена (для ідеального розчину; у загальному випадку D̃ ще множиться на термодинамічний множник Φ). Знак v показує напрям: якщо A швидший і стоїть ліворуч (∂x<sub>A</sub>/∂x &lt; 0), v &lt; 0 — <b>маркери рухаються до швидшого компонента</b>. З його боку атомів іде більше, ніж приходить, там поглинаються вакансії і зникають площини ґратки. У латуні це цинк — і дротинки Смігельскаса й Кіркендала зміщувалися всередину латуні.</p>
+        <p>Профіль x<sub>A</sub>(x,t) за ідеальних стоків автомодельний, залежить лише від λ = x/√t, тому маркер, що стартував на межі, рухається за параболічним законом (поки зона дифузії вужча за зразок, тобто кінці ще не вплинули, і стоки встигають поглинати вакансії — ℓ ≪ ширини зони)</p>
+        <div class="formula-block" data-tex="x_K=\kappa\sqrt t"><span class="formula-fallback">x_K = κ√t</span></div>
+        <p>На панелі v зсув маркерів побудовано проти √t: пряма лінія — ознака режиму Даркена. D̃ сильно залежить від складу (від D<sub>B</sub> на боці A до D<sub>A</sub> на боці B), тому профіль не erfc, а асиметричний.</p>
+      </section>
+
+      <section id="sec-manning">
+        <h2><span class="roman">v.</span>Кореляції: теорія Меннінга</h2>
+        <p>Середнє поле не враховує, що після обміну вакансія стоїть поруч з атомом і найімовірніше обміняється з ним знову — атом повертається назад. У чистій ґратці це дає кореляційний фактор f<sub>0</sub> = 1/(π − 1) = 0.4669 для квадратної і 0.6531 для простої кубічної (модель 6.1); відповідно M<sub>0</sub> = 1.752 і 3.766. У сплаві кореляції залежать від сорту: вакансія біля швидкого атома A, оточеного повільними B, майже завжди повертається саме до A, тож f<sub>A</sub> ≪ f<sub>0</sub>, а для повільного B — навпаки, f<sub>B</sub> &gt; f<sub>0</sub>. Меннінг (1971) отримав для випадкового сплаву самоузгоджене наближення</p>
+        <div class="formula-block" data-tex="f_i=\frac{H}{2\nu_i+H},\qquad \sum_i\frac{x_i\,\nu_i}{2\nu_i+H}=\frac{1-f_0}{2}"><span class="formula-fallback">f_i = H/(2ν_i + H),  Σ x_i ν_i/(2ν_i + H) = (1 − f₀)/2</span></div>
+        <p>(у явному вигляді H = h + √(h² + 4ν<sub>A</sub>ν<sub>B</sub>f<sub>0</sub>/(1 − f<sub>0</sub>)), h = (x<sub>A</sub>ν<sub>A</sub> + x<sub>B</sub>ν<sub>B</sub>)/(1 − f<sub>0</sub>) − ν<sub>A</sub> − ν<sub>B</sub>). Мічені коефіцієнти D<sub>i</sub>* = c<sub>V</sub>ν<sub>i</sub>f<sub>i</sub>a². Крім того, у сплаві виникає перехресний член: потік вакансій, створений швидкими атомами, «тягне» за собою й повільні — це <em class="acc">вітер вакансій</em>. Коефіцієнти Онзагера Меннінга</p>
+        <div class="formula-block" data-tex="kT L_{AA}=x_A D_A^*\Bigl(1+\frac{2x_A D_A^*}{M_0 S}\Bigr),\quad kT L_{AB}=\frac{2x_A x_B D_A^*D_B^*}{M_0 S},\quad S=x_AD_A^*+x_BD_B^*,\quad M_0=\frac{2f_0}{1-f_0}"><span class="formula-fallback">kT L_AA = x_A D_A*(1 + 2x_A D_A*/(M₀S)),  kT L_AB = 2x_A x_B D_A* D_B*/(M₀S),  M₀ = 2f₀/(1 − f₀)</span></div>
+        <p>а потоки J<sub>A</sub> = −L<sub>AA</sub>∇(μ<sub>A</sub> − μ<sub>V</sub>) − L<sub>AB</sub>∇(μ<sub>B</sub> − μ<sub>V</sub>) з μ<sub>i</sub> − μ<sub>V</sub> = kT ln(c<sub>i</sub>/c<sub>V</sub>). Їх застосовано локально: коефіцієнти беруться як функції місцевого складу й місцевої частки вакансій, що виправдано за малої c<sub>V</sub> і повільної зміни профілю на масштабі кількох вузлів. У цьому наближенні ті самі формули описують і нерівноважні вакансії, тож саме їх розв'язує теоретична частина моделі для всіх k. За ідеальних стоків вони дають власні коефіцієнти з множниками вітру вакансій</p>
+        <div class="formula-block" data-tex="D_A=D_A^*\Bigl(1+\frac{2x_A(D_A^*-D_B^*)}{M_0 S}\Bigr),\qquad D_B=D_B^*\Bigl(1-\frac{2x_B(D_A^*-D_B^*)}{M_0 S}\Bigr)"><span class="formula-fallback">D_A = D_A*(1 + 2x_A(D_A* − D_B*)/(M₀S)),  D_B = D_B*(1 − 2x_B(D_A* − D_B*)/(M₀S))</span></div>
+        <p>і рівняння Даркена–Меннінга D̃ = x<sub>B</sub>D<sub>A</sub> + x<sub>A</sub>D<sub>B</sub>.</p>
+        <div class="callout">Наближення Меннінга точне в розбавлених межах (одна домішка серед однакових частот вакансії): там f<sub>A</sub> = ν<sub>B</sub>F/(ν<sub>A</sub> + ν<sub>B</sub>F), F = f<sub>0</sub>/(1 − f<sub>0</sub>), і симуляція відтворює це до третього знака. У концентрованому сплаві воно наближене: на квадратній ґратці при ν<sub>A</sub>/ν<sub>B</sub> = 10 і x<sub>A</sub> = 0.5 воно завищує f<sub>A</sub> на ~16 %, f<sub>B</sub> на ~10 %. Причина — кластери A, оточені повільними B, «замикають» вакансію, а наближення ефективного середовища цього не бачить. На простій кубічній ґратці розбіжність така сама (f<sub>A</sub> на 14 %, f<sub>B</sub> на 8 % при x<sub>A</sub> = 0.5), хоча поріг протікання там нижчий (0.31): шість сусідів — ще замало. Значно точнішим наближення стає лише в щільних ґратках, як ГЦК із дванадцятьма сусідами. Симуляції Монте-Карло випадкових сплавів A–B–V показують, що аналітичні теорії надійні, лише поки частоти стрибків відрізняються не більше ніж на порядок, і що простого зв'язку між міченими коефіцієнтами і коефіцієнтом взаємної дифузії немає. Орієнтовна межа надійності наближення — ν<sub>B</sub>/ν<sub>A</sub> &gt; 1/z, тобто ν<sub>A</sub>/ν<sub>B</sub> &lt; 4 на квадратній і &lt; 6 на простій кубічній ґратці; сценарії з ν<sub>A</sub>/ν<sub>B</sub> = 10 уже за цією межею, тож крива Меннінга там — орієнтир, а не еталон.</div>
+      </section>
+
+      <section id="sec-np">
+        <h2><span class="roman">vi.</span>Без стоків: режим Нернста–Планка</h2>
+        <p>Якщо стоків немає (k = 0), вакансії зберігаються, ґратка нерухома, і маркери стоять. Проте різниця рухливостей нікуди не зникає. Спочатку потік вакансій виникає, але, не маючи де зникнути, вакансії накопичуються на одному боці й вичерпуються на іншому. Цей перерозподіл швидко гальмує їхній потік, і далі (квазістаціонарно) сумарний потік атомів майже нульовий: J<sub>A</sub> + J<sub>B</sub> ≈ 0. У середньому полі з цієї умови</p>
+        <div class="formula-block" data-tex="\frac{\partial\ln c_V}{\partial x_A}=\frac{\nu_A-\nu_B}{x_A\nu_A+x_B\nu_B}\;\Rightarrow\;c_V\propto x_A\nu_A+x_B\nu_B,\qquad \tilde D_{\text{НП}}=\frac{D_AD_B}{x_AD_A+x_BD_B},\quad D_i=c_V\nu_i a^2"><span class="formula-fallback">c_V ∝ x_Aν_A + x_Bν_B,  D̃_НП = D_A D_B/(x_A D_A + x_B D_B), D_i = c_Vν_i a² (середнє поле)</span></div>
+        <p>З матриці Онзагера Меннінга за тієї самої умови вітер вакансій скорочується, і D̃<sub>НП</sub> виражається через <em>мічені</em> коефіцієнти: D̃<sub>НП</sub> ≈ D<sub>A</sub>*D<sub>B</sub>*/(x<sub>A</sub>D<sub>A</sub>* + x<sub>B</sub>D<sub>B</sub>*) (перевірено чисельно на потоках самої теоретичної схеми з точністю ~1 %). Обидві формули — локальні: без стоків c<sub>V</sub> неоднорідна, тож крива при c<sub>V</sub> = c<sub>V</sub><sup>eq</sup> — орієнтир, а не точна межа для будь-якого моменту.</p>
+        <p>Вакансій стає більше на боці швидкого компонента — у реальних парах саме там виникають пори Кіркендала. Взаємна дифузія тепер керується <em>повільним</em> компонентом (як у формулі для двох послідовних опорів), а не швидким, як у Даркена: при ν<sub>A</sub>/ν<sub>B</sub> = 10 D̃<sub>НП</sub> у кілька разів менший за D̃<sub>Даркен</sub>. Взаємну дифузію з нерівноважними вакансіями і скінченною активністю стоків розглянуто, зокрема, у працях Назарова й Гурова та Гусака зі співавторами.</p>
+        <p>На панелі vi видно, де між цими межами опиняється реальна система: точки D̃(x<sub>A</sub>), виміряні прямо з потоку атомів, лежать між кривими Даркена–Меннінга й Нернста–Планка і зазвичай у межах кількох відсотків збігаються з розв'язком з тим самим k. Це оцінка для одного запуску: між запусками з різними зернами генератора виміряні D̃ і x<sub>K</sub> розкидаються (для x<sub>K</sub> у 2D при k = 0.005 — близько 20 % від середнього), тож порівнювати з теорією варто середнє кількох запусків.</p>
+      </section>
+
+      <section id="sec-impl">
+        <h2><span class="roman">vii.</span>Як це пораховано</h2>
+        <p><b>Стрибки.</b> Кінетичний Монте-Карло неперервного часу (алгоритм Ґіллеспі з відхиленнями). Спроби утворюють пуассонівський потік із частотою 2dN<sub>V</sub>ν<sub>max</sub> (2d = 4 напрямки у 2D, 6 у 3D): обирається випадкова вакансія й один із напрямків; якщо там атом сорту i, обмін приймається з імовірністю ν<sub>i</sub>/ν<sub>max</sub>. Інтервал між спробами Δt = −ln U/(2dN<sub>V</sub>ν<sub>max</sub>). Точним у сенсі Ґіллеспі є лише цей процес стрибків; стоки обробляються окремо, детерміновано, через сталі інтервали (нижче). Генератор — sfc32.</p>
+        <p><b>Ґратка в лабораторній системі.</b> Кожен ряд y — масив вузлів змінної довжини, лівий кінець — нерухома стінка. Сусіди вузла (x, y) — (x ± 1, y) у тому самому ряду та (x, y ± 1) у сусідніх рядах, якщо там є вузол з тим самим номером x.</p>
+        <p><b>Стоки.</b> Кожні 0.5/ν<sub>max</sub> для кожної площини x накопичувач E<sub>x</sub> збільшується на k(n<sub>V</sub> − c<sub>V</sub><sup>eq</sup>n<sub>вузлів</sub>)Δτ. Коли E<sub>x</sub> ≥ 1, вакансія площини поглинається: її вузол вилучається з ряду, а решта ряду праворуч зсувається на один вузол ліворуч. Коли E<sub>x</sub> ≤ −1, вставляється новий вакантний вузол. Поглинання відбувається в найдовшому з рядів, що мають вакансію в цій площині, народження — у найкоротшому: так довжини рядів не розходяться більше ніж на один-два вузли (у реальному кристалі цьому запобігає пружна енергія). Без цього правила ряди за ~10⁵ одиниць часу розходилися на десятки вузлів. Це детерміноване інтегрування закону першого порядку −k(c<sub>V</sub> − c<sub>V</sub><sup>eq</sup>) для тієї самої величини, що й у теорії. Події стоків показано на панелі i кільцями: білі — поглинання, зелені — народження.</p>
+        <p><b>Маркери.</b> У кожному ряду маркер — межа між вузлами, які на початку були останнім вузлом A і першим вузлом B. Вилучення вузла ліворуч від маркера зсуває його на вузол ліворуч, вставка — праворуч. x<sub>K</sub> — середнє по 64 рядах, σ<sub>K</sub> — розкид між рядами (шорсткість площини Кіркендала).</p>
+        <p><b>Теорія.</b> Одновимірні рівняння розділу iii розв'язуються явною схемою скінченних об'ємів на тій самій сітці площин, з початковим профілем, узятим із реальної випадкової конфігурації. Потоки — за коефіцієнтами Онзагера Меннінга (зелена лінія) або в середньому полі (фіолетова). Окремо — межа ідеальних стоків, c<sub>V</sub> ≡ c<sub>V</sub><sup>eq</sup> (помаранчева). Перевірка схеми: за ν<sub>A</sub> = ν<sub>B</sub> обидві схеми збігаються з точним розв'язком дискретного рівняння дифузії на тій самій сітці з похибкою ~10⁻⁵ (L<sub>x</sub> = 128, t = 1000); від неперервного erfc вони відрізняються на ~2·10⁻³ — це різниця між дискретною і неперервною дифузією, яка зменшується з часом. Кількість атомів зберігається з точністю ~10⁻¹². Склад у перехресному доданку Меннінга береться як середнє двох сусідніх комірок: вибір складу комірки-донора (upwind) давав зайву чисельну дифузію з похибкою ~10⁻².</p>
+        <p><b>D̃ із симуляції.</b> Беруться два знімки, t<sub>1</sub> ≈ 0.7t і t. Кількість атомів A, що перейшли через площину x, ділена на час і кількість рядів, дає лабораторний потік J̃<sub>A</sub>(x). Профіль (середнє двох знімків) робиться монотонним ізотонічною регресією, вісь складу ділиться на біни, і для кожного біна між точками перетину x<sub>1</sub>, x<sub>2</sub> береться D̃ = −⟨J̃<sub>A</sub>⟩(x<sub>2</sub> − x<sub>1</sub>)/(c<sub>A</sub>(x<sub>2</sub>) − c<sub>A</sub>(x<sub>1</sub>)). Ділити на шумний локальний градієнт не можна: відбір площин із помітним градієнтом завищує |∇c| і занижує D̃ на десятки відсотків (контроль: за рівних частот, де теорія точна, такий наївний метод давав 0.63 замість 1). Хордовий метод має набагато менше зміщення — на теоретичному профілі він дає 1 ± 0.03, хоча монотонізація профілю, усереднення в біні й вибір часового вікна теж трохи впливають на результат. Тому розв'язок Меннінга обробляється тим самим методом: знімки теорії беруться в ті самі моменти, що й знімки симуляції, з тим самим вікном і бінами. Отримане число — <em>ефективний</em> D̃ поточного стану; за нерівноважних вакансій це не лише функція складу. Метод і не потребує автомодельності профілю, тож придатний за будь-яких стоків, на відміну від методу Больцмана–Матано.</p>
+      </section>
+
+      <section id="sec-exp">
+        <h2><span class="roman">viii.</span>Досліди</h2>
+        <ul class="bullet-list">
+          <li><b>Параболічний закон.</b> «Ефект Кіркендала» → панель v. Те саме можна повторити в 3D: сценарій лишається, змінюється лише вимірність. Точки x<sub>K</sub>(√t) спершу йдуть під межею ідеальних стоків, бо вакансії ще не встигають поглинатися, а згодом вирівнюються в пряму.</li>
+          <li><b>Роль стоків.</b> Змінюйте k від 0 до 0.01. Зсув маркерів зростає від нуля до межі Даркена; D̃ на панелі vi переходить від кривої Нернста–Планка до кривої Даркена–Меннінга.</li>
+          <li><b>Вакансії без стоків.</b> «Без стоків» → профіль c<sub>V</sub>(x): вакансії перетікають на бік A. Порівняйте з рівномірним c<sub>V</sub> у режимі зі стоками.</li>
+          <li><b>Кореляції важливі.</b> Порівняйте зелену (Меннінг) і фіолетову (середнє поле) лінії: без кореляцій теорія передбачає майже вдвічі більший зсув маркерів і ширший профіль, а симуляція йде за Меннінгом.</li>
+          <li><b>Контроль.</b> «Рівні частоти»: маркери стоять, профіль симетричний.</li>
+          <li><b>Межі теорії Меннінга.</b> «Однорідний сплав» з x<sub>A</sub> = 0.03 (близько до розбавленої межі, де формула стає точною) і 0.5 (наближення завищує f на 10–15 %). Збільште ν<sub>A</sub>/ν<sub>B</sub> до 100 — f<sub>A</sub> падає майже до нуля: швидкі атоми замкнені в кластерах серед повільних.</li>
+        </ul>
+      </section>
+
+      <section id="sec-params">
+        <h2><span class="roman">ix.</span>Параметри</h2>
+        <p>Довжина — у сталих ґратки a, час — в одиницях 1/ν<sub>A</sub>.</p>
+        <table class="params">
+          <thead><tr><th>параметр</th><th>діапазон</th><th>зміст</th></tr></thead>
+          <tbody>
+            <tr><td>ν<sub>A</sub>/ν<sub>B</sub></td><td>1 – 100</td><td>Відношення частот обміну атомів A і B з сусідньою вакансією.</td></tr>
+            <tr><td>k</td><td>0, 10⁻⁴ – 0.02</td><td>Потужність стоків: швидкість поглинання надлишку вакансій у кожній площині.</td></tr>
+            <tr><td>d</td><td>2, 3</td><td>Квадратна або проста кубічна ґратка.</td></tr>
+            <tr><td>L<sub>x</sub></td><td>64 – 192 (2D), 48 – 128 (3D)</td><td>Довжина зразка; поперек 64 ряди (2D) або 16×16 (3D).</td></tr>
+            <tr><td>c<sub>V</sub></td><td>0.001 – 0.05</td><td>Рівноважна частка вакансій. Менше c<sub>V</sub> — ближче до умов теорії Меннінга (c<sub>V</sub> → 0), але вакансій у зразку менше, тож розрахунок триває довше і шум більший.</td></tr>
+            <tr><td>x<sub>A</sub></td><td>0.02 – 0.98</td><td>Склад однорідного сплаву.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="sec-limits">
+        <h2><span class="roman">x.</span>Обмеження</h2>
+        <ul class="bullet-list">
+          <li><b>Прості ґратки.</b> Квадратна і проста кубічна мають мало сусідів (4 і 6), тож кореляції сильні, а наближення Меннінга помітно неточне. Для реальних ГЦК-металів (12 сусідів) воно значно краще. Поперечний переріз у 3D невеликий (16×16) — це обмеження швидкості розрахунку в браузері.</li>
+          <li><b>Ідеальний сплав.</b> Атоми не взаємодіють, Φ = 1. У реальних системах D̃ множиться на термодинамічний множник, а з'являються ще й упорядкування чи розпад.</li>
+          <li><b>Шум стоків.</b> Кожна подія стоку зсуває весь ряд праворуч від себе. Навіть у рівновазі кількість вакансій у площині флуктуює, і накопичувач зрідка спрацьовує «даремно». Ці зсуви розмивають профіль і площину маркерів, а правило вибору ряду (найдовший/найкоротший) — алгоритмічне, а не наслідок розрахунку пружної енергії; тому шорсткість σ<sub>K</sub> залежить від цього правила і не переноситься напряму на реальну площину Кіркендала. Середній зсув x<sub>K</sub> від деталей алгоритму майже не залежить: за інтервалу обробки стоків Δτ = 0.1, 0.5 і 2 (×1/ν<sub>max</sub>) x<sub>K</sub> = −7.35 ± 0.26, −7.40 ± 0.20 і −7.50 ± 0.22 (6 зерен), обмеження |E<sub>x</sub>| ≤ 3 не спрацьовує жодного разу (з ним і без нього −7.40 ± 0.20). їхній внесок росте як k², тому k обмежене 0.02, а теорія з тим самим k у середньому їх не враховує. Справді ідеальні стоки (ℓ ≪ ширини зони) потребували б значно довших зразків і часів.</li>
+          <li><b>Немає пор і напружень.</b> Надлишкові вакансії без стоків не об'єднуються в пори, а зміна об'єму не створює напружень — обидва ефекти важливі в реальних парах.</li>
+          <li><b>Скінченна частка вакансій.</b> Теорія Меннінга виведена для c<sub>V</sub> → 0; при c<sub>V</sub> = 0.02 поправки на взаємодію вакансій малі, але не нульові. Найпомітніше це в 3D: за рівних частот виміряне f ≈ 0.661 замість 0.6531 (на ~1 % вище), при c<sub>V</sub> = 0.005 — 0.655: кілька вакансій поблизу атома послаблюють кореляції його стрибків.</li>
+        </ul>
+      </section>
+
+      <section id="sec-refs">
+        <h2><span class="roman">xi.</span>Джерела</h2>
+        <p class="muted">Усі джерела — у відкритому доступі: повні тексти статей у PDF або навчальні сторінки.</p>
+        <ol class="ref-list">
+          <li>H. Nakajima, <em>The Discovery and Acceptance of the Kirkendall Effect: The Result of a Short Research Career</em>, JOM <b>49</b>(6), 15–19 (1997). <a href="https://www.tms.org/pubs/journals/JOM/9706/Nakajima-9706.html" target="_blank" rel="noopener">tms.org/pubs/journals/JOM/9706</a> · <a href="https://doi.org/10.1007/BF02914706" target="_blank" rel="noopener">doi:10.1007/BF02914706</a>
+            <span class="why">Історія відкриття: перші роботи Кіркендала з дифузії в латуні та дослід Смігельскас і Кіркендала 1947 року з молібденовими дротинками на межі мідь–латунь; рецензент Мел понад пів року не пропускав статтю до друку, і лише семінар 1950 року визнав ефект і рівняння Даркена. Текст суцільний, без розділів. → розділ i.</span></li>
+          <li>DoITPoMS, University of Cambridge, навчальний посібник <em>Diffusion</em>, сторінка «Interdiffusion». <a href="https://doitpoms.ac.uk/tlplib/diffusion/interdiffusion.php" target="_blank" rel="noopener">doitpoms.ac.uk/tlplib/diffusion/interdiffusion.php</a>
+            <span class="why">Дифузійна пара, дрейф ґратки й інертні маркери; рівняння Даркена D̃ = X<sub>A</sub>D<sub>B</sub> + X<sub>B</sub>D<sub>A</sub> з балансу потоків атомів і вакансій; умова, що режим Даркена діє лише за достатніх і ефективних стоків і джерел вакансій; режим Нернста–Планка 1/D̃ = X<sub>B</sub>/D<sub>A</sub> + X<sub>A</sub>/D<sub>B</sub>, який обмежує повільний компонент. Підрозділи «Kirkendall Effect», «Darken Regime», «Nernst–Planck Regime». → розділи ii, iii, iv, vi.</span></li>
+          <li>N. V. Tyutyunnyk, A. M. Gusak, <em>Role of Non-Equilibrium Vacancies in Spinodal Decomposition</em>, Ukr. J. Phys. <b>57</b>(6), 628–635 (2012). <a href="https://eprints.cdu.edu.ua/2119" target="_blank" rel="noopener">eprints.cdu.edu.ua/2119</a> · <a href="https://doi.org/10.15407/ujpe57.6.628" target="_blank" rel="noopener">doi:10.15407/ujpe57.6.628</a>
+            <span class="why">Вступ (с. 628): наближення Даркена — рівноважні вакансії скрізь і завжди — справджується, лише коли довжина вільного пробігу вакансії від джерела до стоку значно менша за характерну довжину дифузії; посилання на праці Назарова й Гурова та Гурова й Гусака. Розділ 2, рівн. (4) на с. 630: ∂c<sub>V</sub>/∂t = −div I<sub>V</sub> − (c<sub>V</sub> − c<sub>V</sub><sup>eq</sup>)/τ<sub>V</sub> — той самий закон стоків першого порядку, що й у моделі (k = 1/τ<sub>V</sub>). → розділи iii, vi.</span></li>
+          <li>J. Tomán, C. Cserháti, Y. Iguchi, Zs. Jánosfalvi, Z. Erdélyi, <em>Investigation of the role of vacancy sources and sinks on the Kirkendall-effect on the nanoscale</em>, Thin Solid Films <b>591</b>, 363–367 (2015). <a href="https://dea.lib.unideb.hu/items/df95aba3-f630-4b83-b98b-c5d196154b57" target="_blank" rel="noopener">dea.lib.unideb.hu</a> (препринт tomn2015.pdf) · <a href="https://doi.org/10.1016/j.tsf.2015.04.089" target="_blank" rel="noopener">doi:10.1016/j.tsf.2015.04.089</a>
+            <span class="why">Одновимірна схема скінченних об'ємів для дифузійної пари з нерівноважними вакансіями; стінки комірок слугують маркерами; стоки задано членом K<sub>r</sub>(C<sub>v</sub><sup>o</sup> − C<sub>v</sub>), де K<sub>r</sub> — їхня ефективність. За рівномірних стоків зсув маркерів відповідає Даркену; за нерівномірних з'являються додаткові площини, до яких стягуються маркери, і параболічний закон порушується. Розділ 2 — рівняння, розділ 3 — результати. → розділи iii, vii.</span></li>
+          <li>H. Mehrer, <em>Diffusion in Metals and Intermetallics — an Overview</em>, Diffusion Fundamentals (2022). <a href="https://diffusion.journals.qucosa.de/diffusion/article/view/1147" target="_blank" rel="noopener">diffusion-fundamentals: стаття 1147</a>
+            <span class="why">Огляд автора підручника «Diffusion in Solids» у відкритому журналі. Розділ 2.1 — мічена дифузія; розділ 2.2 — взаємна дифузія і рівняння Даркена; 2.2.2 — наближення «випадкового сплаву» (Меннінг) для зв'язку D̃ з міченими коефіцієнтами, тобто вітер вакансій; 2.2.1 — метод Больцмана–Матано. → розділи iv, v, vii.</span></li>
+          <li>N. El-Meshad, <em>Diffusion in random mixed A-B alloys in three dimensions</em>, Fizika <b>21</b>(2), 145–154 (1989). <a href="https://hrcak.srce.hr/file/479383" target="_blank" rel="noopener">hrcak.srce.hr/file/479383</a>
+            <span class="why">Монте-Карло мічених атомів у випадковому сплаві A–B на простій кубічній ґратці — та сама ґратка, що в 3D-режимі моделі. Розділ 1 (рівн. 1.2–1.4) — теорія Меннінга з параметром H; там же підсумок попередніх симуляцій: теорія добре узгоджується з Монте-Карло, поки частоти стрибків відрізняються не більше ніж на порядок; рівн. (1.6) дає суворіший критерій надійності ν<sub>повільн</sub>/ν<sub>швидк</sub> &gt; 1/z (z — координаційне число). Розділи 3–4 і рис. 1–5 — f<sub>A</sub> (швидкі) і f<sub>B</sub> (повільні) залежно від складу. → розділ v.</span></li>
+          <li>A. De Virgiliis, K. Binder, <em>Interplay of order-disorder phenomena and diffusion in rigid binary alloys: Monte Carlo simulations of the two-dimensional ABV model</em> (2006). <a href="https://arxiv.org/pdf/cond-mat/0605241" target="_blank" rel="noopener">arXiv:cond-mat/0605241</a>
+            <span class="why">Модель A–B–V на квадратній ґратці зі збереженою кількістю вакансій, тобто без стоків. Головна тема — сплав із взаємодією атомів, але невзаємодійний випадковий сплав розглянуто як вихідний: і для нього немає простого зв'язку між міченими коефіцієнтами і коефіцієнтом взаємної дифузії. → розділи v, vi.</span></li>
+          <li>A. V. Nazarov, D. A. Belobraga, A. P. Melnikov, <em>Alternative interdiffusion theory of manycomponent alloys</em> (2019). <a href="https://arxiv.org/pdf/1905.03402" target="_blank" rel="noopener">arXiv:1905.03402</a>
+            <span class="why">Теорія взаємної дифузії з нерівноважними вакансіями, коли всередині зони дифузії немає стоків і джерел (вони можуть бути лише на її межах). Розділ 2, рівн. (19)–(22): для двокомпонентного сплаву D̃ = D<sub>A</sub>D<sub>B</sub>/(D<sub>A</sub>c<sub>A</sub> + D<sub>B</sub>c<sub>B</sub>); рис. 1 порівнює її з рівнянням Даркена. Автори називають свій підхід ATID (альтернативна теорія взаємної дифузії), а «режим Нернста–Планка» — термін цієї документації. Формулу виведено з лінеаризацією профілю і за малої частки вакансій, а коефіцієнти D<sub>A</sub>, D<sub>B</sub> у статті — без кореляцій, тобто вона відповідає варіантові середнього поля; версія з міченими коефіцієнтами Меннінга D<sub>A</sub>*, D<sub>B</sub>* — узагальнення, отримане в цій моделі з матриці Онзагера. Перший автор — співавтор класичної теорії Назарова–Гурова. → розділ vi.</span></li>
+          <li>О. М. Римар, А. М. Гусак, <em>Урахування нерівноважних вакансій при взаємній дифузії у безстоковому кристалі</em>, Вісник Черкаського університету. Серія «Фізико-математичні науки», № 16 (349), 50–58 (2015). <a href="https://phys-ejournal.cdu.edu.ua/article/download/449/454/933" target="_blank" rel="noopener">PDF</a> · <a href="https://phys-ejournal.cdu.edu.ua/article/view/449" target="_blank" rel="noopener">сторінка статті</a>
+            <span class="why">Взаємна дифузія в кристалі без стоків методом кінетичного середнього поля: за однакових частот c<sub>V</sub> лишається сталою, за різних вакансії перерозподіляються й накопичуються на одному боці — те саме, що показує профіль c<sub>V</sub>(x) у режимі «Без стоків». → розділ vi.</span></li>
+        </ol>
+      </section>
+    </article>
+  </div>
+</div>
+
+</div>
+<script src="../js/models/model-6_2-kirkendall.js"></script>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

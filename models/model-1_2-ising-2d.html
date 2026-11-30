@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Монте-Карло 2D · модель Ізінга · лабораторія</title>
+<!-- meta:start -->
+<meta name="description" content="Двовимірна ґраткова модель із випадковими переходами станів системи.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Монте-Карло 2D · модель Ізінга · лабораторія">
+<meta property="og:description" content="Двовимірна ґраткова модель із випадковими переходами станів системи.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/models/model-1_2-ising-2d.html">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/models/model-1_2-ising-2d.css">
+</head>
+<body>
+<div class="app">
+
+<nav class="top-nav">
+  <a class="home-link" href="../index.html" aria-label="Повернутися на головну сторінку">← На головну</a>
+  <div class="top-nav-tabs" aria-label="Перемикання сторінок моделі">
+    <button id="tab-sim" class="active" data-page="sim"><span class="nav-title">Симуляція</span></button>
+    <button id="tab-docs" data-page="docs"><span class="nav-title">Документація</span></button>
+  </div>
+</nav>
+
+<!-- ====================================================== СИМУЛЯЦІЯ -->
+<div class="page active" id="page-sim">
+
+<header>
+  <div class="title-block">
+    <h1>Монте-Карло 2D · <em>модель Ізінга</em></h1>
+    <p class="subtitle">ІНТЕРАКТИВНА ЛАБОРАТОРІЯ · КВАДРАТНА ҐРАТКА · ПЕРІОДИЧНІ МЕЖІ · METROPOLIS · ГЛАУБЕР · WOLFF · ПОРІВНЯННЯ З ТОЧНИМ РОЗВ'ЯЗКОМ ОНЗАГЕРА</p>
+  </div>
+  <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusLabel">PAUSE</span></div>
+</header>
+
+<div class="panels">
+
+  <!-- i. ҐРАТКА -->
+  <div class="panel spin-panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">i.</span>конфігурація спінів</div>
+      <div class="panel-header-right">
+        <div class="view-toggle" id="latToggle">
+          <button data-view="spins" class="active">Спіни</button>
+          <button data-view="walls">Межі доменів</button>
+          <button data-view="cluster">Кластер Wolff</button>
+        </div>
+        <div class="spin-legend">
+          <span class="sw" style="background:#0066cc"></span> +1
+          <span class="sw" style="background:#d9e1ea"></span> −1
+        </div>
+        <button class="icon-btn" id="pngLatBtn">↓ PNG</button>
+      </div>
+    </div>
+    <canvas class="spin-canvas" id="latCanvas" style="height:520px;"></canvas>
+    <div class="gauge">
+      <span class="gauge-label">m</span>
+      <canvas id="gaugeCanvas"></canvas>
+      <span class="gauge-val" id="gaugeVal">0.000</span>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <!-- ii. КЕРУВАННЯ -->
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">ii.</span>керування</div></div>
+      <div class="panel-body">
+        <div class="button-row">
+          <button class="primary" id="startBtn">▶ Старт</button>
+          <button id="pauseBtn">‖ Пауза</button>
+          <button class="danger" id="resetBtn">↻ Скинути</button>
+          <button id="csvBtn">↓ CSV</button>
+        </div>
+        <div class="select-group" style="margin-top:14px;"><label>Режим</label><div id="modeMount"></div></div>
+        <div class="select-group"><label>Алгоритм</label><div id="algoMount"></div></div>
+        <div class="select-group"><label>Початок</label><div id="initMount"></div></div>
+        <div class="select-group"><label>Взаємодія</label><div id="interMount"></div></div>
+
+        <div class="controls-grid" style="margin-top:18px;">
+          <div>
+            <div class="slider-block" id="blk_L">
+              <div class="slider-label"><span class="name" data-info="L">L · ґратка L×L</span><span class="value" id="L_val">144</span></div>
+              <input type="range" id="L_slider" min="8" max="256" step="8" value="144">
+            </div>
+            <div class="slider-block has-tc" id="blk_T">
+              <div class="slider-label"><span class="name" data-info="T"><span class="greek">T</span> · температура, J/k<sub>B</sub></span><span class="value" id="T_val">2.00 · T/T꜀ = 0.88</span></div>
+              <div class="tc-track"><input type="range" id="T_slider" min="0" max="5" step="0.01" value="2"><div class="tc-mark" aria-hidden="true"><span>T꜀</span></div></div>
+              <button class="icon-btn" id="tcBtn" style="margin-top:6px;font-size:11px;">T = T<sub>c</sub> = 2.2692</button>
+            </div>
+            <div class="slider-block" id="blk_h">
+              <div class="slider-label"><span class="name" data-info="h"><span class="greek">h</span> · поле, J</span><span class="value" id="h_val">0.000</span></div>
+              <input type="range" id="h_slider" min="-1" max="1" step="0.005" value="0">
+            </div>
+            <div class="slider-block" id="blk_therm">
+              <div class="slider-label"><span class="name" data-info="therm">термалізація, sweeps</span><span class="value" id="therm_val">500</span></div>
+              <input type="range" id="therm_slider" min="0" max="5000" step="50" value="500">
+            </div>
+            <div class="slider-block" id="blk_speed">
+              <div class="slider-label"><span class="name" data-info="speed">швидкість часу</span><span class="value" id="speed_val">0.2×</span></div>
+              <input type="range" id="speed_slider" min="0" max="9" step="1" value="1">
+            </div>
+          </div>
+          <div>
+            <div class="slider-block" id="blk_T1">
+              <div class="slider-label"><span class="name" data-info="T1"><span class="greek">T</span><sub>поч</sub> · скан</span><span class="value" id="T1_val">3.20</span></div>
+              <input type="range" id="T1_slider" min="0.5" max="5" step="0.05" value="3.2">
+            </div>
+            <div class="slider-block" id="blk_T2">
+              <div class="slider-label"><span class="name" data-info="T2"><span class="greek">T</span><sub>кін</sub> · скан</span><span class="value" id="T2_val">1.50</span></div>
+              <input type="range" id="T2_slider" min="0.5" max="5" step="0.05" value="1.5">
+            </div>
+            <div class="slider-block" id="blk_dT">
+              <div class="slider-label"><span class="name" data-info="dT">Δ<span class="greek">T</span> · крок скану</span><span class="value" id="dT_val">0.10</span></div>
+              <input type="range" id="dT_slider" min="0.02" max="0.5" step="0.01" value="0.1">
+            </div>
+            <div class="slider-block" id="blk_neq">
+              <div class="slider-label"><span class="name" data-info="neq">термалізація точки, sweeps</span><span class="value" id="neq_val">300</span></div>
+              <input type="range" id="neq_slider" min="20" max="5000" step="20" value="300">
+            </div>
+            <div class="slider-block" id="blk_nmeas">
+              <div class="slider-label"><span class="name" data-info="nmeas">вимірювання точки, sweeps</span><span class="value" id="nmeas_val">2000</span></div>
+              <input type="range" id="nmeas_slider" min="200" max="20000" step="100" value="2000">
+            </div>
+          </div>
+        </div>
+        <div class="progress-line" id="progressLine">—</div>
+      </div>
+    </div>
+
+    <!-- iii. СПОСТЕРЕЖЕННЯ -->
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iii.</span>спостереження</div></div>
+      <div class="panel-body">
+        <div class="stat-grid">
+          <div class="stat accent"><div class="label"><span class="sym">t</span>sweeps</div><div class="value" id="st_t">0</div></div>
+          <div class="stat"><div class="label"><span class="sym">T</span>зараз · <span class="sym">h</span></div><div class="value sm" id="st_Th">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">e</span>енергія / спін</div><div class="value" id="st_e">—</div></div>
+          <div class="stat"><div class="label" id="st_m_lbl"><span class="sym">m</span>намагніченість</div><div class="value" id="st_m">—</div></div>
+          <div class="stat"><div class="label" id="st_acc_lbl"><span class="sym">A</span>прийняття</div><div class="value sm" id="st_acc">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">n</span>вимірювань у середньому</div><div class="value sm" id="st_n">0</div></div>
+
+          <div class="stat-group-title">середнє за вимірюваннями ± похибка (jackknife)</div>
+          <div class="stat"><div class="label"><span class="sym">⟨e⟩</span></div><div class="value sm" id="av_e">—</div></div>
+          <div class="stat"><div class="label" id="av_m_lbl"><span class="sym">⟨|m|⟩</span></div><div class="value sm" id="av_m">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">c</span>теплоємність / спін</div><div class="value sm" id="av_c">—</div></div>
+          <div class="stat"><div class="label" id="av_chi_lbl"><span class="sym">χ′</span>сприйнятливість</div><div class="value sm" id="av_chi">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">U</span><sub>4</sub> кумулянт Біндера</div><div class="value sm" id="av_U">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">τ</span><sub>int</sub> для |m|, sweeps</div><div class="value sm" id="av_tau">—</div></div>
+
+          <div class="stat-group-title exact-title">точний розв'язок, L → ∞, h = 0 (Онзагер, Янг)</div>
+          <div class="stat exact"><div class="label"><span class="sym">u</span>енергія</div><div class="value" id="ex_u">—</div></div>
+          <div class="stat exact"><div class="label"><span class="sym">m</span><sub>0</sub> спонтанна</div><div class="value" id="ex_m">—</div></div>
+          <div class="stat exact"><div class="label"><span class="sym">c</span>теплоємність</div><div class="value" id="ex_c">—</div></div>
+          <div class="stat exact"><div class="label"><span class="sym">ξ</span>кореляційна довжина</div><div class="value" id="ex_xi">—</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- iv / v -->
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">iv.</span>енергія <span style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· e(t)</span></div>
+        <div class="panel-header-right">
+          <div class="legend">
+            <span class="legend-item" data-info="obs_e"><span class="legend-swatch" style="background:#0066cc;"></span><span class="legend-name">e</span></span>
+            <span class="legend-item" data-info="obs_u"><span class="legend-swatch" style="background:transparent;border-top:2px dashed #1d8348;height:0;"></span><span class="legend-name">u</span> Онзагер</span>
+          </div>
+          <button class="icon-btn" id="pngEBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="eGraph"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">v.</span>намагніченість <span id="ttl_m" style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· m(t)</span></div>
+        <div class="panel-header-right">
+          <div class="legend">
+            <span class="legend-item" data-info="obs_m"><span class="legend-swatch" style="background:#0066cc;"></span><span class="legend-name" id="leg_m">m</span></span>
+            <span class="legend-item" data-info="obs_m0"><span class="legend-swatch" style="background:transparent;border-top:2px dashed #1d8348;height:0;"></span><span class="legend-name">±m</span><sub>0</sub> Янг</span>
+          </div>
+          <button class="icon-btn" id="pngMBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="mGraph"></canvas>
+    </div>
+  </div>
+
+  <!-- vi / vii -->
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">vi.</span>розподіл <span id="ttl_hist" style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· P(m)</span></div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="histToggle">
+            <button data-view="P" class="active">P(m)</button>
+            <button data-view="F">−ln P / N</button>
+          </div>
+          <button class="icon-btn" id="pngHBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="hGraph"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">vii.</span>кореляції <span id="ttl_corr" style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· G(r)</span></div>
+        <div class="panel-header-right">
+          <div class="legend">
+            <span class="legend-item" data-info="obs_G"><span class="legend-swatch" style="background:#0066cc;"></span><span class="legend-name" id="leg_G">G</span>(r)</span>
+            <span class="legend-item" data-info="obs_xi"><span class="legend-swatch" style="background:transparent;border-top:2px dashed #1d8348;height:0;"></span>e<sup>−r/ξ</sup></span>
+          </div>
+          <button class="icon-btn" id="pngGBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="gGraph"></canvas>
+    </div>
+  </div>
+
+  <!-- viii. СКАН -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">viii.</span>термодинаміка · скан по T</div>
+      <div class="panel-header-right">
+        <div class="series-legend" id="seriesLegend"></div>
+        <div class="view-toggle" id="scanToggle">
+          <button data-view="m" class="active">⟨|m|⟩</button>
+          <button data-view="e">⟨e⟩</button>
+          <button data-view="c">c</button>
+          <button data-view="chi">χ</button>
+          <button data-view="U">U₄</button>
+        </div>
+        <button class="icon-btn" id="clearScanBtn">очистити</button>
+        <button class="icon-btn" id="pngScanBtn">↓ PNG</button>
+      </div>
+    </div>
+    <canvas class="graph-canvas" id="scanGraph" style="height:360px;"></canvas>
+    <div class="panel-body" style="padding:10px 18px 14px;font-size:11.5px;color:var(--text-mute);line-height:1.6;" id="scanCaption"></div>
+  </div>
+
+  <!-- ix. КОАРСЕНІНГ -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">ix.</span>кінетика впорядкування <span style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· ℓ(t) після загартування</span></div>
+      <div class="panel-header-right">
+        <div class="legend">
+          <span class="legend-item" data-info="obs_ell"><span class="legend-swatch" style="background:#7c5fb8;"></span><span class="legend-name">ℓ</span>(t)</span>
+          <span class="legend-item" data-info="obs_fit"><span class="legend-swatch" style="background:transparent;border-top:2px dashed #b7791f;height:0;"></span>фіт A·t<sup>n</sup></span>
+        </div>
+        <button class="icon-btn" id="pngKBtn">↓ PNG</button>
+      </div>
+    </div>
+    <div class="panel-body" style="padding:14px 18px 0;">
+      <div class="kin-summary">
+        <div class="kin-fit-block">
+          <div class="kin-fit-label">n показник росту</div>
+          <div class="kin-fit-value" id="kin_n">—</div>
+          <div class="kin-fit-status" id="kin_status">запустіть режим «Загартування»</div>
+        </div>
+        <div class="kin-meta">
+          <div><span class="kin-meta-key">теорія (Аллен–Кан)</span><span class="kin-meta-val">n = 1/2</span></div>
+          <div><span class="kin-meta-key">вікно фіту</span><span class="kin-meta-val" id="kin_win">—</span></div>
+          <div><span class="kin-meta-key">log-бінів у фіті</span><span class="kin-meta-val" id="kin_pts">0</span></div>
+        </div>
+      </div>
+    </div>
+    <canvas class="graph-canvas" id="kGraph" style="height:300px;"></canvas>
+  </div>
+
+</div><!-- /panels -->
+</div><!-- /page-sim -->
+
+<!-- ====================================================== ДОКУМЕНТАЦІЯ -->
+<div class="page" id="page-docs">
+  <div class="docs-layout">
+    <aside class="docs-toc">
+      <div class="docs-toc-title">Зміст</div>
+      <ul class="docs-toc-list" id="docsTocList">
+        <li><a href="#sec-model"><span class="roman">i.</span>Модель Ізінга</a></li>
+        <li><a href="#sec-exact"><span class="roman">ii.</span>Розв'язок Онзагера</a></li>
+        <li><a href="#sec-mc"><span class="roman">iii.</span>Метод Монте-Карло</a></li>
+        <li><a href="#sec-algo"><span class="roman">iv.</span>Алгоритми</a></li>
+        <li><a href="#sec-time"><span class="roman">v.</span>Час і автокореляції</a></li>
+        <li><a href="#sec-obs"><span class="roman">vi.</span>Спостережувані</a></li>
+        <li><a href="#sec-err"><span class="roman">vii.</span>Похибки</a></li>
+        <li><a href="#sec-fss"><span class="roman">viii.</span>Скінченний розмір</a></li>
+        <li><a href="#sec-corr"><span class="roman">ix.</span>Кореляції</a></li>
+        <li><a href="#sec-kin"><span class="roman">x.</span>Кінетика впорядкування</a></li>
+        <li><a href="#sec-mf"><span class="roman">xi.</span>Порівняння з моделлю 1.1</a></li>
+        <li><a href="#sec-modes"><span class="roman">xii.</span>Режими і параметри</a></li>
+        <li><a href="#sec-limits"><span class="roman">xiii.</span>Обмеження</a></li>
+        <li><a href="#sec-refs"><span class="roman">xiv.</span>Джерела</a></li>
+      </ul>
+    </aside>
+
+    <article class="docs-content">
+      <h1>Монте-Карло 2D · <em>модель Ізінга</em></h1>
+      <p class="lede">Той самий перехід парамагнетик → феромагнетик, але взаємодія лишається короткодіючою: кожен спін відчуває тільки чотирьох найближчих сусідів. Через це в системі живуть флуктуації й кореляції, які середнє поле згладжує, і перехід настає за помітно нижчої температури та з іншими критичними показниками, ніж передбачає модель 1.1. Стани перебираються методом Монте-Карло з марковським ланцюгом — локальним алгоритмом або кластерним, який біля критичної точки не застрягає. Для двовимірної ґратки відомий точний розв'язок, тож температуру переходу, намагніченість, теплоємність і сприйнятливість можна звірити з аналітикою, а зі скінченного скейлінгу видобути самі показники.</p>
+
+      <section id="sec-model">
+        <h2><span class="roman">i.</span>Модель Ізінга на квадратній ґратці</h2>
+        <p>У кожному вузлі ґратки L×L сидить спін <em class="acc">sᵢ = ±1</em> — проєкція магнітного моменту на легку вісь. Енергія конфігурації:</p>
+        <div class="formula-block" data-tex="\mathcal{H} = -J\sum_{\langle i,j\rangle} s_i s_j \;-\; H\sum_i s_i"><span class="formula-fallback">𝓗 = −J Σ⟨i,j⟩ sᵢ sⱼ − H Σ sᵢ</span></div>
+        <p>Сума ⟨i,j⟩ іде по парах найближчих сусідів, кожна пара один раз (2N зв'язків, N = L²). J &gt; 0 — обмінна взаємодія, що вигідно вирівнює сусідів; H — зовнішнє поле в енергетичних одиницях. Межі періодичні: ґратка замкнена в тор, крайових вузлів немає.</p>
+        <p>У симуляції прийнято <em class="acc">J = k<sub>B</sub> = 1</em>: температура T і поле h вимірюються в одиницях J, енергія — в одиницях J на спін. Імовірність конфігурації в канонічному ансамблі:</p>
+        <div class="formula-block" data-tex="P(\{s\}) = \frac{e^{-\mathcal{H}(\{s\})/k_BT}}{Z},\qquad Z = \sum_{\{s\}} e^{-\mathcal{H}/k_BT}"><span class="formula-fallback">P({s}) = exp(−𝓗/k_BT)/Z</span></div>
+        <p class="muted">Число конфігурацій 2<sup>N</sup>: для L = 64 це 2<sup>4096</sup> ≈ 10<sup>1233</sup>. Пряме підсумовування неможливе, тому потрібна вибірка за важливістю — метод Монте-Карло.</p>
+      </section>
+
+      <section id="sec-exact">
+        <h2><span class="roman">ii.</span>Точний розв'язок Онзагера</h2>
+        <p>Л. Онзагер (1944) обчислив вільну енергію двовимірної моделі при H = 0. Критична температура визначається умовою самодуальності Крамерса–Ваньє:</p>
+        <div class="formula-block" data-tex="\sinh\frac{2J}{k_BT_c} = 1\quad\Longrightarrow\quad \frac{k_BT_c}{J} = \frac{2}{\ln\bigl(1+\sqrt2\bigr)} \approx 2.269185"><span class="formula-fallback">sinh(2J/k_BT_c) = 1 ⇒ k_BT_c/J = 2/ln(1+√2) ≈ 2.269185</span></div>
+        <p>Енергія на спін (K = J/k<sub>B</sub>T; 𝐊, 𝐄 — повні еліптичні інтеграли першого і другого роду з модулем κ):</p>
+        <div class="formula-block" data-tex="u = -J\coth 2K\left[1 + \frac{2}{\pi}\bigl(2\tanh^2 2K - 1\bigr)\,\mathbf{K}(\kappa)\right],\qquad \kappa = \frac{2\sinh 2K}{\cosh^2 2K}"><span class="formula-fallback">u = −J·coth 2K·[1 + (2/π)(2 tanh² 2K − 1)·𝐊(κ)],  κ = 2 sinh 2K / cosh² 2K</span></div>
+        <div class="formula-block" data-tex="\frac{c}{k_B} = \frac{4}{\pi}\bigl(K\coth 2K\bigr)^2\Bigl\{\mathbf{K}(\kappa) - \mathbf{E}(\kappa) - \bigl(1-\tanh^2 2K\bigr)\Bigl[\frac{\pi}{2} + \bigl(2\tanh^2 2K - 1\bigr)\mathbf{K}(\kappa)\Bigr]\Bigr\}"><span class="formula-fallback">c/k_B = (4/π)(K coth 2K)²{𝐊 − 𝐄 − (1 − tanh² 2K)[π/2 + (2 tanh² 2K − 1)𝐊]}</span></div>
+        <p>У T<sub>c</sub> модуль κ = 1, 𝐊 розбігається логарифмічно, тож теплоємність має <em class="acc">логарифмічну</em> особливість c ≈ −(8/π)K<sub>c</sub>² ln|1 − T/T<sub>c</sub>|. Спонтанну намагніченість знайшов Ч. Н. Янг (1952):</p>
+        <div class="formula-block" data-tex="m_0 = \Bigl[1 - \sinh^{-4}(2K)\Bigr]^{1/8}\quad (T<T_c),\qquad m_0 = 0\quad (T\ge T_c)"><span class="formula-fallback">m₀ = [1 − sinh⁻⁴(2K)]^(1/8) при T &lt; T_c</span></div>
+        <p>Кореляційна довжина вздовж осі ґратки у парамагнітній фазі:</p>
+        <div class="formula-block" data-tex="\xi^{-1} = \ln\coth K - 2K\qquad (T > T_c)"><span class="formula-fallback">1/ξ = ln coth K − 2K (T &gt; T_c)</span></div>
+        <table class="params">
+          <thead><tr><th>показник</th><th>2D Ізінг (точно)</th><th>зміст</th></tr></thead>
+          <tbody>
+            <tr><td>α</td><td>0 (log)</td><td>c ~ −ln|t|</td></tr>
+            <tr><td>β</td><td>1/8</td><td>m₀ ~ (−t)<sup>β</sup></td></tr>
+            <tr><td>γ</td><td>7/4</td><td>χ ~ |t|<sup>−γ</sup></td></tr>
+            <tr><td>ν</td><td>1</td><td>ξ ~ |t|<sup>−ν</sup></td></tr>
+            <tr><td>η</td><td>1/4</td><td>G(r) ~ r<sup>−η</sup> при T<sub>c</sub></td></tr>
+            <tr><td>δ</td><td>15</td><td>m ~ h<sup>1/δ</sup> при T<sub>c</sub></td></tr>
+          </tbody>
+        </table>
+        <p class="muted">t = (T − T<sub>c</sub>)/T<sub>c</sub>. Показники задовольняють скейлінгові співвідношення, наприклад α + 2β + γ = 2 і γ = ν(2 − η). Зелені пунктири на графіках — ці точні криві для L → ∞. При h ≠ 0 точного розв'язку немає: на панелях iv–v і в довідкових значеннях точні лінії зникають, а на скані (панель viii) зелені пунктири лишаються як еталон саме для h = 0.</p>
+      </section>
+
+      <section id="sec-mc">
+        <h2><span class="roman">iii.</span>Метод Монте-Карло з марковським ланцюгом</h2>
+        <p>Замість перебору всіх конфігурацій будується випадковий процес {s}<sub>1</sub> → {s}<sub>2</sub> → …, стаціонарний розподіл якого збігається з розподілом Больцмана. Тоді середні за часом процесу є термодинамічними середніми. Достатні умови:</p>
+        <ul class="bullet-list">
+          <li><b>Ергодичність</b> — з будь-якої конфігурації можна дістатися будь-якої іншої за скінченне число кроків.</li>
+          <li><b>Детальний баланс</b> — у рівновазі потік імовірності між будь-якими двома станами a і b однаковий в обидва боки:</li>
+        </ul>
+        <div class="formula-block" data-tex="P_a\,W(a\to b) = P_b\,W(b\to a)\quad\Longleftrightarrow\quad \frac{W(a\to b)}{W(b\to a)} = e^{-(E_b - E_a)/k_BT}"><span class="formula-fallback">P_a·W(a→b) = P_b·W(b→a) ⇔ W(a→b)/W(b→a) = exp(−(E_b − E_a)/k_BT)</span></div>
+        <p>Перехідну ймовірність розкладають на пропозицію g(a → b) і прийняття A(a → b). Усі три алгоритми в лабораторії задовольняють обидві умови при T &gt; 0; вони відрізняються лише тим, як швидко ланцюг забуває попередні стани. При T = 0 ергодичності немає: приймаються лише кроки з ΔE ≤ 0, і динаміка може назавжди застрягати в метастабільних станах — наприклад, смугастих (розділ x).</p>
+      </section>
+
+      <section id="sec-algo">
+        <h2><span class="roman">iv.</span>Алгоритми</h2>
+        <h3><span class="num">1.</span>Метрополіс</h3>
+        <p>Випадково обирається вузол i, пропонується переворот sᵢ → −sᵢ. Зміна енергії залежить лише від суми чотирьох сусідів:</p>
+        <div class="formula-block" data-tex="\Delta E_i = 2 s_i\Bigl(J\sum_{j\in nn(i)} s_j + H\Bigr),\qquad A = \min\bigl(1,\, e^{-\Delta E_i/k_BT}\bigr)"><span class="formula-fallback">ΔEᵢ = 2sᵢ(J Σ sⱼ + H),  A = min(1, e^(−ΔE/k_BT))</span></div>
+        <p>При H = 0 можливі лише ΔE ∈ {−8, −4, 0, 4, 8}J, тому ймовірності прийняття табулюються заздалегідь.</p>
+        <h3><span class="num">2.</span>Глаубер (теплова ванна)</h3>
+        <div class="formula-block" data-tex="A = \frac{1}{1 + e^{\Delta E_i/k_BT}}"><span class="formula-fallback">A = 1/(1 + e^(ΔE/k_BT))</span></div>
+        <p>Спін отримує нове значення з локального больцманівського розподілу в полі сусідів. Відрізняється від Метрополіса поведінкою при ΔE = 0 (прийняття ½ замість 1) та вищих T. Обидва — локальні алгоритми з фізично осмисленою кінетикою (модель A — неконсервативний параметр порядку).</p>
+        <h3><span class="num">3.</span>Кластерний алгоритм Вольффа</h3>
+        <p>З випадкового вузла вирощується кластер: кожен сусід з тим самим знаком приєднується з імовірністю</p>
+        <div class="formula-block" data-tex="P_{\text{add}} = 1 - e^{-2J/k_BT}"><span class="formula-fallback">P_add = 1 − e^(−2J/k_BT)</span></div>
+        <p>і весь кластер перевертається одразу. Цей вибір P<sub>add</sub> точно компенсує енергію розірваних зв'язків на межі кластера, тож при H = 0 переворот приймається завжди. При H ≠ 0 поле враховується окремим прийняттям A = min(1, e<sup>−2H s<sub>0</sub>|C|/k<sub>B</sub>T</sup>), де |C| — розмір кластера, s₀ — його знак. Поблизу T<sub>c</sub> кластери мають розмір порядку ξ, і конфігурація оновлюється великими блоками. Кінетика Вольффа не фізична, тому в режимі загартування він недоступний.</p>
+        <p>Тонкий момент: під час вимірювань «sweep» Вольффа — це <em class="acc">фіксована</em> кількість кластерів n<sub>c</sub> ≈ N/⟨|C|⟩, визначена після термалізації. Якщо записувати вимірювання щоразу, коли сумарно перевернуто ≥ N спінів, момент запису залежить від самого ланцюга: останній кластер у середньому більший за типовий (парадокс інспекції), і вибірка зміщується від больцманівської. У тестах цієї лабораторії таке правило давало помітно завищене впорядкування при T = 3 і T<sub>c</sub>; з фіксованим n<sub>c</sub> результати збігаються з Онзагером у межах похибки.</p>
+        <div class="callout">Вигляд «Кластер Wolff» на панелі i підсвічує останній перевернутий кластер. Порівняйте його розмір при T = 1.5, 2.27 і 3.5: біля T<sub>c</sub> кластери фрактальні й займають помітну частину ґратки.</div>
+      </section>
+
+      <section id="sec-time">
+        <h2><span class="roman">v.</span>Час, термалізація і автокореляції</h2>
+        <p>Одиниця часу — <em class="acc">sweep</em> (MCS на спін): N спроб перевороту для локальних алгоритмів; для Вольффа — стільки кластерів, щоб сумарно перевернути ≈ N спінів. Перші n<sub>therm</sub> sweeps відкидаються як термалізація: стартова конфігурація не рівноважна.</p>
+        <p>Послідовні конфігурації корельовані. Інтегральний час автокореляції τ<sub>int</sub> показує, скільки sweeps припадає на одне фактично незалежне вимірювання:</p>
+        <div class="formula-block" data-tex="\sigma^2_{\bar O} = \frac{\sigma^2_O}{n}\,2\tau_{\text{int}},\qquad \tau_{\text{int}} = \tfrac12 + \sum_{k\ge1}\frac{\langle O_0O_k\rangle - \langle O\rangle^2}{\langle O^2\rangle - \langle O\rangle^2}"><span class="formula-fallback">σ²(Ō) = (σ²_O/n)·2τ_int</span></div>
+        <p>Поблизу T<sub>c</sub> час автокореляції росте як τ ~ ξ<sup>z</sup>, а в скінченній системі τ ~ L<sup>z</sup> — <em class="acc">критичне сповільнення</em>. Для локальних алгоритмів у 2D z ≈ 2.17; для Вольффа критичне сповільнення майже зникає — оцінки z малі (від ≈ 0 до ≈ 0.3) і залежать від означення одиниці часу та вимірюваної величини. Тому скан по T біля T<sub>c</sub> варто робити алгоритмом Вольффа.</p>
+      </section>
+
+      <section id="sec-obs">
+        <h2><span class="roman">vi.</span>Спостережувані та флуктуаційні формули</h2>
+        <p>На кожному sweep записуються енергія на спін e = 𝓗/N і намагніченість m = Σsᵢ/N. З них:</p>
+        <div class="formula-block" data-tex="\frac{c}{k_B} = \frac{N}{(k_BT)^2}\Bigl(\langle e^2\rangle - \langle e\rangle^2\Bigr),\qquad \chi = \frac{N}{k_BT}\Bigl(\langle m^2\rangle - \langle |m|\rangle^2\Bigr)"><span class="formula-fallback">c = N(⟨e²⟩ − ⟨e⟩²)/T²,  χ = N(⟨m²⟩ − ⟨|m|⟩²)/T</span></div>
+        <p>Це флуктуаційно-дисипаційні співвідношення: відгук на зміну T чи h дорівнює рівноважним флуктуаціям. Для скінченної системи при h = 0 справжнє ⟨m⟩ = 0 через симетрію (система зрідка перевертається цілком), тому використовується ⟨|m|⟩, а в χ віднімається ⟨|m|⟩². При h ≠ 0 симетрію порушено, і програма використовує ⟨m⟩.</p>
+        <p>Величина χ′ з ⟨|m|⟩² зручна для пошуку піку, але в парамагнітній фазі вона <em>не</em> дорівнює термодинамічній сприйнятливості. Там ⟨m⟩ = 0 точно, і правильна формула χ = N⟨m²⟩/k<sub>B</sub>T. Для гаусового розподілу m маємо ⟨|m|⟩² = (2/π)⟨m²⟩, тому χ′ = (1 − 2/π)·χ ≈ 0.36·χ. Програма показує обидві: χ′ основним значенням, χ = N⟨m²⟩/T — підписом і порожніми кружками на скані при T &gt; T<sub>c</sub>. Нижче T<sub>c</sub> у скінченній системі N⟨m²⟩/T містить внесок від m₀² і розбігається як N, тому там фізичною є χ′.</p>
+        <div class="formula-block" data-tex="U_4 = 1 - \frac{\langle m^4\rangle}{3\langle m^2\rangle^2}\;\xrightarrow{L\to\infty}\;\begin{cases}2/3, & T<T_c\\ 0, & T>T_c\end{cases}"><span class="formula-fallback">U₄ = 1 − ⟨m⁴⟩/(3⟨m²⟩²): 2/3 при T &lt; T_c, 0 при T &gt; T_c</span></div>
+        <p>Кумулянт Біндера безрозмірний, тому в T<sub>c</sub> він майже не залежить від L: криві U₄(T) різних розмірів перетинаються поблизу T<sub>c</sub> в значенні U* ≈ 0.611. Це найточніший спосіб знайти T<sub>c</sub> з невеликих ґраток.</p>
+        <p>Панель vi будує розподіл P(m). Вигляд −ln P(m)/N — це ефективна вільна енергія Ландау f(m)/k<sub>B</sub>T, виміряна безпосередньо: при T &lt; T<sub>c</sub> два мінімуми, при T &gt; T<sub>c</sub> — один. Порівняйте з панеллю iv моделі 1.1.</p>
+      </section>
+
+      <section id="sec-err">
+        <h2><span class="roman">vii.</span>Статистичні похибки: блоки і jackknife</h2>
+        <p>Через автокореляції наївна похибка σ/√n занижена в √(2τ<sub>int</sub>) разів. Ряд вимірювань ділиться на n<sub>b</sub> = 20 блоків; якщо блок довший за τ<sub>int</sub>, середні блоків практично незалежні. Для нелінійних величин (c, χ, U₄) використовується jackknife: величина обчислюється n<sub>b</sub> разів, щоразу без одного блоку:</p>
+        <div class="formula-block" data-tex="\sigma^2_{\text{JK}} = \frac{n_b - 1}{n_b}\sum_{j=1}^{n_b}\Bigl(\hat{O}_{(j)} - \overline{\hat{O}}\Bigr)^2"><span class="formula-fallback">σ²_JK = ((n_b − 1)/n_b) Σ (Ô₍ⱼ₎ − Ō)²</span></div>
+        <p>τ<sub>int</sub> оцінюється з відношення дисперсії середніх блоків до дисперсії окремих вимірювань. Оцінка надійна, лише якщо довжина блоку в кілька разів перевищує τ<sub>int</sub>; інакше збільште кількість вимірювань.</p>
+      </section>
+
+      <section id="sec-fss">
+        <h2><span class="roman">viii.</span>Ефекти скінченного розміру</h2>
+        <p>У скінченній системі справжньої особливості немає: піки c і χ скінченні й зміщені. Теорія скінченного скейлінгу дає:</p>
+        <div class="formula-block" data-tex="\chi_{\max}\propto L^{\gamma/\nu} = L^{7/4},\qquad c_{\max}\propto \ln L,\qquad T_c(L) - T_c \propto L^{-1/\nu} = L^{-1}"><span class="formula-fallback">χ_max ∝ L^(7/4),  c_max ∝ ln L,  T_c(L) − T_c ∝ 1/L</span></div>
+        <p>Скан по T зберігає криві для кількох розмірів окремо (різні кольори). Типовий дослід: L = 16, 32, 64 алгоритмом Вольффа, потім вигляд «U₄» — криві перетнуться біля T<sub>c</sub> = 2.269. Точний розв'язок Фердинанда–Фішера для скінченного тора підтверджує, що c<sub>max</sub> росте логарифмічно.</p>
+      </section>
+
+      <section id="sec-corr">
+        <h2><span class="roman">ix.</span>Кореляційна функція</h2>
+        <div class="formula-block" data-tex="G(r) = \bigl\langle s_i\,s_{i+r}\bigr\rangle - \langle |m|\rangle^2"><span class="formula-fallback">G(r) = ⟨sᵢ s_{i+r}⟩ − ⟨|m|⟩²</span></div>
+        <p>Середнє береться по всіх вузлах і обох осях ґратки для r = 1 … min(L/2, 64), за кожною десятою записаною конфігурацією. При T &gt; T<sub>c</sub> G(r) спадає експоненційно, асимптотично G ~ r<sup>−1/2</sup>e<sup>−r/ξ</sup>; пунктир на панелі vii — нахил e<sup>−r/ξ</sup> з точним ξ. При T = T<sub>c</sub> спад степеневий, G ~ r<sup>−1/4</sup>. На торі G(r) симетрична відносно L/2. Коли ξ стає порівнянним з L, спостережувана поведінка визначається розміром системи.</p>
+        <p class="muted">Віднімання ⟨|m|⟩² (а не ⟨m⟩², яке при h = 0 точно нульове) робить G придатною нижче T<sub>c</sub>, але в парамагнітній фазі зсуває криву вниз на ⟨|m|⟩² ≈ (2/π)·k<sub>B</sub>Tχ/N: на великих r точки можуть ставати від'ємними і не показуються на лог-шкалі. При J &lt; 0 панель показує шахову кореляційну функцію G<sub>s</sub>(r) — кореляцію спінів у внутрішньому феромагнітному представленні; фізична кореляція відрізняється від неї множником (−1)<sup>r</sup>.</p>
+      </section>
+
+      <section id="sec-kin">
+        <h2><span class="roman">x.</span>Кінетика впорядкування після загартування</h2>
+        <p>Режим «Загартування» стартує з хаотичної конфігурації (T = ∞) і миттєво встановлює T<sub>q</sub> &lt; T<sub>c</sub>. Утворюються домени +1 і −1, які укрупнюються: межі рухаються зі швидкістю, пропорційною кривині (Аллен–Кан, Ліфшиць), і малі домени зникають. Для неконсервативного параметра порядку:</p>
+        <div class="formula-block" data-tex="\ell(t)\sim t^{1/2}"><span class="formula-fallback">ℓ(t) ~ t^(1/2)</span></div>
+        <p>Характерна довжина оцінюється з надлишкової енергії меж. Кожен розірваний зв'язок коштує 2J, а на одиницю площі припадає ≈ 1/ℓ розірваних зв'язків:</p>
+        <div class="formula-block" data-tex="\ell(t) = \frac{2J}{e(t) - u(T_q)}"><span class="formula-fallback">ℓ(t) = 2J / (e(t) − u(T_q))</span></div>
+        <p>де u(T<sub>q</sub>) — рівноважна енергія Онзагера. Вона вже містить теплові розірвані зв'язки всередині доменів, тож ℓ відображає лише межі. Для фіту точки усереднюються в логарифмічних бінах за часом, щоб пізні часи не мали надмірної ваги. У фіт входять часи t ≥ 10 sweeps (без початкового перехідного режиму) і до моменту, коли усереднене ℓ перевищує L/8: далі домени відчувають скінченний розмір. Вікно обрізається саме за часом, а не за окремими значеннями ℓ, бо відбір флуктуючої величини зміщує нахил донизу.</p>
+        <p>Навіть у правильному вікні ефективний показник одного прогону типово виходить дещо меншим за 1/2 і наближається до нього повільно: на ранніх часах ще помітні дискретність ґратки та скінченна товщина меж. Великі L і довші прогони зменшують це відхилення; надійна оцінка показника потребує усереднення за багатьма незалежними прогонами.</p>
+        <div class="callout">При загартуванні до T<sub>q</sub> = 0 з точно нульовою початковою намагніченістю приблизно третина прогонів застигає у смугастому стані з двома плоскими межами: плоска межа не має кривини, і рушійна сила зникає (Спірін, Крапівський, Реднер). Тут початкова конфігурація випадкова, намагніченість лише близька до нуля, тож частка застигань може відрізнятися від 1/3. При T<sub>q</sub> &gt; 0 смугастий стан перестає бути вічним — вихід із нього можливий, хоча час очікування може бути дуже великим. Також врахуйте, що при T<sub>q</sub> близькому до T<sub>c</sub> межі сильно флуктуюють, а рівноважний розмір флуктуацій ξ стає порівнянним з ℓ.</div>
+      </section>
+
+      <section id="sec-mf">
+        <h2><span class="roman">xi.</span>Порівняння із середнім полем (модель 1.1)</h2>
+        <p>Для квадратної ґратки z = 4, тож середнє поле передбачає k<sub>B</sub>T<sub>c</sub><sup>MF</sup> = 4J — майже вдвічі вище точного 2.269J. Флуктуації руйнують порядок раніше, ніж передбачає середнє поле. На вигляді «⟨|m|⟩» скану пунктиром показано середньопольову криву m = tanh(4m/T): вона спадає як (T<sub>c</sub> − T)<sup>1/2</sup>, а точна і симуляційна — значно різкіше, як (T<sub>c</sub> − T)<sup>1/8</sup>.</p>
+      </section>
+
+      <section id="sec-modes">
+        <h2><span class="roman">xii.</span>Режими і параметри</h2>
+        <h3><span class="num">1.</span>Рівновага</h3>
+        <p>Сталі T і h. Після n<sub>therm</sub> sweeps кожен sweep дає вимірювання для середніх і P(m); G(r) усереднюється за кожною десятою конфігурацією. Після натискання «Старт» усі фізичні параметри заблоковано; «Скинути» зупиняє прогін і розблоковує їх.</p>
+        <h3><span class="num">2.</span>Скан по T</h3>
+        <p>Автоматична серія: для T від T<sub>поч</sub> до T<sub>кін</sub> з кроком ΔT виконується n<sub>eq</sub> sweeps термалізації і n<sub>meas</sub> sweeps вимірювань, після чого точка з похибками додається на панель viii. Наступна температура стартує з поточної конфігурації, тобто скан — це повільний відпал. Скан від високої T до низької зменшує час термалізації.</p>
+        <h3><span class="num">3.</span>Загартування</h3>
+        <p>Хаотичний старт і миттєва температура T (повзунок T), локальна динаміка, вимірювання ℓ(t) і показника росту.</p>
+        <table class="params">
+          <thead><tr><th>параметр</th><th>діапазон</th><th>зміст</th></tr></thead>
+          <tbody>
+            <tr><td>L</td><td>8 – 256</td><td>Лінійний розмір, N = L². Змінюється до старту або після «Скинути».</td></tr>
+            <tr><td>T</td><td>0 – 5</td><td>Температура в одиницях J/k<sub>B</sub> (T<sub>c</sub> ≈ 2.269).</td></tr>
+            <tr><td>h</td><td>−1 – 1</td><td>Зовнішнє поле в одиницях J.</td></tr>
+            <tr><td>n<sub>therm</sub></td><td>0 – 5000</td><td>Sweeps, що відкидаються в режимі рівноваги.</td></tr>
+            <tr><td>T<sub>поч</sub>, T<sub>кін</sub></td><td>0.5 – 5</td><td>Межі скану.</td></tr>
+            <tr><td>ΔT</td><td>0.02 – 0.5</td><td>Крок скану.</td></tr>
+            <tr><td>n<sub>eq</sub></td><td>20 – 5000</td><td>Термалізація кожної точки скану.</td></tr>
+            <tr><td>n<sub>meas</sub></td><td>200 – 20 000</td><td>Вимірювання кожної точки скану.</td></tr>
+            <tr><td class="plain">швидкість часу</td><td>×0.1 – ×32</td><td>Темп показу: 1× ≈ дві розгортки (sweeps) на кадр. Лише швидкість показу (обмежена ~25 мс обчислень на кадр), фізику не змінює.</td></tr>
+          </tbody>
+        </table>
+        <h3><span class="num">4.</span>Досліди для початку</h3>
+        <ul class="bullet-list">
+          <li><b>Перевірка з Онзагером.</b> Рівновага, L = 64, T = 2.0, Вольфф: ⟨e⟩ і ⟨|m|⟩ мають збігтися з зеленими значеннями в межах кількох σ.</li>
+          <li><b>Критичне сповільнення.</b> T = 2.27, L = 64: порівняйте τ<sub>int</sub> для Метрополіса і Вольффа.</li>
+          <li><b>Перетин Біндера.</b> Скан 2.6 → 2.0, ΔT = 0.04, Вольфф, для L = 16, 32, 64; вигляд «U₄».</li>
+          <li><b>Подвійна яма.</b> Рівновага, L = 16, T = 2.1 і 2.5, вигляд −ln P/N.</li>
+          <li><b>Закон t<sup>1/2</sup>.</b> Загартування до T = 1.5 при L = 256.</li>
+        </ul>
+      </section>
+
+      <section id="sec-limits">
+        <h2><span class="roman">xiii.</span>Обмеження</h2>
+        <h3><span class="num">1.</span>Ізінгові спіни</h3>
+        <p>Лише два стани вздовж однієї осі — модель сильно анізотропного магнетика. Для неперервних спінів у 2D (XY, Гейзенберг) далекого порядку при T &gt; 0 немає (теорема Мерміна–Вагнера); дискретна симетрія Ізінга цю заборону обходить.</p>
+        <h3><span class="num">2.</span>Скінченний розмір і час</h3>
+        <p>Усі величини отримано для скінченного тора за скінченний час. Поблизу T<sub>c</sub> відмінність від точних кривих L → ∞ очікувана і фізично змістовна (розділ viii), а не похибка програми.</p>
+        <h3><span class="num">3.</span>Модельний час</h3>
+        <p>Sweep не має прямого відповідника в секундах. Кінетика локальних алгоритмів відтворює універсальні закони (показник 1/2 росту доменів), але не абсолютні швидкості реальних матеріалів.</p>
+        <h3><span class="num">4.</span>Генератор випадкових чисел</h3>
+        <p>Використано xoshiro128** з періодом 2<sup>128</sup> − 1, ініціалізований через SplitMix32. Відомі артефакти застарілих лінійних конгруентних генераторів у кластерних алгоритмах для нього не спостерігаються.</p>
+      </section>
+
+      <section id="sec-refs">
+        <h2><span class="roman">xiv.</span>Джерела</h2>
+        <p class="muted">Усі джерела відкриті: повні тексти вільно доступні у PDF.</p>
+        <ol class="ref-list">
+          <li>R. J. Baxter, <em>Exactly Solved Models in Statistical Mechanics</em> (Academic Press, 1982). <a href="https://physics.anu.edu.au/research/ftp/_files/Exactly.pdf" target="_blank" rel="noopener">PDF (ANU)</a> · <a href="https://physics.anu.edu.au/research/ftp/mpg/baxter_book.php" target="_blank" rel="noopener">сторінка книги</a>
+            <span class="why">Книга викладена у вільний доступ з дозволу автора і видавця. Розділ 6 — дуальність Крамерса–Ваньє; розділ 7 — точний розв'язок квадратної ґратки: вільна енергія, T<sub>c</sub>, енергія з логарифмічною теплоємністю, спонтанна намагніченість m₀ = [1 − sinh⁻⁴(2K)]<sup>1/8</sup>, кореляційна довжина та критичні показники. → розділи i, ii, ix.</span></li>
+          <li>J.-C. Walter, G. T. Barkema, <em>An introduction to Monte Carlo methods</em>, Physica A <b>418</b>, 78 (2015). <a href="https://arxiv.org/abs/1404.0209" target="_blank" rel="noopener">arXiv:1404.0209</a>
+            <span class="why">Вступ до Монте-Карло на прикладі моделі Ізінга: детальний баланс та ергодичність, алгоритм Метрополіса (розд. 3), кластерний алгоритм Вольффа з імовірністю приєднання 1 − e<sup>−2J/k_BT</sup> (розд. 4), термалізація і час автокореляції (розд. 7). → розділи iii, iv, v.</span></li>
+          <li>H. G. Katzgraber, <em>Introduction to Monte Carlo Methods</em>, лекції (2009–2011). <a href="https://arxiv.org/abs/0905.1629" target="_blank" rel="noopener">arXiv:0905.1629</a>
+            <span class="why">Марковські ланцюги, критичне сповільнення, Вольфф; критична поведінка саме 2D-моделі Ізінга вимірюється методом скінченного скейлінгу — той самий дослід, що й режим «Скан по T» з перетином кумулянтів Біндера. → розділи iii, iv, v, viii.</span></li>
+          <li>M. Weigel, W. Janke, <em>Error estimation and reduction with cross correlations</em>, Phys. Rev. E <b>81</b>, 066701 (2010). <a href="https://arxiv.org/abs/1002.4517" target="_blank" rel="noopener">arXiv:1002.4517</a>
+            <span class="why">Похибки корельованих даних МК: блоки, jackknife і крос-кореляції між величинами, обчисленими з одного ряду вимірювань. Саме цим методом тут рахуються похибки ⟨e⟩, ⟨|m|⟩, c, χ та U₄. → розділ vii.</span></li>
+          <li>J. Salas, A. D. Sokal, <em>Universal amplitude ratios in the critical two-dimensional Ising model on a torus</em>, J. Stat. Phys. <b>98</b>, 551 (2000). <a href="https://arxiv.org/abs/cond-mat/9904038" target="_blank" rel="noopener">arXiv:cond-mat/9904038</a>
+            <span class="why">Та сама геометрія, що й тут: критична 2D-модель на торі. З конформної теорії поля обчислено ξ(L)/L і моменти намагніченості, перевірені МК-симуляцією; з четвертого моменту випливає значення U₄* ≈ 0.611, біля якого перетинаються криві Біндера різних L. → розділи vi, viii.</span></li>
+          <li>A. J. Bray, <em>Theory of phase-ordering kinetics</em>, Adv. Phys. <b>43</b>, 357 (1994). <a href="https://arxiv.org/abs/cond-mat/9501089" target="_blank" rel="noopener">arXiv:cond-mat/9501089</a>
+            <span class="why">Огляд кінетики впорядкування після загартування: ріст доменів ℓ(t) ~ t<sup>1/2</sup> для неконсервативного параметра порядку (модель A), динамічний скейлінг. → розділ x.</span></li>
+          <li>V. Spirin, P. L. Krapivsky, S. Redner, <em>Freezing in Ising ferromagnets</em>, Phys. Rev. E <b>65</b>, 016119 (2001). <a href="https://arxiv.org/abs/cond-mat/0105037" target="_blank" rel="noopener">arXiv:cond-mat/0105037</a>
+            <span class="why">Загартування 2D-моделі до T = 0: з імовірністю ≈ 1/3 система застигає у смугастому стані з плоскими межами, з імовірністю ≈ 2/3 доходить до основного стану. → розділ x, врізка про застигання.</span></li>
+        </ol>
+      </section>
+    </article>
+  </div>
+</div><!-- /page-docs -->
+
+</div><!-- /app -->
+<script src="../js/models/model-1_2-ising-2d.js"></script>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

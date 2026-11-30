@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Силует магістранта, олівцевий начерк">
+  <defs>
+    <filter id="pencilB" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="23" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <g filter="url(#pencilB)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60 22C49 22 41 32 41 45c0 13 8 22 19 22s19-9 19-22c0-13-8-23-19-23z"/>
+    <path d="M41 45c-2-15 7-24 19-24s21 9 19 24"/>
+    <path d="M45 34c5-5 13-7 19-4 4 2 8 2 12 1"/>
+    <path d="M50 39c2-1.5 5-1.5 7 0M63 39c2-1.5 5-1.5 7 0"/>
+    <path d="M54 57c3 3 9 3 12 0"/>
+    <path d="M53 66v10M67 66v10"/>
+    <path d="M22 110c2-20 11-30 27-33M98 110c-2-20-11-30-27-33"/>
+    <path d="M49 77l11 12 11-12"/>
+  </g>
+  <g filter="url(#pencilB)" fill="currentColor">
+    <circle cx="53.5" cy="45" r="1.4"/>
+    <circle cx="66.5" cy="45" r="1.4"/>
+  </g>
+</svg>

@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this virtual laboratory in teaching or research, please cite it as below."
+type: software
+title: "Virtual Laboratory of Phase and Structural Transformations"
+abstract: >-
+  26 interactive browser-based models of thermodynamics and kinetics of materials:
+  Ising and Potts models, rotators, nucleation, spinodal decomposition (SKMF),
+  grain growth, diffusion, the Kirkendall effect, ordering, pores and size effects
+  in nanoparticles. Developed at Bohdan Khmelnytsky National University of Cherkasy.
+authors:
+  - family-names: Prudius
+    given-names: Yevhenii
+    affiliation: "Bohdan Khmelnytsky National University of Cherkasy"
+  - family-names: Gusak
+    given-names: Andriy M.
+    affiliation: "Bohdan Khmelnytsky National University of Cherkasy"
+repository-code: "https://github.com/YevheniiPrudius/physics-lab-chnu"
+url: "https://physlab-chnu.netlify.app"
+license: CC-BY-NC-SA-4.0
+version: "1.0"
+date-released: "2026-11-30"
+keywords:
+  - computational physics
+  - virtual laboratory
+  - phase transitions
+  - Monte Carlo
+  - kinetic Monte Carlo
+  - diffusion
+  - materials science
+  - physics education

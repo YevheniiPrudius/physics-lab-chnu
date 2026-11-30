@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Модель Поттса · лабораторія</title>
+<!-- meta:start -->
+<meta name="description" content="Багатостановий підхід для опису доменів, зерен і впорядкування.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Модель Поттса · лабораторія">
+<meta property="og:description" content="Багатостановий підхід для опису доменів, зерен і впорядкування.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/models/model-1_5-potts.html">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/models/model-1_5-potts.css">
+</head>
+<body>
+<div class="app">
+
+<!-- TOP-NAV -->
+<nav class="top-nav">
+  <a class="home-link" href="../index.html" aria-label="Повернутися на головну сторінку">← На головну</a>
+  <div class="top-nav-tabs" aria-label="Перемикання сторінок моделі">
+    <button id="tab-sim" class="active" data-page="sim"><span class="nav-title">Симуляція</span></button>
+    <button id="tab-docs" data-page="docs"><span class="nav-title">Документація</span></button>
+  </div>
+</nav>
+
+<!-- ====================================================== СИМУЛЯЦІЯ -->
+<div class="page active" id="page-sim">
+
+<header>
+  <div class="title-block">
+    <h1>Q-станова <em>модель Поттса</em></h1>
+    <p class="subtitle">ІНТЕРАКТИВНА ЛАБОРАТОРІЯ · МОНТЕ-КАРЛО · КВАДРАТНА ҐРАТКА · ПЕРІОДИЧНІ МЕЖІ</p>
+  </div>
+  <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusLabel">PAUSE</span></div>
+</header>
+
+<div class="panels">
+
+  <div class="done-strip" id="doneStrip" role="status" hidden></div>
+
+  <!-- i. МІКРОСТРУКТУРА -->
+  <div class="panel lattice-panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">i.</span>мікроструктура</div>
+      <div class="panel-header-right">
+        <div class="view-toggle" id="viewToggle">
+          <button data-view="cells" class="active">Комірки</button>
+          <button data-view="smooth">Зерна</button>
+        </div>
+        <div class="lattice-legend">
+          колір = стан σ<sub>i</sub>
+          <span class="grain-dot"></span> межа зерна
+          <button class="icon-btn active-state" id="toggleBoundariesBtn">межі: on</button>
+        </div>
+        <button class="icon-btn" id="pngBtn">↓ PNG</button>
+      </div>
+    </div>
+    <canvas id="latticeCanvas" width="640" height="520"></canvas>
+    <div class="scrubber" id="scrubberEl">
+      <span class="scrubber-label">час</span>
+      <div class="scrubber-track" id="scrubberTrack">
+        <div class="scrubber-rail"></div>
+        <div class="scrubber-fill" id="scrubberFill"></div>
+        <div class="scrubber-thumb" id="scrubberThumb"></div>
+      </div>
+      <span class="scrubber-time" id="scrubberTime"><span class="live">live</span></span>
+      <button class="scrubber-back-btn" id="scrubberBackBtn" hidden>↻ live</button>
+    </div>
+  </div>
+
+  <!-- ii/iii ROW-TWO: КЕРУВАННЯ + СПОСТЕРЕЖЕННЯ -->
+  <div class="row-two">
+
+    <!-- ii. КЕРУВАННЯ -->
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">ii.</span>керування</div></div>
+      <div class="panel-body">
+        <div class="button-row">
+          <button class="primary" id="startBtn">▶ Старт</button>
+          <button id="pauseBtn">‖ Пауза</button>
+          <button class="danger" id="resetBtn">↻ Скинути</button>
+          <button id="csvBtn">↓ CSV</button>
+        </div>
+        <div class="select-group" style="margin-top:14px;">
+          <label>Сценарій</label>
+          <div id="scenMount"></div>
+        </div>
+        <div class="select-group">
+          <label>Режим</label>
+          <div id="modeMount"></div>
+        </div>
+        <div class="select-group">
+          <label>Сусіди</label>
+          <div id="neighMount"></div>
+        </div>
+        <div class="select-group">
+          <label>Початок</label>
+          <div id="initMount"></div>
+        </div>
+
+        <div class="controls-grid" style="margin-top:18px;">
+          <div>
+            <div class="slider-block" id="blk_L">
+              <div class="slider-label">
+                <span class="name" data-info="L">L · розмір ґратки</span>
+                <span class="value" id="L_val">96</span>
+              </div>
+              <input type="range" id="L_slider" min="40" max="256" step="4" value="96">
+            </div>
+            <div class="slider-block" id="blk_q">
+              <div class="slider-label">
+                <span class="name" data-info="q"><span class="greek">q</span> · станів</span>
+                <span class="value" id="q_val">16</span>
+              </div>
+              <input type="range" id="q_slider" min="2" max="32" step="1" value="16">
+            </div>
+            <div class="slider-block" id="blk_seeds">
+              <div class="slider-label">
+                <span class="name" data-info="seeds">зародків · Вороной</span>
+                <span class="value" id="seeds_val">80</span>
+              </div>
+              <input type="range" id="seeds_slider" min="8" max="240" step="4" value="80">
+            </div>
+          </div>
+          <div>
+            <div class="slider-block" id="blk_T">
+              <div class="slider-label">
+                <span class="name" data-info="T"><span class="greek">T</span> · температура, J/k<sub>B</sub></span>
+                <span class="value" id="T_val">0.35</span>
+              </div>
+              <input type="range" id="T_slider" min="0" max="3" step="0.01" value="0.35">
+            </div>
+            <div class="slider-block">
+              <div class="slider-label">
+                <span class="name" data-info="mcs">швидкість часу</span>
+                <span class="value" id="mcsVal">1×</span>
+              </div>
+              <input type="range" id="mcsSlider" min="0" max="8" step="1" value="3">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- iii. СПОСТЕРЕЖЕННЯ -->
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iii.</span>спостереження</div></div>
+      <div class="panel-body">
+        <div class="stat-grid">
+          <div class="stat accent">
+            <div class="label" data-info="st_t"><span class="sym">t</span>час, MCS</div>
+            <div class="value" id="stat_t">0.0</div>
+          </div>
+          <div class="stat">
+            <div class="label" data-info="obs_E"><span class="sym">E</span>/N енергія</div>
+            <div class="value" id="stat_E">0.0000</div>
+          </div>
+          <div class="stat">
+            <div class="label" data-info="obs_B"><span class="sym">B</span> межі</div>
+            <div class="value" id="stat_B">0.0000</div>
+          </div>
+          <div class="stat">
+            <div class="label" data-info="obs_S"><span class="sym">S</span>/ln q ентропія</div>
+            <div class="value" id="stat_S">0.0000</div>
+          </div>
+          <div class="stat">
+            <div class="label" data-info="obs_m"><span class="sym">m</span> порядок</div>
+            <div class="value" id="stat_m">0.0000</div>
+          </div>
+          <div class="stat">
+            <div class="label" data-info="st_N"><span class="sym">N</span><sub>d</sub> доменів</div>
+            <div class="value" id="stat_N">0</div>
+          </div>
+          <div class="stat">
+            <div class="label" data-info="obs_L"><span class="sym">L̄</span> розмір зерна</div>
+            <div class="value" id="stat_L">0.0<span class="small">кл</span></div>
+          </div>
+          <div class="stat">
+            <div class="label" data-info="st_A"><span class="sym">A</span> прийняття</div>
+            <div class="value" id="stat_A">0%</div>
+          </div>
+        </div>
+        <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--text-mute);line-height:1.7;">
+          <span style="color:var(--accent)">●</span> крок <span id="stat_step" style="color:var(--text);font-variant-numeric:tabular-nums;">0</span>
+          <span style="color:var(--text-dim);margin:0 8px;">|</span>
+          режим <span id="stat_mode" style="color:var(--text);">—</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /row-two -->
+
+  <!-- iv. ЕВОЛЮЦІЯ ВЕЛИЧИН -->
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">iv.</span>еволюція · B, S, m</div>
+        <div class="panel-header-right">
+          <div class="legend">
+            <span class="legend-item" data-info="obs_B"><span class="legend-swatch" style="background:var(--c-B);"></span><span class="legend-name">B</span></span>
+            <span class="legend-item" data-info="obs_S"><span class="legend-swatch" style="background:var(--c-S);"></span><span class="legend-name">S</span></span>
+            <span class="legend-item" data-info="obs_m"><span class="legend-swatch" style="background:var(--c-M);"></span><span class="legend-name">m</span></span>
+          </div>
+          <button class="icon-btn" id="pngObsBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="obsGraph"></canvas>
+    </div>
+
+    <!-- v. РІСТ ЗЕРЕН -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">v.</span>ріст зерен <span style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· L(t)</span></div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="grainToggle">
+            <button data-gv="L" class="active">L̄</button>
+            <button data-gv="L2">L̄² − L̄₀²</button>
+          </div>
+          <div class="legend">
+            <span class="legend-item" data-info="obs_L"><span class="legend-swatch" style="background:var(--c-L);"></span><span class="legend-name">L̄</span></span>
+          </div>
+          <button class="icon-btn" id="pngGrainBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="grainGraph"></canvas>
+    </div>
+  </div>
+
+  <!-- vi. КІНЕТИКА -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">vi.</span>кінетика
+        <span style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· log L̄ від log t</span>
+      </div>
+      <div class="panel-header-right">
+        <div class="legend">
+          <span class="legend-item" data-info="kin_data"><span class="legend-swatch" style="background:var(--c-L);"></span><span class="legend-name">L̄(t)</span></span>
+          <span class="legend-item" data-info="kin_fit"><span class="legend-swatch" style="background:var(--c-S);height:2px;border-top:1px dashed var(--c-S);background:transparent"></span><span class="legend-name">фіт n</span></span>
+        </div>
+        <button class="icon-btn" id="pngKinBtn">↓ PNG</button>
+      </div>
+    </div>
+    <div class="panel-body" style="padding:14px 18px;">
+      <div class="kin-summary" id="kinSummary">
+        <div class="kin-fit-block">
+          <div class="kin-fit-label">n показник степеня</div>
+          <div class="kin-fit-value" id="kin_n">—</div>
+          <div class="kin-fit-status" id="kin_status">мало точок для фіту</div>
+        </div>
+        <div class="kin-meta">
+          <div><span class="kin-meta-key">A·t<sup>n</sup></span><span class="kin-meta-val" id="kin_A">—</span></div>
+          <div><span class="kin-meta-key">R²</span><span class="kin-meta-val" id="kin_r2">—</span></div>
+          <div><span class="kin-meta-key">точок</span><span class="kin-meta-val" id="kin_pts">0</span></div>
+          <div><span class="kin-meta-key">K у L̄² = C + K·t</span><span class="kin-meta-val" id="kin_K">—</span></div>
+          <div><span class="kin-meta-key">R² для L̄²</span><span class="kin-meta-val" id="kin_r2q">—</span></div>
+        </div>
+      </div>
+    </div>
+    <canvas class="graph-canvas" id="kinGraph" style="height:280px;"></canvas>
+  </div>
+
+</div><!-- /panels -->
+</div><!-- /page-sim -->
+
+<!-- ====================================================== ДОКУМЕНТАЦІЯ -->
+<div class="page" id="page-docs">
+  <div class="docs-layout">
+    <aside class="docs-toc">
+      <div class="docs-toc-title">Зміст</div>
+      <ul class="docs-toc-list" id="docsTocList">
+        <li><a href="#sec-idea"><span class="roman">i.</span>Ідея моделі</a></li>
+        <li><a href="#sec-energy"><span class="roman">ii.</span>Гамільтоніан</a></li>
+        <li><a href="#sec-mc"><span class="roman">iii.</span>Алгоритм МК</a></li>
+        <li><a href="#sec-init"><span class="roman">iv.</span>Початкові стани</a></li>
+        <li><a href="#sec-observables"><span class="roman">v.</span>Спостережувані</a></li>
+        <li><a href="#sec-thermo"><span class="roman">vi.</span>Температура</a></li>
+        <li><a href="#sec-grain"><span class="roman">vii.</span>Ріст зерен</a></li>
+        <li><a href="#sec-material"><span class="roman">viii.</span>Матеріалознавство</a></li>
+        <li><a href="#sec-exp"><span class="roman">ix.</span>Досліди</a></li>
+        <li><a href="#sec-params"><span class="roman">x.</span>Параметри</a></li>
+        <li><a href="#sec-limits"><span class="roman">xi.</span>Обмеження</a></li>
+        <li><a href="#sec-refs"><span class="roman">xii.</span>Джерела</a></li>
+      </ul>
+    </aside>
+
+    <article class="docs-content">
+      <h1>Q-станова <em>модель Поттса</em></h1>
+      <p class="lede">У полікристалі сусідні зерна відрізняються орієнтацією кристалічної ґратки, і межа між ними коштує енергії, пропорційної своїй довжині. Модель приписує кожній комірці один із q станів — це орієнтація, а не номер конкретного зерна, тож однаково орієнтовані сусіди зливаються в одне зерно — і рахує енергію як кількість пар різних сусідів. Монте-Карло переводить комірки в стани сусідів, і система зменшує сумарну довжину меж. Видно кривинно-керований ріст: викривлена межа рухається до свого центра кривини, дрібні зерна з опуклими межами стискаються й зникають, а середній розмір росте за степеневим законом. Та сама модель має і рівноважний режим: при скінченній температурі в ній відбувається фазовий перехід між упорядкованим і невпорядкованим станами — неперервний при q ≤ 4 і першого роду при q > 4.</p>
+
+      <section id="sec-idea">
+        <h2><span class="roman">i.</span>Ідея моделі</h2>
+        <p>Модель Поттса — узагальнення моделі Ізінга: замість двох станів (↑/↓) вузол ґратки має один із <em class="acc">q дискретних станів</em>:</p>
+        <div class="formula-block" data-tex="\sigma_i \in \{1, 2, \ldots, q\}"><span class="formula-fallback">σᵢ ∈ {1, 2, …, q}</span></div>
+        <p>Кожна пара сусідів з <em>різними</em> станами утворює <em class="acc">межу зерна</em> з енергетичною вартістю <em class="acc">J</em> (для діагональної пари при 8 сусідах — J/√2). Динаміка Монте-Карло поступово усуває невигідні межі — система «укрупнює» зерна, зменшуючи сумарну міжзеренну поверхню.</p>
+      </section>
+
+      <section id="sec-energy">
+        <h2><span class="roman">ii.</span>Гамільтоніан системи</h2>
+        <div class="formula-block" data-tex="E = J \sum_{\langle i,j\rangle} w_{ij}\,\bigl(1 - \delta_{\sigma_i,\,\sigma_j}\bigr)"><span class="formula-fallback">E = J · Σ⟨i,j⟩ wᵢⱼ·(1 − δ(σᵢ,σⱼ))</span></div>
+        <p>Символ Кронекера δ дорівнює 1 якщо сусіди однакового стану (нульовий внесок) і 0 якщо різного (внесок J·w<sub>ij</sub>):</p>
+        <div class="formula-block" data-tex="\delta_{\sigma_i,\sigma_j}=\begin{cases}1, & \sigma_i=\sigma_j \\[4pt] 0, & \sigma_i\ne\sigma_j\end{cases}"><span class="formula-fallback">δ(σᵢ,σⱼ) = 1, якщо σᵢ = σⱼ ;  0, якщо σᵢ ≠ σⱼ</span></div>
+        <p>Таким чином <em class="acc">E пропорційна числу меж між різними доменами</em>. Мінімум досягається, коли вся ґратка зайнята одним станом (одне велике зерно, E = 0). Вага пари w<sub>ij</sub> дорівнює 1 для сусідів по горизонталі й вертикалі та 1/√2 для діагональних, які є лише при 8 сусідах. Далі енергію вимірюємо в одиницях J, а температуру — в J/k<sub>B</sub>.</p>
+      </section>
+
+      <section id="sec-mc">
+        <h2><span class="roman">iii.</span>Алгоритм Монте-Карло</h2>
+        <p>На кожній спробі випадково вибирається вузол і пропонується новий стан. Зміна приймається за правилом <em class="acc">Метрополіса</em>:</p>
+        <div class="formula-block" data-tex="\Delta E = E_\text{new} - E_\text{old}, \qquad P = \min\!\Bigl(1,\;e^{-\Delta E / T}\Bigr)"><span class="formula-fallback">ΔE = E_нов − E_стар ,   P = min(1, e^(−ΔE / T))</span></div>
+        <h3><span class="num">1.</span>Режим «Ріст зерен»</h3>
+        <p>Новий стан береться від одного із сусідів, що мають <em>інший</em> стан; серед них сусід обирається випадково, тож стан, який трапляється частіше, пропонується з більшою ймовірністю. Вузол усередині зерна таких сусідів не має: спроба зараховується, але стан не змінюється. Це варіант кінетичної моделі Поттса для кривинно-керованого росту зерен: межі рухаються так, щоб їхня сумарна довжина зменшувалась. Від алгоритму в огляді Holm, Battaile (2001) він відрізняється у двох місцях. Там новий стан теж береться серед станів сусідів, відмінних від поточного, але кожен такий стан рівноймовірний, а тут — з кратністю. І там годинник іде на 1/(N·Q) MCS за спробу, а тут один MCS — це N спроб. Для обох варіантів очікується той самий асимптотичний закон росту — це випливає з руху меж за кривиною, а не з правила вибору нового стану, і тут окремо не перевірялося. Числовий масштаб часу інший.</p>
+        <div class="callout"><strong>Важливо.</strong> Це <em>кінетична</em> МК-модель коарсенінгу, оптимізована для руху меж зерен, а не повністю рівноважний алгоритм Поттса: оскільки кандидат береться лише серед сусідів, ймовірності пропозиції несиметричні, і модель не призначена точно відтворювати рівноважний розподіл Больцмана. Для рівноважної статистики використовуйте режим «Термальний Поттс».</div>
+        <h3><span class="num">2.</span>Режим «Термальний Поттс»</h3>
+        <p>Новий стан обирається рівномірно з q−1 станів, крім поточного — з {1,…,q}∖{σ_old}. При q ≤ 4 у 2D — неперервний фазовий перехід; при q > 4 — перехід першого роду зі стрибком порядку.</p>
+        <div class="callout">Один <em>Monte Carlo step per site (MCS)</em> — це L² локальних спроб, де L — лінійний розмір ґратки. MCS є природною одиницею часу в МК-симуляціях.</div>
+      </section>
+
+      <section id="sec-init">
+        <h2><span class="roman">iv.</span>Початкові стани</h2>
+        <p>Вибір початкового стану визначає <em class="acc">сценарій приготування зразка</em> і суттєво впливає на кінетику. Кінцева структура подібна для всіх режимів, але шлях до неї — різний.</p>
+
+        <h3><span class="num">1.</span>Випадкове поле</h3>
+        <p>Кожен вузол незалежно отримує рівномірно випадковий стан:</p>
+        <div class="formula-block" data-tex="\sigma_i \sim \mathcal{U}\{1, \ldots, q\}\ \text{(незалежно для кожного }i)"><span class="formula-fallback">σᵢ ~ U{1, …, q}  (незалежно для кожного i)</span></div>
+        <p>Початкова густина меж висока — майже кожна пара сусідів різна. Ймовірність збігу двох сусідів дорівнює 1/q, тому в середньому нормована густина меж дорівнює</p>
+        <div class="formula-block" data-tex="\langle B_0 \rangle = 1 - \tfrac{1}{q}"><span class="formula-fallback">⟨B₀⟩ = 1 − 1/q</span></div>
+        <p>Це середнє, а не найбільше можливе значення: упорядкована «шахівниця» з двох станів при 4 сусідах дає B = 1. При 8 сусідах у неї B ≈ 0.59: діагональні сусіди мають той самий стан. Випадкова конфігурація відповідає високотемпературному невпорядкованому стану перед гартуванням: за перші ~10 MCS хаос збирається в дрібні домени, далі йде звичайний коарсенінг. Перехідний етап короткий.</p>
+
+        <h3><span class="num">2.</span>Полікристал (Вороной)</h3>
+        <p>На ґратці розкидаються N<sub>seeds</sub> випадкових зародків. Кожен вузол отримує стан найближчого зародка за періодичною метрикою (діаграма Вороного):</p>
+        <div class="formula-block" data-tex="\sigma(\mathbf{r}) = s_{k^*},\quad k^* = \arg\min_k \; d_{\text{PBC}}(\mathbf{r}, \mathbf{r}_k)"><span class="formula-fallback">σ(r) = s_{k*} ,  k* = argminₖ d_PBC(r, rₖ)</span></div>
+        <p>Початковий розмір зерна одразу макроскопічний:</p>
+        <div class="formula-block" data-tex="\bar{L}_0 \approx \sqrt{L^2 / N_{\text{seeds}}}"><span class="formula-fallback">L̄₀ ≈ √(L² / N_seeds)</span></div>
+        <p>Це груба оцінка: зерна Вороного мають різні площі, а сусідні зерна з однаковим станом зливаються, тож площинно-зважений L̄ зазвичай дещо більший. Зародження зерен як процесу тут немає — це лише спосіб побудувати готовий полікристал.</p>
+        <div class="callout"><strong>q — це число можливих орієнтацій, а не число зерен.</strong> Зародкам присвоюються орієнтації циклічно (s = k mod q). Якщо N<sub>seeds</sub> &gt; q, різні зародки неминуче отримують однакову орієнтацію σ; два сусідні зародки з однаковим σ <em>не</em> утворюють енергетичної межі й зливаються в один домен ще на старті. Тому фактичне число доменів N<sub>d</sub> може бути меншим за N<sub>seeds</sub>. Щоб кожен зародок був окремим зерном, беріть N<sub>seeds</sub> ≤ q; якщо зародків більше, модель попереджає про це червоним спливним повідомленням.</div>
+        <p>Це аналог <em class="acc">полікристала після первинної рекристалізації</em> — система вже близька до фінальної структури. Спершу розмір зерна росте повільно: межі прямі, тож рушійна сила від кривини мала, і першими починають рухатися потрійні стики, кути в яких далекі від рівноважних. Тривалість цього <em class="acc">перехідного етапу</em> залежить від розміру зерен і температури; 50 MCS, які модель виключає з фіту закону росту, — емпірично підібраний поріг, а не фізична стала.</p>
+
+        <h3><span class="num">3.</span>Смуги</h3>
+        <p>Ґратка розбита на вертикальні смуги однакової ширини з різними станами; 2 % комірок по всій ґратці отримують випадковий стан (шум). Початкові межі плоскі та паралельні. Смуга тягнеться на всю висоту ґратки, тому її площинно-зважений розмір — це √(L·w) = L/√n для n смуг ширини w, а не сама ширина: для ґратки 96 × 96 і восьми смуг L̄ ≈ 34 при ширині 12. Кількість смуг n = min(q, ⌊L/3⌋); якщо L не ділиться на n, ширини різняться на одну комірку, і формула виконується наближено.</p>
+        <div class="callout">Плоска межа без кривини <em>не рухається</em> (рушійна сила ∝ кривина). Тому ріст починається тільки після того, як тепловий шум або потрійні стики створять локальну кривину. Зручно для демонстрації принципу кривинно-керованого руху меж.</div>
+
+        <p>Порівняння режимів за початковими умовами:</p>
+        <table class="params">
+          <thead><tr><th>початок</th><th>L̄₀</th><th>перехідний етап</th></tr></thead>
+          <tbody>
+            <tr><td>випадкове</td><td>≈ 1 кл</td><td>малий (~5 MCS)</td></tr>
+            <tr><td>Вороной</td><td>≈ √(L²/N) кл</td><td>великий (десятки MCS)</td></tr>
+            <tr><td>смуги</td><td>L/√n кл (n — число смуг)</td><td>помірний (~20 MCS)</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="sec-observables">
+        <h2><span class="roman">v.</span>Спостережувані величини</h2>
+        <h3><span class="num">1.</span>Енергія E/N</h3>
+        <p>Нормована на число вузлів N = L². Зменшення E — пряма ознака скорочення сумарної довжини меж зерен.</p>
+        <h3><span class="num">2.</span>Нормована густина меж B</h3>
+        <div class="formula-block" data-tex="B = \frac{\sum_{\langle i,j\rangle} w_{ij}\,(1 - \delta_{\sigma_i,\sigma_j})}{\sum_{\langle i,j\rangle} w_{ij}}"><span class="formula-fallback">B = Σ wᵢⱼ·(1 − δ(σᵢ,σⱼ)) / Σ wᵢⱼ</span></div>
+        <p>Частка пар сусідів із різними станами, з тими самими вагами, що й в енергії. Тому E/N = 2B для 4 сусідів і (2 + √2)·B для 8: енергія і густина меж — одна величина в різних одиницях, і на графіку показано лише B.</p>
+        <h3><span class="num">3.</span>Нормована ентропія часток станів S/ln q</h3>
+        <div class="formula-block" data-tex="S = -\sum_{k=1}^{q} p_k \ln p_k, \quad p_k = \frac{n_k}{N}, \qquad S_\text{norm} = \frac{S}{\ln q}"><span class="formula-fallback">S = −Σₖ pₖ ln pₖ ,  pₖ = nₖ/N ,   S_norm = S / ln q</span></div>
+        <p>Коли всі стани займають однакову частку ґратки, S_norm = 1; коли один стан займає всю ґратку, S_norm = 0. Це ентропія Шеннона для часток станів, а не термодинамічна ентропія: вона не бачить, як стани розташовані. Два великі домени двох станів і повністю перемішані два стани дають однакове S, хоча їхня енергія зовсім різна.</p>
+        <h3><span class="num">4.</span>Параметр порядку Поттса m</h3>
+        <div class="formula-block" data-tex="m = \frac{q\cdot f_\text{max} - 1}{q - 1}, \quad f_\text{max} = \frac{\max_k n_k}{N}"><span class="formula-fallback">m = (q·f_max − 1)/(q − 1) ,  f_max = (maxₖ nₖ)/N</span></div>
+        <p>m = 0, коли частки всіх станів точно рівні; m = 1, коли всі вузли мають однаковий стан (одне зерно). У випадковому полі на скінченній ґратці частки трохи різняться, тому m там мале, але не нульове.</p>
+      </section>
+
+      <section id="sec-thermo">
+        <h2><span class="roman">vi.</span>Температура і фазовий перехід</h2>
+        <h3><span class="num">1.</span>Одиниці температури</h3>
+        <p>Енергія вимірюється в одиницях енергії межі J, тому температура в моделі безрозмірна:</p>
+        <div class="formula-block" data-tex="T^{*} = \frac{k_B T}{J}"><span class="formula-fallback">T* = k_B·T / J</span></div>
+        <p>Повзунок T задає саме T<sup>*</sup>. Окремого параметра J немає: зміна J лише перемасштабувала б температуру.</p>
+        <h3><span class="num">2.</span>Критична температура</h3>
+        <p>Для q-станової моделі Поттса на квадратній ґратці температура переходу відома точно:</p>
+        <div class="formula-block" data-tex="T_c^{*} = \frac{1}{\ln\!\bigl(1 + \sqrt{q}\,\bigr)}"><span class="formula-fallback">T_c* = 1 / ln(1 + √q)</span></div>
+        <p>Для q = 2 це 1.135, для q = 10 — 0.701. Значення для q = 2 удвічі менше за T<sub>c</sub> = 2.269 моделі Ізінга (модель 1.2): δ<sub>σσ′</sub> = (1 + s·s′)/2, тому енергія пари в моделі Поттса відповідає константі Ізінга J<sub>Ізінг</sub> = J/2. При q ≤ 4 перехід неперервний: параметр порядку m плавно зростає від нуля нижче T<sub>c</sub>. При q > 4 перехід першого роду: m змінюється стрибком, а біля T<sub>c</sub> упорядкований і невпорядкований стани можуть довго співіснувати. У режимі «Термальний Поттс» із 4 сусідами поруч зі значенням T показано відношення T/T<sub>c</sub>.</p>
+        <div class="callout"><strong>Застереження.</strong> Формула точна лише для 4 сусідів у режимі «Термальний Поттс» і стосується нескінченної ґратки: на скінченній перехід розмитий і дещо зсунутий. Для 8 сусідів зі зваженими діагональними зв'язками температура переходу інша, тому відношення T/T<sub>c</sub> не показується. У режимі «Ріст зерен» термодинамічного переходу немає взагалі — це нерівноважна кінетика укрупнення.</div>
+      </section>
+
+      <section id="sec-grain">
+        <h2><span class="roman">vii.</span>Ріст зерен L(t)</h2>
+        <p>Домени визначаються як <em class="acc">зв'язані компоненти</em> вузлів з однаковим станом, причому зв'язність збігається зі зв'язністю енергії (4-зв'язність для 4 сусідів, 8-зв'язність для 8 сусідів). Характерний розмір зерна — площинно-зважений:</p>
+        <div class="formula-block" data-tex="\bar{L} = \sqrt{\frac{\sum_i A_i^2}{\sum_i A_i}}, \qquad A_i\text{ — площа }i\text{-го домену (кл)}"><span class="formula-fallback">L̄ = √(Σ Aᵢ² / Σ Aᵢ) ,  Aᵢ — площа i-го домену (кл)</span></div>
+        <p>Зважування за площею надає більшу вагу великим зернам і є стійким до «паразитних» мікродоменів при високій температурі. При класичному кривинно-керованому рості очікується:</p>
+        <div class="formula-block" data-tex="\bar{L}(t) \sim t^{1/2}"><span class="formula-fallback">L̄(t) ~ t^(1/2)</span></div>
+        <p>Це асимптотика. Якщо зерна на початку вже мають розмір L̄₀, закон росту має вигляд</p>
+        <div class="formula-block" data-tex="\bar{L}^2(t) - \bar{L}_0^2 = K\,t"><span class="formula-fallback">L̄²(t) − L̄₀² = K·t</span></div>
+        <p>і пряма в подвійних логарифмічних координатах виходить на нахил 1/2 лише тоді, коли L̄ значно перевищує L̄₀. Тому на коротких прогонах прямий фіт дає менший показник — близько 0.4 за перші кількасот MCS — і наближається до 1/2 на довших. Панель «Кінетика» показує обидва фіти: показник n і нахил K прямої L̄² = C + K·t разом з R². Вільний член C підбирається і збігається з L̄₀² лише наближено. Перемикач «L̄² − L̄₀²» на панелі «Ріст зерен» показує ту саму залежність графічно, з виміряним L̄₀: якщо параболічний закон виконується, крива лягає на пряму.</p>
+        <p>Показник n панель «Кінетика» знаходить як нахил прямої в координатах log L̄ — log t. У фіт входять точки після перехідного етапу (5 MCS для випадкового поля, 50 MCS для полікристала Вороного, 20 MCS для смуг) і до L̄ = L/4: далі зерна сумірні з ґраткою, і закон росту спотворюється. Вікно фіту не залежить від швидкості показу. Наведена похибка n — формальна похибка фіту одного прогону; сусідні точки не є незалежними, тому розкид між прогонами більший.</p>
+        <div class="callout">На квадратній ґратці межам вигідно лягати вздовж її осей. При T = 0 такі межі закріплюються, і ріст зупиняється ще до одного зерна; при низькій температурі показник зазвичай менший за 1/2. Помірна температура (T ≈ 0.3–0.5) робить межі шорсткими й послаблює закріплення. 8 сусідів зменшують анізотропію енергії межі й послаблюють закріплення при низькій ненульовій температурі; при T = 0 ріст зупиняється з обома типами сусідства.</div>
+      </section>
+
+      <section id="sec-material">
+        <h2><span class="roman">viii.</span>Фізичний зміст для матеріалознавства</h2>
+        <p>У полікристалі сумарна енергія визначається площею меж зерен. Модель відтворює цей принцип у ґратковій формі:</p>
+        <ul class="bullet-list">
+          <li><strong>Зменшення E і B</strong> — скорочення сумарної довжини (площі) меж зерен.</li>
+          <li><strong>Зменшення N<sub>d</sub></strong> — малі домени поглинаються великими (топологічні події).</li>
+          <li><strong>Зростання m</strong> — домінування одного стану. Це не кристалографічна текстура: стани моделі — мітки, а не кути орієнтації.</li>
+          <li><strong>Зростання L̄ ∼ t<sup>1/2</sup></strong> — коарсенінг, закон Берка–Тарнбула для ізотропних меж.</li>
+        </ul>
+        <p>Модель <em class="acc">не описує</em> реальну кристалографію, анізотропію меж, пружні напруження і дифузію домішок. Це мезоскопічна модель топологічної кінетики.</p>
+      </section>
+
+      <section id="sec-exp">
+        <h2><span class="roman">ix.</span>Досліди</h2>
+        <p>Кожен дослід — готовий сценарій у списку «Сценарій»; після нього параметри можна змінювати.</p>
+        <ul class="bullet-list">
+          <li><b>Ріст зерен · з випадкового поля.</b> E і B спадають, N<sub>d</sub> зменшується, L̄ росте. На панелі «Кінетика» точки після перших MCS лягають на пряму; порівняйте нахил n із 1/2. Один прогін на кількасот MCS зазвичай дає менше; на довшому прогоні показник росте, а R² для L̄² близький до 1.</li>
+          <li><b>Ріст зерен · полікристал (Вороной).</b> Спершу L̄ майже стала: межі прямі, і їм треба викривитися. Перехідний етап (сірі точки) у фіт не входить.</li>
+          <li><b>Закріплення меж при T = 0.</b> Ріст сповільнюється й зупиняється: межі стали прямими відрізками вздовж осей ґратки. Модель сама повідомляє, коли енергія перестала зменшуватись. Повторіть із T = 0.35 — ріст триває. При T = 0.15 порівняйте 4 і 8 сусідів: із 8 сусідами закріплення слабше.</li>
+          <li><b>Плоскі межі · смуги.</b> L̄ не росте: плоска межа не має кривини. Зменште q до 2 і оберіть «Випадкове поле» — ті самі параметри дають ріст.</li>
+          <li><b>Термальний Поттс · q = 2 нижче T<sub>c</sub>.</b> Модель Ізінга: два стани утворюють лабіринт, який укрупнюється, і m росте. Розмір L̄ тут мало показовий: два стани одразу утворюють домени на всю ґратку, тож стежте за E, B і m.</li>
+          <li><b>Термальний Поттс · q = 10 нижче і вище T<sub>c</sub>.</b> При T = 0.6 домени ростуть, при T = 0.8 порядку немає: m лишається біля нуля, а S/ln q — біля 1. Підберіть власну T ближче до T<sub>c</sub> = 0.701 і порівняйте, як довго система лишається невпорядкованою.</li>
+          <li><b>Роль q.</b> У режимі «Ріст зерен» порівняйте q = 4 і q = 32 з випадкового поля: при малому q сусідні зерна часто мають однаковий стан і зливаються, тому L̄ росте швидше, ніж за рахунок самого руху меж.</li>
+        </ul>
+      </section>
+
+      <section id="sec-params">
+        <h2><span class="roman">x.</span>Параметри</h2>
+        <table class="params">
+          <thead><tr><th>параметр</th><th>діапазон</th><th>зміст</th></tr></thead>
+          <tbody>
+            <tr><td>L</td><td>40 – 256, крок 4</td><td>Лінійний розмір квадратної ґратки з періодичними межами; N = L² вузлів.</td></tr>
+            <tr><td>q</td><td>2 – 32</td><td>Кількість станів (орієнтацій зерна). q = 2 відповідає моделі Ізінга.</td></tr>
+            <tr><td>T</td><td>0 – 3</td><td>Температура в правилі Метрополіса, J/k<sub>B</sub>.</td></tr>
+            <tr><td>зародків</td><td>8 – 240, крок 4</td><td>Кількість зародків для старту «Полікристал (Вороной)».</td></tr>
+            <tr><td>швидкість часу</td><td>0.15× – 32×</td><td>Темп показу; 1× відповідає 2 MCS за кадр. На фізику не впливає.</td></tr>
+          </tbody>
+        </table>
+        <p class="muted">Після «Старт» розмір ґратки, q, T, кількість зародків, сценарій, режим, сусіди і початковий стан заблоковані; розблоковує їх лише «Скинути». Швидкість часу і перемикачі вигляду доступні завжди. Знімки для повзунка часу зберігаються приблизно рівномірно за модельним часом, із поступовим збільшенням інтервалу запису: спершу знімок пишеться на кожному вимірюванні (їхня частота залежить від швидкості показу), а коли пам'ять заповнюється, лишається кожен другий знімок і нові записуються вдвічі рідше. Так початок і кінець досліду видно приблизно однаково докладно. Обмеження тривалості немає: дослід іде, доки не натиснуто «Пауза», а сам зупиняється лише у двох випадках — коли лишилося одне зерно або коли при T = 0 енергія не зменшується вже 300 MCS (після такої зупинки «Старт» продовжує дослід уже без неї). Одне зерно завершує дослід у режимі «Ріст зерен» і при T = 0; у термальному режимі при T > 0 флуктуації знову створюють інші стани, тому дослід триває. Незмінна енергія означає ймовірне закріплення меж: окремі комірки ще можуть змінювати стан без зміни енергії.</p>
+      </section>
+
+      <section id="sec-limits">
+        <h2><span class="roman">xi.</span>Обмеження</h2>
+        <h3><span class="num">1.</span>Дискретні стани замість кутів</h3>
+        <p>σ — цілочисельний ідентифікатор, а не реальний кристалографічний кут. Будь-яка різниця станів дає однакову вартість меж J: залежності енергії межі від кристалографічного розорієнтування зерен немає. Водночас сама квадратна ґратка вносить штучну геометричну анізотропію — енергія межі залежить від її напрямку відносно осей ґратки; звідси закріплення меж при низькій температурі.</p>
+        <p><em class="acc">Чому це виправдано:</em> для дослідження топологічної кінетики (зникнення малих зерен, збільшення великих, закон L ∼ t<sup>1/2</sup>) дискретна модель є достатньою і добре вивченою теоретично.</p>
+        <h3><span class="num">2.</span>Тільки найближчі сусіди</h3>
+        <p>Взаємодія лише з 4 (або 8) найближчими сусідами. Далекодійні взаємодії не враховуються.</p>
+        <p><em class="acc">Чому це виправдано:</em> мінімальна локальна взаємодія достатня для відтворення кривинно-керованого руху меж без зайвого ускладнення.</p>
+        <h3><span class="num">3.</span>Стохастична кінетика</h3>
+        <p>Алгоритм Метрополіса правильно відтворює рівноважний розподіл Больцмана <em class="acc">лише в режимі «Термальний Поттс»</em> (симетричні ймовірності пропозиції). Режим «Ріст зерен» — нерівноважна кінетика коарсенінгу і рівноважного розподілу не гарантує. Крім того, часова шкала MCS не має прямого відповідника у реальному фізичному часі без окремого калібрування.</p>
+        <h3><span class="num">4.</span>Скінченна ґратка і один прогін</h3>
+        <p>Коли L̄ наближається до L/4, зерен лишається мало, і закон росту спотворюється. Кожен дослід — один прогін; показник росту від прогону до прогону змінюється, і модель цього розкиду не оцінює.</p>
+        <h3><span class="num">5.</span>Відсутність пружних напружень</h3>
+        <p>Модель не враховує мікроструктурних напружень, дифузії домішок, сегрегації на межах — факторів, що суттєво впливають у реальному відпалі металів і сплавів.</p>
+        <div class="callout">Модель Поттса — мезоскопічна ґраткова модель. Її сила — наочне і кількісне дослідження топологічної кінетики росту зерен і зменшення міжфазної енергії. Вона не претендує на атомістичний або кількісний опис реального матеріалу.</div>
+      </section>
+
+      <section id="sec-refs">
+        <h2><span class="roman">xii.</span>Джерела</h2>
+        <p class="muted">Усі джерела — з відкритим доступом: повні тексти доступні у PDF або на сторінці сайту.</p>
+        <ol class="ref-list">
+          <li>R. J. Baxter, <em>Exactly Solved Models in Statistical Mechanics</em> (Academic Press, 1982). <a href="https://physics.anu.edu.au/research/ftp/mpg/baxter_book.php" target="_blank" rel="noopener">physics.anu.edu.au/research/ftp/mpg/baxter_book.php</a> · <a href="https://physics.anu.edu.au/research/ftp/_files/Exactly.pdf" target="_blank" rel="noopener">PDF</a>
+            <span class="why">Книга викладена автором у вільний доступ з дозволу видавництва. Розд. 12 «Potts and Ashkin–Teller models» — означення q-станової моделі Поттса на квадратній ґратці, точне положення точки переходу й зміна роду переходу при q = 4. → розділи i, ii, vi.2.</span></li>
+          <li>B. A. Berg, <em>Introduction to Markov Chain Monte Carlo Simulations and their Statistical Analysis</em>, arXiv:cond-mat/0410490 (2004). <a href="https://arxiv.org/pdf/cond-mat/0410490" target="_blank" rel="noopener">arXiv:cond-mat/0410490</a>
+            <span class="why">Розд. 7 — енергія q-станової моделі Поттса (ф. 56–57) і точна температура переходу в 2D (ф. 60; у позначеннях автора β<sub>c</sub> = ½ ln(1 + √q), що відповідає T<sub>c</sub> = J / ln(1 + √q)), перехід другого роду при q ≤ 4 і першого при q ≥ 5. Розд. 9.1 — алгоритм Метрополіса для моделей Поттса (ф. 74–78); розд. 9.3 — один прохід ґратки як одиниця часу. → розділи ii, iii.2, vi.2.</span></li>
+          <li>E. E. Ferrero, J. P. De Francesco, N. Wolovick, S. A. Cannas, <em>q-State Potts model metastability study using optimized GPU-based Monte Carlo algorithms</em>, Comput. Phys. Commun. <b>183</b>, 1578–1587 (2012). <a href="https://arxiv.org/pdf/1101.0876" target="_blank" rel="noopener">arXiv:1101.0876</a>
+            <span class="why">Розд. 2.1 — гамільтоніан (ф. 1), точна температура переходу на квадратній ґратці (ф. 2), рід переходу залежно від q і параметр порядку m = (q·N<sub>max</sub>/N − 1)/(q − 1) (ф. 7) — саме в тій формі, яку рахує модель. Розд. 3 — динаміка Метрополіса на квадратній ґратці. → розділи iii.2, v.4, vi.2.</span></li>
+          <li>M. P. O. Loureiro, J. J. Arenzon, L. F. Cugliandolo, A. Sicilia, <em>Curvature-driven coarsening in the two dimensional Potts model</em>, Phys. Rev. E <b>81</b>, 021129 (2010). <a href="https://arxiv.org/pdf/0912.3166" target="_blank" rel="noopener">arXiv:0912.3166</a>
+            <span class="why">Укрупнення доменів q-станової моделі Поттса на квадратній ґратці після гартування. Розд. I — кривинно-керований рух меж, закон фон Неймана–Маллінза (ф. 2) і закріплення меж на ґратці при T = 0 для q &gt; 2; розд. II — гамільтоніан (ф. 4) і початкові стани; розд. III (рис. 1) — характерний розмір росте як t<sup>1/2</sup>. → розділи iv, vii, xi.</span></li>
+          <li>E. A. Holm, C. C. Battaile, <em>The computer simulation of microstructural evolution</em>, JOM <b>53</b>(9), 20–23 (2001). <a href="https://www.tms.org/pubs/journals/JOM/0109/Holm-0109.html" target="_blank" rel="noopener">tms.org/pubs/journals/JOM/0109/Holm-0109.html</a>
+            <span class="why">Короткий огляд кінетичного Монте-Карло на моделі Поттса для росту зерен. Розд. «The Algorithm» — енергія (ф. 1), імовірність переходу (ф. 2) і час у кроках Монте-Карло; розд. «Lattice Pinning» — закріплення меж на ґратці та підвищення температури моделювання як засіб проти нього; далі — степеневий закон росту з показником 0,5 у 2D і 3D. → розділи iii.1, vii, viii, ix.</span></li>
+          <li>H. Hallberg, <em>Approaches to Modeling of Recrystallization</em>, Metals <b>1</b>(1), 16–48 (2011), відкритий доступ. <a href="https://www.mdpi.com/2075-4701/1/1/16" target="_blank" rel="noopener">mdpi.com/2075-4701/1/1/16</a> · <a href="https://doi.org/10.3390/met1010016" target="_blank" rel="noopener">doi:10.3390/met1010016</a>
+            <span class="why">Розд. 5 «Monte Carlo Potts models» — енергія меж між сусідніми вузлами (ф. 18), імовірність перемикання стану (ф. 19–20), крок Монте-Карло як N спроб; обмеження методу: огранювання меж ґраткою і відсутність фізичних масштабів довжини й часу. → розділи iii, viii, xi.</span></li>
+          <li><em>Monte Carlo Simulation</em>, сторінка сайту про моделювання росту зерен (Otto-von-Guericke-Universität Magdeburg). <a href="https://www-e.ovgu.de/dzoellne/simulation/mcsim.htm" target="_blank" rel="noopener">www-e.ovgu.de/dzoellne/simulation/mcsim.htm</a>
+            <span class="why">Походження методу від моделей Ізінга й Поттса, крок Монте-Карло як N спроб переорієнтації, вибір ґратки й періодичні межі; вплив ґратки при нульовій температурі (межі «чіпляються» за ґратку, кути в потрійних стиках відхиляються від 120°). → розділи iii, xi.</span></li>
+        </ol>
+      </section>
+    </article>
+  </div>
+</div><!-- /page-docs -->
+
+</div><!-- /app -->
+
+<div class="crosshair-tooltip" id="crosshairTooltip"></div>
+<script src="../js/models/model-1_5-potts.js"></script>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

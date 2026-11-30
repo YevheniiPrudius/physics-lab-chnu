@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Силует професора, олівцевий начерк">
+  <defs>
+    <filter id="pencilA" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <g filter="url(#pencilA)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60 21C48 21 40 31 40 44c0 14 9 23 20 23s20-9 20-23c0-13-8-23-20-23z"/>
+    <path d="M44 33c6-6 26-6 32 0"/>
+    <path d="M40 46c-2-8-1-14 3-17M80 46c2-8 1-14-3-17"/>
+    <circle cx="51" cy="44" r="7.5"/>
+    <circle cx="69" cy="44" r="7.5"/>
+    <path d="M58.5 44h3M43.5 42l-4.5-2M76.5 42l4.5-2"/>
+    <path d="M45 50c0 12 6 19 15 19s15-7 15-19"/>
+    <path d="M53 54c3-2 5-2 7-1 2-1 4-1 7 1"/>
+    <path d="M56 59c2 1.5 6 1.5 8 0"/>
+    <path d="M53 66v10M67 66v10"/>
+    <path d="M22 110c2-20 11-30 27-33M98 110c-2-20-11-30-27-33"/>
+    <path d="M49 77l11 12 11-12"/>
+    <path d="M60 89l-4 6 4 15 4-15-4-6z"/>
+  </g>
+  <g filter="url(#pencilA)" fill="currentColor">
+    <circle cx="51" cy="44" r="1.4"/>
+    <circle cx="69" cy="44" r="1.4"/>
+  </g>
+</svg>

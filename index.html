@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Віртуальна лабораторія · Термодинаміка і кінетика</title>
+<!-- meta:start -->
+<meta name="description" content="Інтерактивна віртуальна лабораторія фазових і структурних перетворень: моделі із симуляціями в браузері та документацією. ЧНУ ім. Б. Хмельницького.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:description" content="Інтерактивна віртуальна лабораторія фазових і структурних перетворень: моделі із симуляціями в браузері та документацією. ЧНУ ім. Б. Хмельницького.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css?v=20261126b">
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- NAVBAR                                                       -->
+<!-- ============================================================ -->
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="#top" class="navbar-brand">
+      <span class="mark"></span>
+      <span class="brand-text">Кафедра фізики <span class="brand-dot">·</span> <span class="brand-sub">моделювання</span></span>
+    </a>
+    <div class="navbar-meta">
+      <a class="navbar-uni" href="https://cdu.edu.ua" target="_blank" rel="noopener"
+         title="Черкаський національний університет імені Богдана Хмельницького">
+        <img class="uni-logo" src="img/chnu-logo.jpg" alt="Герб ЧНУ імені Богдана Хмельницького"
+             onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'uni-mono',textContent:'ЧНУ'}))">
+        <span class="uni-text">
+          <b>ЧНУ ім. Б. Хмельницького</b>
+          <span>Черкаський національний університет</span>
+        </span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================================================ -->
+<!-- HERO                                                         -->
+<!-- ============================================================ -->
+
+<section class="hero" id="top">
+  <canvas class="hero-bg" id="heroBg" aria-hidden="true"></canvas>
+  <p class="hero-eyebrow"><span class="live"></span>Віртуальна лабораторія</p>
+  <h1>Термодинаміка<br><em>і кінетика.</em></h1>
+  <p class="hero-lede">
+    Інтерактивна віртуальна лабораторія для дослідження фазових та структурних перетворень.
+    Навчальний ресурс для студентів і викладачів фізики.
+  </p>
+  <div class="hero-actions">
+    <a href="#models" class="btn-primary">Переглянути моделі</a>
+    <a href="glossary.html" class="btn-book" title="Визначення термінів з документації моделей">
+      <svg class="book-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <path class="pg pg-l" d="M12 6.5C10.2 5.2 7.6 4.6 4 4.8v12.6c3.6-.2 6.2.4 8 1.7"/>
+        <path class="pg pg-r" d="M12 6.5c1.8-1.3 4.4-1.9 8-1.7v12.6c-3.6-.2-6.2.4-8 1.7"/>
+        <path class="spine" d="M12 6.5v12.6"/>
+        <path class="ln" d="M6.6 8.6c1.3 0 2.4.2 3.4.6M6.6 11.4c1.3 0 2.4.2 3.4.6M14 9.2c1-.4 2.1-.6 3.4-.6M14 12c1-.4 2.1-.6 3.4-.6"/>
+      </svg>
+      Глосарій
+    </a>
+  </div>
+  <p class="hero-about"><a href="about.html" class="btn-ghost">Про проект <span class="arrow">→</span></a></p>
+</section>
+
+<!-- ============================================================ -->
+<!-- SEARCH                                                       -->
+<!-- ============================================================ -->
+
+<div class="search-row" id="models">
+  <div style="width:100%;max-width:560px;">
+    <div class="search-wrap" id="searchWrap" role="search">
+      <input
+        type="search"
+        class="search-input"
+        id="searchInput"
+        placeholder="Знайти модель, тему або метод"
+        aria-label="Пошук по моделях і темах"
+        autocomplete="off"
+      >
+      <span class="search-hint"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+      <button class="search-clear" id="searchClear" type="button" aria-label="Очистити пошук">✕</button>
+      <div class="search-panel" id="searchPanel" role="listbox" aria-label="Результати пошуку"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CONTENT                                                      -->
+<!-- ============================================================ -->
+
+<section class="container" id="content">
+
+  <!-- ========== РОЗДІЛ I ========== -->
+  <div class="chapter" data-chapter="I">
+    <div class="chapter-head">
+      <div class="chapter-numeral">I</div>
+      <div class="chapter-titles">
+        <p class="chapter-eyebrow">Частина перша</p>
+        <h2 class="chapter-title">Фазові переходи і критичні явища</h2>
+      </div>
+    </div>
+
+    <div class="grid">
+
+<div class="deck-row filter-item" style="--i: 0;" data-search="01 фазові перетворення пара феро парамагнетик феромагнетик середньопольова монте карло ізінг поттса доменна структура критичні показники">
+        <div class="deck-header">
+          <div class="deck-title">
+            <span class="deck-number">Тема 01</span>
+            <h3>Фазові перетворення пара-феро</h3>
+          </div>
+          <span class="card-status deck-count">6 моделей</span>
+        </div>
+
+        <div class="horizontal-deck count-5">
+          <a class="card deck-card available" style="--order: 0;" href="models/model-1_1-mean-field.html" data-search="середньопольова модель кюрі вейса curie weiss mean field ландау landau вільна енергія параметр порядку гістерезис глаубер glauber">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>1.1</strong><span class="card-verified" title="Модель пройшла повну перевірку фізики, коду і джерел">Перевірено</span></span>
+            </div>
+            <h3 class="card-title">Середньопольова модель</h3>
+            <p class="card-desc">Базовий опис пара-феро переходу через параметр порядку та вільну енергію.</p>
+            <div class="card-tags">
+              <span class="tag">Кюрі–Вейс</span>
+              <span class="tag">Ландау</span>
+              <span class="tag">Glauber</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+
+          <a class="card deck-card available" style="--order: 1;" href="models/model-1_2-ising-2d.html" data-search="монте карло 2d модель ізінга ising onsager онзагер metropolis метрополіс glauber глаубер wolff вольфф кумулянт біндера binder коарсенінг">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>1.2</strong><span class="card-verified" title="Модель пройшла повну перевірку фізики, коду і джерел">Перевірено</span></span>
+            </div>
+            <h3 class="card-title">Монте Карло 2D</h3>
+            <p class="card-desc">Двовимірна ґраткова модель із випадковими переходами станів системи.</p>
+            <div class="card-tags">
+              <span class="tag">Ізінг 2D</span>
+              <span class="tag">Metropolis · Wolff</span>
+              <span class="tag">Онзагер</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+
+          <a class="card deck-card available" style="--order: 2;" href="models/model-1_3-ising-3d.html" data-search="монте карло 3d модель ізінга ising тривимірна кубічна ґратка скінченний скейлінг finite size scaling критичні показники wolff вольфф біндер">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>1.3</strong><span class="card-verified" title="Модель пройшла повну перевірку фізики, коду і джерел">Перевірено</span></span>
+            </div>
+            <h3 class="card-title">Монте Карло 3D</h3>
+            <p class="card-desc">Тривимірний варіант моделі з аналізом просторового впорядкування.</p>
+            <div class="card-tags">
+              <span class="tag">Ізінг 3D</span>
+              <span class="tag">Скейлінг</span>
+              <span class="tag">γ/ν · β/ν</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+
+          <a class="card deck-card available" style="--order: 3;" href="models/model-1_4-domain-kinetics.html" data-search="кінетика доменної структури еволюції домени загартування коарсенінг coarsening allen cahn аллен кан кан хілліард cahn hilliard глаубер кавасакі kawasaki скейлінг хюз">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>1.4</strong><span class="card-verified" title="Модель пройшла повну перевірку фізики, коду і джерел">Перевірено</span></span>
+            </div>
+            <h3 class="card-title">Кінетика доменної структури</h3>
+            <p class="card-desc">Ріст і укрупнення доменів після загартування: як закони збереження задають швидкість росту.</p>
+            <div class="card-tags">
+              <span class="tag">t<sup>1/2</sup> · t<sup>1/3</sup></span>
+              <span class="tag">Глаубер · Кавасакі</span>
+              <span class="tag">Скейлінг</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+
+          <a class="card deck-card available" style="--order: 4;" href="models/model-1_5-potts.html" data-search="1.5 модель поттса potts q станів ріст зерен grain growth монте карло метрополіс межі зерен полікристал закон росту кінетика">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>1.5</strong><span class="card-verified" title="Модель пройшла повну перевірку фізики, коду і джерел">Перевірено</span></span>
+            </div>
+            <h3 class="card-title">Модель Поттса</h3>
+            <p class="card-desc">Багатостановий підхід для опису доменів, зерен і впорядкування.</p>
+            <div class="card-tags">
+              <span class="tag">2D</span>
+              <span class="tag">Monte Carlo</span>
+              <span class="tag">Periodic BC</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+
+          <a class="card deck-card available" style="--order: 5;" href="models/model-1_6-potts-3d.html" data-search="1.6 модель поттса 3d potts тривимірна ріст зерен grain growth аномальний ріст частинки зінер закріплення двофазна структура кавасакі відеокарта gpu webgl монте карло">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>1.6</strong><span class="card-verified" title="Модель пройшла повну перевірку фізики, коду і джерел">Перевірено</span></span>
+            </div>
+            <h3 class="card-title">Модель Поттса 3D</h3>
+            <p class="card-desc">Ріст зерен у кубі: нормальний і аномальний ріст, закріплення частинками, двофазна структура.</p>
+            <div class="card-tags">
+              <span class="tag">3D</span>
+              <span class="tag">Monte Carlo</span>
+              <span class="tag">WebGL2</span>
+              <span class="tag">Periodic BC</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+        </div>
+      </div>
+
+<div class="deck-row filter-item" style="--i: 1;" data-search="02 ансамбль ротаторів нематик xy 1d 2d 3d фазові перетворення молекулярна динаміка рідкі кристали">
+        <div class="deck-header">
+          <div class="deck-title">
+            <span class="deck-number">Тема 02</span>
+            <h3>Фазові перетворення в ансамблі ротаторів</h3>
+          </div>
+          <span class="card-status deck-count">3 моделі</span>
+        </div>
+
+        <div class="horizontal-deck count-3">
+          <a class="card deck-card available" style="--order: 0;" href="models/model-2_1-rotators-1d.html" data-search="2.1 1d ансамбль ротаторів нематична xy модель ланцюжок verlet верле молекулярна динаміка параметр порядку домени загартування ентропія">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>2.1</strong><span class="card-verified" title="Модель пройшла повну перевірку фізики, коду і джерел">Перевірено</span></span>
+            </div>
+            <h3 class="card-title">1D ансамбль ротаторів</h3>
+            <p class="card-desc">Нематична XY-модель на одновимірному ланцюжку з періодичними граничними умовами.</p>
+            <div class="card-tags">
+              <span class="tag">1D</span>
+              <span class="tag">Verlet</span>
+              <span class="tag">Periodic BC</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+
+          <a class="card deck-card available" style="--order: 1;" href="models/model-2_2-rotators-2d.html" data-search="2.2 2d ансамбль ротаторів нематична xy модель квадратна трикутна гратка ґратка тор verlet верле дисклінації bkt березинський костерліц таулес домени">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>2.2</strong><span class="card-verified" title="Модель пройшла повну перевірку фізики, коду і джерел">Перевірено</span></span>
+              <span class="card-badge">Рекомендовано</span>
+            </div>
+            <h3 class="card-title">2D ансамбль ротаторів</h3>
+            <p class="card-desc">Двовимірна нематична модель ротаторів на квадратній або трикутній ґратці з періодичними граничними умовами.</p>
+            <div class="card-tags">
+              <span class="tag">2D</span>
+              <span class="tag">Verlet</span>
+              <span class="tag">Torus</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+
+          <a class="card deck-card available" style="--order: 2;" href="models/model-2_3-rotators-3d.html" data-search="2.3 3d ансамбль ротаторів нематик лебволь лашер lebwohl lasher рідкий кристал директор проста кубічна гратка ґратка куб webgl ланжевен baoab рівняння тензор порядку">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>2.3</strong><span class="card-verified" title="Модель пройшла повну перевірку фізики, коду і джерел">Перевірено</span></span>
+            </div>
+            <h3 class="card-title">3D ансамбль ротаторів</h3>
+            <p class="card-desc">Тривимірна нематична модель ротаторів на простій кубічній ґратці з періодичними граничними умовами.</p>
+            <div class="card-tags">
+              <span class="tag">3D</span>
+              <span class="tag">Verlet</span>
+              <span class="tag">Лебволь–Лашер</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chapter" data-chapter="II">
+    <div class="chapter-head">
+      <div class="chapter-numeral">II</div>
+      <div class="chapter-titles">
+        <p class="chapter-eyebrow">Частина друга</p>
+        <h2 class="chapter-title">Перетворення першого роду і еволюція мікроструктури</h2>
+      </div>
+    </div>
+
+    <div class="grid">
+
+<div class="deck-row filter-item" style="--i: 0;" data-search="03 колмогорова аврамі кристалізація kjma jmak зародження ріст імпінджмент показник аврамі вороного джонсона мела">
+        <div class="deck-header">
+          <div class="deck-title">
+            <span class="deck-number">Тема 03</span>
+            <h3>Кристалізація: моделі Колмогорова–Аврамі</h3>
+          </div>
+          <span class="card-status deck-count">1 модель</span>
+        </div>
+        <div class="horizontal-deck count-1">
+          <a class="card deck-card available" style="--order: 0;" href="models/model-3_1-kjma.html" data-search="3.1 колмогоров джонсон мел аврамі kjma jmak кристалізація зародження ріст показник аврамі вороний мозаїка">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>3.1</strong></span>
+              <span class="card-beta" title="Модель ще проходить повну перевірку фізики, коду і джерел">Бета</span>
+            </div>
+            <h3 class="card-title">Кристалізація: зародження і ріст</h3>
+            <p class="card-desc">Класична кінетика кристалізації: від випадкових зародків до показника Аврамі й мозаїки зерен.</p>
+            <div class="card-tags">
+              <span class="tag">KJMA</span>
+              <span class="tag">Показник n</span>
+              <span class="tag">Вороний</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+          </div>
+      </div>
+
+<div class="deck-row filter-item" style="--i: 1;" data-search="04 зародкоутворення монте карло skmf">
+        <div class="deck-header">
+          <div class="deck-title">
+            <span class="deck-number">Тема 04</span>
+            <h3>Моделі зародкоутворення</h3>
+          </div>
+          <span class="card-status deck-count">3 моделі</span>
+        </div>
+
+        <div class="horizontal-deck count-2">
+          <a class="card deck-card available" style="--order: 0;" href="models/model-4_1-nucleation.html" data-search="4.1 зародкоутворення нуклеація монте карло гіллеспі беккер дерінг зельдович критичний зародок бар'єр класична теорія зародження cnt">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>4.1</strong></span>
+              <span class="card-beta" title="Модель ще проходить повну перевірку фізики, коду і джерел">Бета</span>
+            </div>
+            <h3 class="card-title">Стохастичне зародження</h3>
+            <p class="card-desc">Подолання енергетичного бар'єру: критичний зародок, формула Зельдовича, точна кінетика Беккера–Дерінга.</p>
+            <div class="card-tags">
+              <span class="tag">CNT</span>
+              <span class="tag">Зельдович</span>
+              <span class="tag">Гіллеспі</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+
+          <a class="card deck-card available" style="--order: 1;" href="models/model-4_2-skmf.html" data-search="4.2 skmf стохастична кінетична модель середнього поля stochastic kinetic mean field мартін kmf шум ланжевена бінарний сплав зародження спінодальний розпад метастабільна біноїдаль гусак ердеї 2d квадратна ґратка webgl2 відеокарта gpu">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>4.2</strong><span class="card-verified" title="Модель пройшла повну перевірку фізики, коду і джерел">Перевірено</span></span>
+              <span class="card-badge">Рекомендовано</span>
+            </div>
+            <h3 class="card-title">SKMF 2D</h3>
+            <p class="card-desc">Стохастична кінетична модель середнього поля на площині: зародження й спінодальний розпад сплаву A–B.</p>
+            <div class="card-tags">
+              <span class="tag">2D</span>
+              <span class="tag">Квадратна ґратка</span>
+              <span class="tag">WebGL2</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+          <a class="card deck-card available" style="--order: 2;" href="models/model-4_3-skmf-3d.html" data-search="4.3 skmf 3d тривимірна ґратка кубічна оцк гцк bcc fcc z=6 z=8 z=12 webgl2 відеокарта gpu розпад сплаву зародження спінодальний розпад об'єм зрізи">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>4.3</strong><span class="card-verified" title="Модель пройшла повну перевірку фізики, коду і джерел">Перевірено</span></span>
+              <span class="card-badge">Рекомендовано</span>
+            </div>
+            <h3 class="card-title">SKMF 3D</h3>
+            <p class="card-desc">Стохастична кінетична модель середнього поля в об'ємному кристалі: ріст зародків і спінодальні структури.</p>
+            <div class="card-tags">
+              <span class="tag">3D</span>
+              <span class="tag">ПК · ОЦК · ГЦК</span>
+              <span class="tag">WebGL2</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+        </div>
+      </div>
+
+<div class="deck-row filter-item" style="--i: 2;" data-search="05 ріст зерен хіллерт гусак ту фон нейман маллінз потрійні стики">
+        <div class="deck-header">
+          <div class="deck-title">
+            <span class="deck-number">Тема 05</span>
+            <h3>Моделі росту зерен</h3>
+          </div>
+          <span class="card-status deck-count">2 моделі</span>
+        </div>
+        <div class="horizontal-deck count-2">
+          <a class="card deck-card available" style="--order: 0;" href="models/model-5_1-grain-growth-mean-field.html" data-search="5.1 ріст зерен середнє поле хіллерт hillert гусак ту gusak tu нормований простір розподіл релея rayleigh нормальний аномальний ріст критичний радіус параболічний закон 2d 3d гістограма r/rcr">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>5.1</strong><span class="card-verified" title="Модель пройшла повну перевірку фізики, коду і джерел">Перевірено</span></span>
+            </div>
+            <h3 class="card-title">Ріст зерен: середнє поле</h3>
+            <p class="card-desc">Теорії Хіллерта і Гусака–Ту у 2D і 3D: кінетика й розподіл розмірів.</p>
+            <div class="card-tags">
+              <span class="tag">Хіллерт</span>
+              <span class="tag">Гусак–Ту</span>
+              <span class="tag">2D · 3D</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+          <a class="card deck-card available" style="--order: 1;" href="models/model-5_2-grain-boundaries.html" data-search="5.2 рух меж зерен потрійні стики фон нейман маллінз von neumann mullins кривина рухливість стиків готтштайн швіндлерман front tracking vertex dynamics т1 т2 тристороннє зерно">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>5.2</strong><span class="card-verified" title="Модель пройшла повну перевірку фізики, коду і джерел">Перевірено</span></span>
+            </div>
+            <h3 class="card-title">Рух меж зерен і стиків</h3>
+            <p class="card-desc">2D-мережа меж: контроль кривиною чи стиками, перевірка закону НМ.</p>
+            <div class="card-tags">
+              <span class="tag">фон Нейман–Маллінз</span>
+              <span class="tag">стики</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chapter" data-chapter="III">
+    <div class="chapter-head">
+      <div class="chapter-numeral">III</div>
+      <div class="chapter-titles">
+        <p class="chapter-eyebrow">Частина третя</p>
+        <h2 class="chapter-title">Дифузія і дифузійні перетворення в сплавах</h2>
+      </div>
+    </div>
+
+    <div class="grid">
+
+<div class="deck-row filter-item" style="--i: 0;" data-search="06 моделі дифузії випадкові блукання закон фіка ґратковий газ кіркендал даркен">
+        <div class="deck-header">
+          <div class="deck-title">
+            <span class="deck-number">Тема 06</span>
+            <h3>Моделі дифузії</h3>
+          </div>
+          <span class="card-status deck-count">2 моделі</span>
+        </div>
+        <div class="horizontal-deck count-2">
+          <a class="card deck-card available" style="--order: 0;" href="models/model-6_1-random-walk.html" data-search="6.1 дифузія випадкові блукання закон фіка ейнштейн смолуховський ґратковий газ виключення erfc дифузійна пара больцман матано мічені атоми самодифузія хімічна дифузія кореляційний фактор компаан гавен вакансійний механізм одноканальна дифузія арратіа скеллам">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>6.1</strong><span class="card-verified" title="Модель пройшла повну перевірку фізики, коду і джерел">Перевірено</span></span>
+            </div>
+            <h3 class="card-title">Дифузія в ґратковому газі</h3>
+            <p class="card-desc">Самодифузія D* і хімічна дифузія D̃ у процесі простого виключення: ⟨R²⟩ = 2dD*t, профіль erfc, кореляційний фактор f вакансійного механізму.</p>
+            <div class="card-tags">
+              <span class="tag">Фік</span>
+              <span class="tag">D* і D̃</span>
+              <span class="tag">f₀ = 1/(π − 1)</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+          <a class="card deck-card available" style="--order: 1;" href="models/model-6_2-kirkendall.html" data-search="6.2 ефект кіркендала рівняння даркена маркери власні коефіцієнти дифузії вакансії стоки дислокації вітер вакансій меннінг нернст планк взаємна дифузія випадковий сплав кореляційний фактор пори">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>6.2</strong><span class="card-verified" title="Модель пройшла повну перевірку фізики, коду і джерел">Перевірено</span></span>
+              <span class="card-badge">Рекомендовано</span>
+            </div>
+            <h3 class="card-title">Ефект Кіркендала</h3>
+            <p class="card-desc">Сплав A–B з вакансіями у 2D і 3D: зсув маркерів x_K ∝ √t, стоки вакансій, рівняння Даркена і вітер вакансій Меннінга, режим Нернста–Планка.</p>
+            <div class="card-tags">
+              <span class="tag">Даркен</span>
+              <span class="tag">Меннінг</span>
+              <span class="tag">стоки вакансій</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+        </div>
+      </div>
+
+<div class="deck-row filter-item" style="--i: 1;" data-search="07 реакційна дифузія проміжні фази інтерметаліди силіциди вагнер кідсон гьозеле ту">
+        <div class="deck-header">
+          <div class="deck-title">
+            <span class="deck-number">Тема 07</span>
+            <h3>Моделі реакційної дифузії</h3>
+          </div>
+          <span class="card-status deck-count">1 модель</span>
+        </div>
+        <div class="horizontal-deck count-1">
+          <a class="card deck-card available" style="--order: 0;" href="models/model-7_1-reaction-diffusion.html" data-search="7.1 реакційна дифузія ріст шарів проміжні фази інтерметаліди силіциди коефіцієнт вагнера кідсон гьозеле ту діл гроув критична товщина тонка плівка пригнічення фаз">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>7.1</strong></span>
+              <span class="card-beta" title="Модель ще проходить повну перевірку фізики, коду і джерел">Бета</span>
+            </div>
+            <h3 class="card-title">Ріст шарів проміжних фаз</h3>
+            <p class="card-desc">Дифузійна пара A|B: лінійний і параболічний ріст, конкуренція фаз і критична товщина.</p>
+            <div class="card-tags">
+              <span class="tag">Вагнер</span>
+              <span class="tag">Гьозеле–Ту</span>
+              <span class="tag">Тонка плівка</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+          </div>
+      </div>
+
+<div class="deck-row filter-item" style="--i: 2;" data-search="08 розпад бінарного сплаву монте карло 2d 3d">
+        <div class="deck-header">
+          <div class="deck-title">
+            <span class="deck-number">Тема 08</span>
+            <h3>Моделі розпаду бінарного сплаву</h3>
+          </div>
+          <span class="card-status deck-count">2 моделі</span>
+        </div>
+
+        <div class="horizontal-deck count-2">
+          <a class="card deck-card available" style="--order: 0;" href="models/model-8_1-vacancy-decomposition.html" data-search="8.1 розпад сплаву монте карло 2d вакансія вакансійний механізм abv модель ізінга кінетичне монте карло kmc бінодаль онзагер янг спінодальний розпад зародження коалесценція ліфшиць сльозов вагнер lsw пастка вакансій кавасакі прямий обмін">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>8.1</strong></span>
+              <span class="card-beta" title="Модель ще проходить повну перевірку фізики, коду і джерел">Бета</span>
+            </div>
+            <h3 class="card-title">Розпад сплаву через вакансії · Монте-Карло 2D</h3>
+            <p class="card-desc">Модель ABV на квадратній ґратці: точна бінодаль Онзагера–Янга, спінодальний розпад і коалесценція R̄ ∝ t<sup>1/3</sup>, пастки для вакансій, порівняння з прямим обміном.</p>
+            <div class="card-tags">
+              <span class="tag">вакансійний механізм</span>
+              <span class="tag">бінодаль</span>
+              <span class="tag">LSW</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+
+          <a class="card deck-card available" style="--order: 1;" href="models/model-8_2-vacancy-decomposition-3d.html" data-search="8.2 розпад сплаву монте карло 3d тривимірний проста кубічна вакансія вакансійний механізм abv модель ізінга кінетичне монте карло kmc бінодаль талапов бльоте вольф біконтинуальна структура коалесценція lsw середнє поле skmf кавасакі webgl">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>8.2</strong></span>
+              <span class="card-beta" title="Модель ще проходить повну перевірку фізики, коду і джерел">Бета</span>
+            </div>
+            <h3 class="card-title">Розпад сплаву через вакансії · Монте-Карло 3D</h3>
+            <p class="card-desc">Проста кубічна ґратка: біконтинуальна структура, коалесценція N<sub>p</sub> ∝ t<sup>−1</sup>, бінодаль за даними Монте-Карло проти середнього поля, сегрегація вакансій.</p>
+            <div class="card-tags">
+              <span class="tag">3D</span>
+              <span class="tag">вакансійний механізм</span>
+              <span class="tag">середнє поле</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+        </div>
+      </div>
+
+<div class="deck-row filter-item" style="--i: 3;" data-search="09 впорядкування бінарних сплавів брегг вільямс монте карло надструктури">
+        <div class="deck-header">
+          <div class="deck-title">
+            <span class="deck-number">Тема 09</span>
+            <h3>Моделі впорядкування бінарних сплавів</h3>
+          </div>
+          <span class="card-status deck-count">1 модель</span>
+        </div>
+        <div class="horizontal-deck count-1">
+          <a class="card deck-card available" style="--order: 0;" href="models/model-9_1-ordering.html" data-search="9.1 впорядкування бінарних сплавів брегг вільямс bragg williams середнє поле параметр порядку вільна енергія смирнов монте карло обмінний механізм кавасакі метрополіс надструктура b2 бета латунь cuzn l1₂ l12 l1₀ l10 aucu3 aucu ланцюжок квадратна трикутна проста кубічна оцк гцк гщп антифазні домени теплоємність онзагер друга координаційна сфера абакумов гусак розпад впорядкованої фази фазова діаграма спінодаль">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>9.1</strong><span class="card-verified" title="Модель пройшла повну перевірку фізики, коду і джерел">Перевірено</span></span>
+              <span class="card-badge">Рекомендовано</span>
+            </div>
+            <h3 class="card-title">Брегг–Вільямс і Монте-Карло</h3>
+            <p class="card-desc">Як атоми двох металів упорядковуються в ґратці за різних температур і складу: теорія поруч із симуляцією для ланцюжка, площини та об’ємних кристалів.</p>
+            <div class="card-tags">
+              <span class="tag">Брегг–Вільямс</span>
+              <span class="tag">сім ґраток</span>
+              <span class="tag">домени</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+        </div>
+      </div>
+
+<div class="deck-row filter-item" style="--i: 4;" data-search="10 пороутворення пори вакансії">
+        <div class="deck-header">
+          <div class="deck-title">
+            <span class="deck-number">Тема 10</span>
+            <h3>Моделі пороутворення</h3>
+          </div>
+          <span class="card-status deck-count">2 моделі</span>
+        </div>
+        <div class="horizontal-deck count-2">
+          <a class="card deck-card available" style="--order: 0;" href="models/model-10_1-pores.html" data-search="10.1 пори пороутворення вакансії пересичення зародження ріст коалесценція злиття оствальдівське дозрівання гіббс томсон монте карло метрополіс трикутна ґратка ґратковий газ поттс розчинність вакансій міграція пор зона без пор денудована зона вільна поверхня стоки гусак френкель кіркендал">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>10.1</strong></span>
+              <span class="card-beta" title="Модель ще проходить повну перевірку фізики, коду і джерел">Бета</span>
+            </div>
+            <h3 class="card-title">Зародження і ріст пор</h3>
+            <p class="card-desc">Кристал, пересичений вакансіями: зародження, ріст і злиття пор, зона без пор біля поверхні.</p>
+            <div class="card-tags">
+              <span class="tag">Монте-Карло</span>
+              <span class="tag">c<sub>V</sub><sup>eq</sup> точно</span>
+              <span class="tag">D ∝ R⁻³</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+          <a class="card deck-card available" style="--order: 1;" href="models/model-10_2-hollow-nanoparticle.html" data-search="10.2 порожниста наночастинка hollow nanoparticle nanoshell ефект кіркендала френкеля кіркендалівська пора обернений ефект кіркендала сегрегація гіббс томсон схлопування колапс ядро оболонка core shell сплав монте карло гусак запорожець ту гьозеле">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>10.2</strong></span>
+              <span class="card-beta" title="Модель ще проходить повну перевірку фізики, коду і джерел">Бета</span>
+            </div>
+            <h3 class="card-title">Порожниста наночастинка</h3>
+            <p class="card-desc">Пора від ефекту Френкеля і її схлопування через Гіббса–Томсона: Монте-Карло проти феноменології.</p>
+            <div class="card-tags">
+              <span class="tag">Кіркендал</span>
+              <span class="tag">Гусак–Запорожець</span>
+              <span class="tag">t ∝ K</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+          </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chapter" data-chapter="IV">
+    <div class="chapter-head">
+      <div class="chapter-numeral">IV</div>
+      <div class="chapter-titles">
+        <p class="chapter-eyebrow">Частина четверта</p>
+        <h2 class="chapter-title">Розмірні ефекти в малих частинках</h2>
+      </div>
+    </div>
+
+    <div class="grid">
+
+<div class="deck-row filter-item" style="--i: 0;" data-search="11 розпад сегрегація бінарного сплаву малі частинки розмірні ефекти">
+        <div class="deck-header">
+          <div class="deck-title">
+            <span class="deck-number">Тема 11</span>
+            <h3>Розпад і сегрегація у малих частинках</h3>
+          </div>
+          <span class="card-status deck-count">2 моделі</span>
+        </div>
+        <div class="horizontal-deck count-2">
+          <a class="card deck-card available" style="--order: 0;" href="models/model-11_1-nanoparticle-decomposition.html" data-search="11.1 розпад наночастинка сегрегація збіднення діаграма розчинності фазова діаграма наносистеми розмірний ефект бінодаль ширинян гусак ваутле ковальчук страумал маклін ізотерма монте карло кавасакі ґратковий газ ізінг поттс талапов блоте трикутна проста кубічна 2d 3d несиметричні енергії енергія змішування">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>11.1</strong></span>
+              <span class="card-beta" title="Модель ще проходить повну перевірку фізики, коду і джерел">Бета</span>
+            </div>
+            <h3 class="card-title">Розпад у наночастинці</h3>
+            <p class="card-desc">Сплав A–B у малій частинці: сегрегація на поверхню, збіднення матриці і чому мала частинка розпадається гірше.</p>
+            <div class="card-tags">
+              <span class="tag">Монте-Карло</span>
+              <span class="tag">Маклін</span>
+              <span class="tag">2D і 3D</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+          <a class="card deck-card available" style="--order: 1;" href="models/model-11_2-nanoparticle-hysteresis.html" data-search="11.2 гістерезис наночастинка два стани бістабільність метастабільний стан бар'єр зародження ландшафт вільної енергії гістограма критичне пересичення температурний цикл охолодження нагрівання збіднення ширинян гусак монте карло кавасакі розпад">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>11.2</strong></span>
+              <span class="card-beta" title="Модель ще проходить повну перевірку фізики, коду і джерел">Бета</span>
+            </div>
+            <h3 class="card-title">Два стани і гістерезис</h3>
+            <p class="card-desc">Частинка перескакує між однофазним і двофазним станом; при охолодженні й нагріванні — петля гістерезису.</p>
+            <div class="card-tags">
+              <span class="tag">Монте-Карло</span>
+              <span class="tag">−ln P(n)</span>
+              <span class="tag">Ширинян–Гусак</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+          </div>
+      </div>
+
+<div class="deck-row filter-item" style="--i: 1;" data-search="12 dealloying малі частинки селективне розчинення">
+        <div class="deck-header">
+          <div class="deck-title">
+            <span class="deck-number">Тема 12</span>
+            <h3>Dealloying малих частинок</h3>
+          </div>
+          <span class="card-status deck-count">1 модель</span>
+        </div>
+        <div class="horizontal-deck count-1">
+          <a class="card deck-card available" style="--order: 0;" href="models/model-12_1-dealloying.html" data-search="12.1 dealloying селективне розчинення розлегування ag au срібло золото нанопористе золото npg наночастинка ерлебахер кінетичне монте карло kmc гцк пасивація критичний потенціал ядро оболонка core shell пористість обернений ефект гіббса томсона parting limit масивний зразок плівка грань 111 001">
+            <div class="card-top">
+              <span class="card-id">Модель <strong>12.1</strong><span class="card-verified" title="Модель пройшла повну перевірку фізики, коду і джерел">Перевірено</span></span>
+              <span class="card-badge">Рекомендовано</span>
+            </div>
+            <h3 class="card-title">Dealloying наночастинки Ag–Au</h3>
+            <p class="card-desc">Селективне розчинення срібла зі сплаву Ag–Au методом кінетичного Монте-Карло: пасивація поверхні золотом або утворення нанопористого каркаса в наночастинці та масивному зразку.</p>
+            <div class="card-tags">
+              <span class="tag">Ерлебахер</span>
+              <span class="tag">КМК</span>
+              <span class="tag">нанопористе Au</span>
+            </div>
+            <div class="card-bottom"><span class="card-cta">Відкрити <span class="arrow">→</span></span></div>
+          </a>
+          </div>
+      </div>
+
+    </div>
+  </div>
+
+  <p class="empty-state hidden" id="emptyState">Нічого не знайдено</p>
+
+</section>
+
+<!-- ============================================================ -->
+<!-- FOOTER                                                       -->
+<!-- ============================================================ -->
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      © 2026 · Прудіус Є. О., Гусак А. М. · ЧНУ ім. Б. Хмельницького · Версія 0.1<br>
+      Матеріали доступні за ліцензією <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.uk" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a>
+    </div>
+    <div class="links">
+      <a href="about.html">Про проект</a>
+      <a href="glossary.html">Глосарій</a>
+      <a href="https://github.com/YevheniiPrudius/physics-lab-chnu" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <div class="footer-counter">
+      <a href="https://info.flagcounter.com/rNDL" target="_blank" rel="noopener" title="Статистика відвідувань"><img src="https://s05.flagcounter.com/count/rNDL/bg_F5F5F7/txt_1D1D1F/border_D2D2D7/columns_3/maxflags_12/viewers_0/labels_1/pageviews_1/flags_0/percent_0/" alt="Лічильник відвідувань Flag Counter"></a>
+      <span>Відвідувачі сайту за країнами</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js?v=20261125"></script>
+
+</body>
+</html>

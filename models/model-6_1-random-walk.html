@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Дифузія в ґратковому газі · лабораторія</title>
+<!-- meta:start -->
+<meta name="description" content="Самодифузія D* і хімічна дифузія D̃ у процесі простого виключення: ⟨R²⟩ = 2dD*t, профіль erfc, кореляційний фактор f вакансійного механізму.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Дифузія в ґратковому газі · лабораторія">
+<meta property="og:description" content="Самодифузія D* і хімічна дифузія D̃ у процесі простого виключення: ⟨R²⟩ = 2dD*t, профіль erfc, кореляційний фактор f вакансійного механізму.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/models/model-6_1-random-walk.html">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/models/model-6_1-random-walk.css">
+</head>
+<body>
+<div class="app">
+<nav class="top-nav">
+  <a class="home-link" href="../index.html" aria-label="Повернутися на головну сторінку">← На головну</a>
+  <div class="top-nav-tabs" aria-label="Перемикання сторінок моделі">
+    <button id="tab-sim" class="active" data-page="sim"><span class="nav-title">Симуляція</span></button>
+    <button id="tab-docs" data-page="docs"><span class="nav-title">Документація</span></button>
+  </div>
+</nav>
+
+<div class="page active" id="page-sim">
+
+<header>
+  <div class="title-block">
+    <h1>Дифузія в ґратковому газі · <em>самодифузія, хімічна дифузія та кореляційний фактор</em></h1>
+    <p class="subtitle">ІНТЕРАКТИВНА ЛАБОРАТОРІЯ · ҐРАТКОВИЙ ГАЗ · ⟨R²⟩ = 2dDt · D = Γa²/2d · ДИФУЗІЙНА ПАРА І erfc · МІЧЕНІ АТОМИ · КОРЕЛЯЦІЙНИЙ ФАКТОР · ВАКАНСІЙНИЙ МЕХАНІЗМ</p>
+  </div>
+  <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusLabel">PAUSE</span></div>
+</header>
+
+<div class="panels">
+
+  <div class="panel spin-panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">i.</span><span id="latTitle">ґратка</span> <span id="latSub" style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;"></span></div>
+      <div class="panel-header-right">
+        <div class="view-toggle" id="latView" hidden><button data-v="vol" class="active">Об'єм</button><button data-v="slice">Шар</button></div>
+        <div class="walk-legend" id="latLegend"></div>
+        <label class="walk-legend" style="cursor:pointer;"><input type="checkbox" id="showTrails" checked style="accent-color:var(--accent);"> сліди</label>
+        <button class="icon-btn" id="pngLatBtn">↓ PNG</button>
+      </div>
+    </div>
+    <div class="lat-stage" id="latStage">
+      <canvas class="spin-canvas" id="latCanvas" style="height:540px;"></canvas>
+      <canvas class="spin-canvas vol-canvas" id="volCanvas" style="height:540px;" hidden></canvas>
+      <canvas class="vol-overlay" id="volOverlay" hidden></canvas>
+    </div>
+    <div class="vol-bar" id="volBar" hidden>
+      <span class="vol-bar-label">суцільні</span>
+      <div class="view-toggle" id="volShow">
+        <button data-v="A" class="active">сині</button><button data-v="B">охристі</button><button data-v="both">усі</button><button data-v="ghost">лише мічені</button>
+      </div>
+      <span class="vol-bar-note" id="volNote">решта — напівпрозорі, щоб було видно глибину</span>
+      <label class="vol-bar-auto"><input type="checkbox" id="volAuto" style="accent-color:var(--accent);"> обертати</label>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">ii.</span>керування</div></div>
+      <div class="panel-body">
+        <div class="button-row">
+          <button class="primary" id="startBtn">▶ Старт</button>
+          <button id="pauseBtn">‖ Пауза</button>
+          <button class="danger" id="resetBtn">↻ Скинути</button>
+          <button id="csvBtn">↓ CSV</button>
+        </div>
+        <div class="select-group" style="margin-top:14px;"><label>Сценарій</label><div id="scenMount"></div></div>
+
+        <div class="controls-grid" style="margin-top:18px;">
+          <div>
+            <div class="select-group"><label>Вимірність</label>
+              <div id="dimMount"></div>
+            </div>
+            <div class="select-group"><label>Механізм</label><div id="mechMount"></div></div>
+            <div class="select-group"><label>Початок</label>
+              <div id="startMount"></div>
+            </div>
+            <div class="slider-block" id="blk_L">
+              <div class="slider-label"><span class="name" data-info="L">L · розмір ґратки</span><span class="value" id="L_val">96</span></div>
+              <input type="range" id="L_slider" min="0" max="6" step="1" value="3" data-lo="24" data-hi="192">
+            </div>
+            <div class="slider-block" id="blk_G">
+              <div class="slider-label"><span class="name" data-info="Gamma"><span class="greek">Γ</span> · частота спроб стрибка</span><span class="value" id="G_val">1.00</span></div>
+              <input type="range" id="G_slider" min="-1" max="1" step="0.05" value="0" data-lo="0.1" data-hi="10">
+            </div>
+          </div>
+          <div>
+            <div class="slider-block" id="blk_c">
+              <div class="slider-label"><span class="name" data-info="c"><span class="greek">c</span> · частка зайнятих вузлів</span><span class="value" id="c_val">0.50</span></div>
+              <input type="range" id="c_slider" min="0.02" max="0.98" step="0.01" value="0.5">
+            </div>
+            <div class="slider-block" id="blk_cL">
+              <div class="slider-label"><span class="name" data-info="cL"><span class="greek">c</span><sub>L</sub> · ліворуч від межі</span><span class="value" id="cL_val">0.85</span></div>
+              <input type="range" id="cL_slider" min="0" max="1" step="0.01" value="0.85">
+            </div>
+            <div class="slider-block" id="blk_cR">
+              <div class="slider-label"><span class="name" data-info="cR"><span class="greek">c</span><sub>R</sub> · праворуч від межі</span><span class="value" id="cR_val">0.10</span></div>
+              <input type="range" id="cR_slider" min="0" max="1" step="0.01" value="0.1">
+            </div>
+            <div class="slider-block" id="blk_nv">
+              <div class="slider-label"><span class="name" data-info="nVac">N<sub>v</sub> · кількість вакансій</span><span class="value" id="nv_val">1</span></div>
+              <input type="range" id="nv_slider" min="1" max="20" step="1" value="1">
+            </div>
+          </div>
+        </div>
+        <div class="time-controls">
+          <div class="slider-block" id="blk_speed">
+            <div class="slider-label"><span class="name" data-info="speed">швидкість часу</span><span class="value" id="speed_val">1×</span></div>
+            <input type="range" id="speed_slider" min="0" max="6" step="1" value="3" data-lo="0.15×" data-hi="8×">
+          </div>
+        </div>
+        <div class="progress-line" id="progressLine">—</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iii.</span>спостереження</div></div>
+      <div class="panel-body">
+        <div class="stat-grid" id="statGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">iv.</span><span id="profTitle">профіль</span></div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="profToggle"><button data-v="x" class="active">c(x)</button><button data-v="lam">c(λ)</button></div>
+          <button class="icon-btn" id="pngProfBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="profGraph" style="height:310px;"></canvas>
+      <div class="legend graph-legend" id="profLegend"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">v.</span><span id="kinTitle">кінетика</span></div>
+        <div class="panel-header-right"><button class="icon-btn" id="pngKinBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="graph-canvas" id="kinGraph" style="height:310px;"></canvas>
+      <div class="legend graph-legend" id="kinLegend"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">vi.</span><span id="histTitle">розподіл зміщень і перевірка з теорією</span></div>
+      <div class="panel-header-right"><button class="icon-btn" id="pngHistBtn">↓ PNG</button></div>
+    </div>
+    <canvas class="graph-canvas" id="histGraph" style="height:250px;"></canvas>
+    <div class="legend graph-legend" id="histLegend"></div>
+    <div class="panel-body" style="padding:14px 18px 6px;">
+      <table class="check-table">
+        <thead><tr><th>перевірка</th><th>виміряно</th><th>теорія</th><th>зміст</th></tr></thead>
+        <tbody id="checkBody"><tr><td colspan="4">—</td></tr></tbody>
+      </table>
+    </div>
+    <div class="panel-body" style="padding:6px 18px 14px;font-size:11.5px;color:var(--text-mute);line-height:1.6;" id="checkCaption"></div>
+  </div>
+
+</div>
+</div>
+
+<div class="page" id="page-docs">
+  <div class="docs-layout">
+    <aside class="docs-toc">
+      <div class="docs-toc-title">Зміст</div>
+      <ul class="docs-toc-list" id="docsTocList">
+        <li><a href="#sec-what"><span class="roman">i.</span>Що описує модель</a></li>
+        <li><a href="#sec-walk"><span class="roman">ii.</span>Від стрибків до ⟨R²⟩</a></li>
+        <li><a href="#sec-fick"><span class="roman">iii.</span>Закон Фіка</a></li>
+        <li><a href="#sec-two"><span class="roman">iv.</span>Хімічна і самодифузія</a></li>
+        <li><a href="#sec-corr"><span class="roman">v.</span>Кореляційний фактор</a></li>
+        <li><a href="#sec-sf"><span class="roman">vi.</span>Одноканальна дифузія</a></li>
+        <li><a href="#sec-dist"><span class="roman">vii.</span>Розподіл зміщень</a></li>
+        <li><a href="#sec-impl"><span class="roman">viii.</span>Як це пораховано</a></li>
+        <li><a href="#sec-exp"><span class="roman">ix.</span>Досліди</a></li>
+        <li><a href="#sec-params"><span class="roman">x.</span>Параметри</a></li>
+        <li><a href="#sec-limits"><span class="roman">xi.</span>Обмеження</a></li>
+        <li><a href="#sec-refs"><span class="roman">xii.</span>Джерела</a></li>
+      </ul>
+    </aside>
+    <article class="docs-content">
+      <h1>Дифузія в ґратковому газі · <em>самодифузія, хімічна дифузія та кореляційний фактор</em></h1>
+      <p class="lede">Атом у кристалі не тече, а стрибає з вузла на вузол, і кожен стрибок випадковий та майже не пам'ятає попередніх. Звідси випливає, що середній квадрат зміщення росте лінійно з часом, а з балансу стрибків крізь уявну площину виходять закони дифузії й сам коефіцієнт, виражений через частоту стрибків і сталу ґратки. Модель простежує цей шлях від мікроскопіки до макроскопіки на ґратковому газі з виключенням, де вузол або зайнятий, або вільний. Окремо видно, чому самодифузія міченого атома й хімічна дифузія суміші — різні величини: атом, що стрибнув у вакансію, має підвищений шанс одразу повернутися назад, і саме ці кореляції зменшують його власний коефіцієнт.</p>
+
+      <section id="sec-what">
+        <h2><span class="roman">i.</span>Що описує модель</h2>
+        <p>Розглядається <em class="acc">ґратковий газ</em>: частинки на вузлах простої кубічної ґратки зі сталою a (лінія в 1D, квадрат у 2D, куб у 3D). Кожна частинка з частотою Γ намагається стрибнути на один із 2d сусідніх вузлів, обраний навмання. Залежно від механізму:</p>
+        <ul class="bullet-list">
+          <li><b>Вільні блукачі.</b> Частинки не помічають одна одну. Це ідеалізована домішка в дуже малій концентрації.</li>
+          <li><b>Виключення.</b> На вузлі не більше одного атома, стрибок на зайнятий вузол відхиляється. Це симетричний процес простого виключення — найпростіша модель дифузії по міжвузлях або по вакансіях за довільної концентрації.</li>
+          <li><b>Вакансії в повній ґратці.</b> Граничний випадок c → 1: майже всі вузли зайняті, рухаються лише вакансії, а атоми зміщуються, обмінюючись з ними. Саме так дифундують атоми в металах.</li>
+        </ul>
+        <p>Взаємодії, крім виключення, немає, тому термодинаміка тривіальна, а вся фізика — кінетична. Це навмисно: так видно, які ефекти дає сама геометрія стрибків.</p>
+      </section>
+
+      <section id="sec-walk">
+        <h2><span class="roman">ii.</span>Від стрибків до ⟨R²⟩ = 2dDt</h2>
+        <p>Зміщення частинки після n стрибків — сума векторів r<sub>i</sub> завдовжки a: R = Σ r<sub>i</sub>. Квадрат зміщення</p>
+        <div class="formula-block" data-tex="\langle R^2\rangle = \sum_i \langle r_i^2\rangle + 2\sum_{i<j}\langle \mathbf r_i\cdot\mathbf r_j\rangle = n a^2 + 2a^2\sum_{i<j}\langle\cos\theta_{ij}\rangle"><span class="formula-fallback">⟨R²⟩ = n a² + 2a² Σ_{i&lt;j} ⟨cos θ_ij⟩</span></div>
+        <p>Для незалежних стрибків друга сума дорівнює нулю, і ⟨R²⟩ = na². За час t частинка робить у середньому n = Γt стрибків, тож</p>
+        <div class="formula-block" data-tex="\langle R^2\rangle = \Gamma a^2 t \equiv 2d\,D_0\,t,\qquad D_0 = \frac{\Gamma a^2}{2d} = \nu a^2"><span class="formula-fallback">⟨R²⟩ = Γa²t = 2dD₀t,  D₀ = Γa²/2d = νa²</span></div>
+        <p>де ν = Γ/2d — частота стрибків на один конкретний сусідній вузол. Це співвідношення Ейнштейна–Смолуховського у ґратковій формі. У 3D для простої кубічної ґратки D₀ = Γa²/6, відомий вираз підручників з дифузії в твердих тілах.</p>
+        <p class="muted">У реальному кристалі Γ = z·ω, де z — координаційне число, а ω = ν₀·exp(−E<sub>m</sub>/k<sub>B</sub>T) — частота одного стрибка з енергією міграції E<sub>m</sub>. Звідси арреніусова залежність D(T), яку вимірюють в експерименті. У моделі Γ лише задає масштаб часу.</p>
+      </section>
+
+      <section id="sec-fick">
+        <h2><span class="roman">iii.</span>Закон Фіка з балансу стрибків</h2>
+        <p>Нехай c<sub>i</sub> — середня зайнятість вузла i у ряду вздовж x. За одиницю часу з вузла i до сусіда i + 1 переходить у середньому ν⟨n<sub>i</sub>(1 − n<sub>i+1</sub>)⟩ частинок, а назад — ν⟨n<sub>i+1</sub>(1 − n<sub>i</sub>)⟩. Різниця — потік:</p>
+        <div class="formula-block" data-tex="J_{i\to i+1} = \nu\,\langle n_i(1-n_{i+1}) - n_{i+1}(1-n_i)\rangle = \nu\,(c_i - c_{i+1})"><span class="formula-fallback">J = ν⟨n_i(1 − n_{i+1}) − n_{i+1}(1 − n_i)⟩ = ν(c_i − c_{i+1})</span></div>
+        <p>Квадратичні доданки n<sub>i</sub>n<sub>i+1</sub> скорочуються <em>точно</em>, тож блокування на потік не впливає. Звідси перший закон Фіка J = −D₀ ∂c/∂x, а з рівняння неперервності — точне дискретне рівняння дифузії і в неперервній межі другий закон Фіка:</p>
+        <div class="formula-block" data-tex="\frac{dc_i}{dt} = \nu\,(c_{i+1}+c_{i-1}-2c_i)\quad\xrightarrow{\;a\to 0\;}\quad \frac{\partial c}{\partial t} = D_0\,\frac{\partial^2 c}{\partial x^2}"><span class="formula-fallback">dc_i/dt = ν(c_{i+1} + c_{i−1} − 2c_i)  →  ∂c/∂t = D₀ ∂²c/∂x²</span></div>
+        <p>Для сходинки — дифузійної пари з концентраціями c<sub>L</sub> і c<sub>R</sub> — розв'язок</p>
+        <div class="formula-block" data-tex="c(x,t) = c_R + \frac{c_L-c_R}{2}\,\mathrm{erfc}\,\frac{x-x_0}{2\sqrt{D_0 t}},\qquad Q(t) = (c_L-c_R)\sqrt{\frac{D_0 t}{\pi}}"><span class="formula-fallback">c = c_R + (c_L − c_R)/2 · erfc((x − x₀)/2√(D₀t)),  Q = Δc√(D₀t/π)</span></div>
+        <p>Профіль залежить від x і t лише через λ = (x − x₀)/2√(D₀t) — це <em class="acc">підстановка Больцмана</em>, на якій ґрунтується аналіз Больцмана–Матано в експериментах з дифузійними парами. Вигляд «c(λ)» на панелі iv збирає профілі з різних моментів на одну криву.</p>
+        <div class="callout">На сторінці порівнюються дві теорії. Зелена лінія — точний розв'язок дискретного рівняння з реальним випадковим початковим профілем і непроникними стінками; він точний для будь-якого t. Помаранчевий пунктир — erfc неперервної межі; він відхиляється лише на перших кількох стрибках, коли сходинка ще вужча за вузол.</div>
+      </section>
+
+      <section id="sec-two">
+        <h2><span class="roman">iv.</span>Хімічна дифузія і самодифузія</h2>
+        <p>У дифузійній парі вимірюють <em class="acc">хімічний</em> коефіцієнт D̃ — як швидко вирівнюється концентрація. Розділ iii показує, що для ґраткового газу з виключенням D̃ = D₀ точно, за будь-якої концентрації. Колективний рух не помічає блокування: частинка не може стрибнути на зайнятий вузол, але й частинка з того вузла не може стрибнути на зайнятий її вузол, і ці два ефекти точно компенсуються.</p>
+        <p>Інша річ — <em class="acc">самодифузія</em>: рух окремого міченого атома в однорідному матеріалі. Її вимірюють радіоактивними ізотопами, і саме її показує панель iv в однорідному режимі. Тут два ефекти множаться:</p>
+        <div class="formula-block" data-tex="D^{*} = \underbrace{(1-c)}_{\text{блокування}}\;\underbrace{f(c)}_{\text{кореляція}}\;D_0"><span class="formula-fallback">D* = (1 − c)·f(c)·D₀</span></div>
+        <ul class="bullet-list">
+          <li><b>Блокування.</b> Частка вдалих стрибків — це ймовірність, що вибраний сусідній вузол порожній, тобто 1 − c у термодинамічній межі. На скінченній ґратці з S вузлами і N атомами вузол самого атома зайнятий, тож для решти S − 1 вузлів імовірність порожнього рівна (S − N)/(S − 1); саме це значення і перевіряє таблиця (для 24² вузлів при c ≈ 0.9 різниця з 1 − c — у четвертому знаку).</li>
+          <li><b>Кореляція.</b> Щойно мічений атом стрибнув, вузол позаду нього гарантовано порожній. Наступний стрибок назад тому ймовірніший за інші, і частина зміщення «скасовується». Цю частку описує кореляційний фактор f ≤ 1.</li>
+        </ul>
+        <p>Термодинамічний множник ідеального ґраткового газу Φ = ∂ln a/∂ln c = 1/(1 − c). Тоді D*Φ = f·D₀, і точне співвідношення має вигляд D̃ = D*·Φ/f (для f &gt; 0; в одноканальній дифузії D* = f = 0, і формула дає невизначеність 0/0, хоча D̃ = D₀ і там). Звичне співвідношення Даркена D̃ = D*Φ тут занижує хімічну дифузію якраз у f разів: кореляції стрибків стосуються міченого атома, але не потоку речовини загалом.</p>
+        <p class="muted">Різницю D̃ і D* добре видно без жодних формул. Сценарій «Мічені атоми» з c = 0.5 дає D*/D₀ ≈ 0.36, а сценарій «Дифузійна пара» з тією самою середньою концентрацією — D̃/D₀ = 1.</p>
+      </section>
+
+      <section id="sec-corr">
+        <h2><span class="roman">v.</span>Кореляційний фактор і вакансійний механізм</h2>
+        <p>За означенням</p>
+        <div class="formula-block" data-tex="f = \lim_{n\to\infty}\frac{\langle R^2\rangle}{n a^2} = 1 + \frac{2}{n}\sum_{i<j}\langle\cos\theta_{ij}\rangle"><span class="formula-fallback">f = ⟨R²⟩/(na²) = 1 + (2/n)Σ⟨cos θ_ij⟩</span></div>
+        <p>Для вакансійного механізму в кубічних ґратках середній косинус між стрибками, розділеними j іншими, спадає геометрично: ⟨cos θ<sub>i,i+j</sub>⟩ = ⟨cos θ⟩<sup>j</sup>. Підсумовування дає формулу Компаана й Гавена:</p>
+        <div class="formula-block" data-tex="f_0 = \frac{1+\langle\cos\theta\rangle}{1-\langle\cos\theta\rangle}"><span class="formula-fallback">f₀ = (1 + ⟨cos θ⟩)/(1 − ⟨cos θ⟩)</span></div>
+        <p>де ⟨cos θ⟩ — середній косинус між двома послідовними стрибками одного атома. Для квадратної ґратки результат точний і напрочуд простий: ⟨cos θ⟩ = −(1 − 2/π), f₀ = 1/(π − 1) = 0.4669. Для простої кубічної f₀ = 0.6531. Для ОЦК і ГЦК металів відомі значення 0.7272 і 0.7815; у 1D f₀ = 0.</p>
+        <table class="params">
+          <thead><tr><th>ґратка</th><th>f₀</th><th>зміст</th></tr></thead>
+          <tbody>
+            <tr><td>1D</td><td>0</td><td>У нескінченному ланцюжку атом лише гойдається між двома вузлами: усі стрибки скасовуються. На скінченному кільці вакансія зрідка обходить усе кільце, і атом зсувається на один вузол — тому виміряне f трохи більше за нуль.</td></tr>
+            <tr><td>квадратна</td><td>1/(π − 1) = 0.4669</td><td>Більше половини зміщення «з'їдають» повернення назад.</td></tr>
+            <tr><td>проста кубічна</td><td>0.6531</td><td>Вакансія частіше тікає в об'єм і не повертається.</td></tr>
+          </tbody>
+        </table>
+        <p>За проміжних концентрацій точного виразу для f(c) немає. Сторінка порівнює виміряне значення з наближенням першого порядку (Pigeon та ін., 2017, у традиції Наказато–Кітахари):</p>
+        <div class="formula-block" data-tex="f(c) \approx 1 - \frac{2c}{2c + (2-c)\,\beta},\qquad \beta_{\square} = \frac{2}{\pi-2},\quad \beta_{\text{sc}} = 3.7655"><span class="formula-fallback">f(c) ≈ 1 − 2c/[2c + (2 − c)β],  β = 2/(π − 2) (квадратна), 3.7655 (кубічна)</span></div>
+        <p>Воно правильно дає f(0) = 1 і f(1) = f₀ (бо β/(2 + β) = f₀), а між ними правильно передає хід f(c). Це все ж наближення. У симуляціях авторів воно систематично перевищувало виміряне f, але це чисельне спостереження для досліджених ними режимів (з іншими відношеннями частот міченої частинки й оточення), а не доведена межа. У цій моделі симуляція теж зазвичай лежить трохи нижче — на кілька відсотків, залежно від c, вимірності й тривалості прогону. Таблиця перевірок під панеллю vi показує це відхилення явно.</p>
+        <div class="callout">Тонкий момент вимірювання. Оцінка через ⟨cos θ⟩ на ранніх часах занижена, і на панелі v це добре видно: фіолетова крива підповзає до f₀ знизу. Причина — вибірка: спершу встигають статися лише швидкі повернення вакансії назад (cos θ = −1), а «далекі» повернення з випадкового боку ще не відбулися. Збіжність настає лише після десятків стрибків кожного атома.</div>
+      </section>
+
+      <section id="sec-sf">
+        <h2><span class="roman">vi.</span>Одноканальна дифузія</h2>
+        <p>У 1D з виключенням атоми не можуть обігнати один одного, і порядок частинок зберігається назавжди. Мічений атом може зміститися далеко лише тоді, коли весь ланцюжок сусідів зміститься разом. Наслідок — аномальна дифузія:</p>
+        <div class="formula-block" data-tex="\langle x^2\rangle \simeq \frac{1-c}{c}\sqrt{\frac{4D_0 t}{\pi}}\qquad (t\to\infty)"><span class="formula-fallback">⟨x²⟩ ≈ (1 − c)/c · √(4D₀t/π)</span></div>
+        <p>Цей точний асимптотичний результат строго довів Арратіа (1983). У нескінченному ланцюжку самодифузія зникає (D* = lim ⟨x²⟩/2t = 0, f = 0), хоча хімічна дифузія лишається звичайною з D̃ = D₀. На скінченному кільці з N атомами на дуже великих часах ланцюжок як ціле дрейфує (дифундує центр мас), і ⟨x²⟩ знову росте лінійно, ⟨x²⟩ ≈ Γ(1 − c)t/N; це стає помітним лише після t ~ L²/Γ, далеко за межами розрахунку для великих L. Сам закон √t — асимптотика: він виходить, коли атом багато разів «зіткнувся» із сусідами, тобто при D₀tc² ≫ 1. Наші прогони дають ⟨x²⟩/теорія ≈ 0.80 при D₀tc² = 1, 0.94 при 10 і 0.98 при 100, тож таблиця перевірок порівнює з асимптотикою лише після D₀tc² ≈ 30. На просторово-часовій діаграмі панелі i межа між синіми й охристими атомами ніколи не розмивається — лише блукає разом з ланцюжком.</p>
+        <p class="muted">Таке явище реально спостерігають у цеолітах з вузькими каналами, при дифузії в іонних провідниках і колоїдах у мікроканалах.</p>
+      </section>
+
+      <section id="sec-dist">
+        <h2><span class="roman">vii.</span>Розподіл зміщень</h2>
+        <p>Для вільного блукача зміщення вздовж x — різниця кількостей стрибків праворуч і ліворуч, кожна з яких розподілена за Пуассоном із середнім νt. Розподіл різниці двох пуассонів — розподіл Скеллама — відомий точно:</p>
+        <div class="formula-block" data-tex="P(\Delta x = n,\,t) = e^{-2\nu t}\,I_n(2\nu t),\qquad \alpha_2 \equiv \frac{\langle\Delta x^4\rangle}{3\langle\Delta x^2\rangle^2}-1 = \frac{1}{6\nu t}"><span class="formula-fallback">P(n,t) = e^{−2νt} I_n(2νt),  α₂ = 1/(6νt)</span></div>
+        <p>де I<sub>n</sub> — модифікована функція Бесселя. Параметр негаусовості α₂ спадає як 1/t: за великої кількості стрибків розподіл стає гаусовим, як вимагає центральна гранична теорема. Панель vi показує точний розподіл зеленими точками поверх гістограми.</p>
+        <p>У дифузійній парі розподіл зміщень помітно негаусів (α₂ ~ 1): це суміш гаусіан різної ширини, бо в густій і розрідженій частинах атоми рухаються з різною швидкістю.</p>
+      </section>
+
+      <section id="sec-impl">
+        <h2><span class="roman">viii.</span>Як це пораховано</h2>
+        <p>Динаміка безперервного часу (кінетичний Монте-Карло, алгоритм Ґіллеспі). Спроби стрибків утворюють пуассонівський потік із сумарною частотою NΓ, тому інтервал між ними випадковий: Δt = −ln U/(NΓ), де U рівномірне на (0, 1]. На кожній спробі обирається випадкова частинка й випадковий напрямок; якщо сусідній вузол порожній (або виключення вимкнене), стрибок виконується. Спроба, яка припала б уже після моменту спостереження, не виконується — завдяки відсутності пам'яті в пуассонівського потоку це точно. Тож реалізований процес — саме той марковський процес неперервного часу, для якого виведено розподіл Скеллама та розв'язки рівняння дифузії; навіть один блукач за час t має ненульову ймовірність e<sup>−Γt</sup> не стрибнути жодного разу. Одиниці ґраткові: a = 1, час — у тих самих одиницях, що й 1/Γ.</p>
+        <ul class="bullet-list">
+          <li><b>Щільний газ.</b> Коли вакансій менше, ніж атомів, обираються вакансії, а не атоми, із сумарною частотою спроб N<sub>v</sub>Γ. Це та сама динаміка за симетрією частинка–дірка: кожна пара «атом — порожній сусід» обмінюється з частотою ν. Інакше в майже повній ґратці майже всі спроби відхилялися б.</li>
+          <li><b>Зміщення без меж.</b> Ґратка періодична, але для кожної частинки накопичується справжнє зміщення Δx, Δy, Δz, яке не «загортається» на межах. З нього рахуються ⟨R²⟩, гістограма й кореляційний фактор f = ⟨R²⟩/⟨n⟩a².</li>
+          <li><b>Кути між стрибками.</b> Для кожної частинки запам'ятовується напрямок попереднього стрибка; cos θ між послідовними стрибками на кубічній ґратці дорівнює 1, 0 або −1.</li>
+          <li><b>Хімічний D̃.</b> Виміряний профіль c(x) підганяється точним дискретним розв'язком з реальним початковим профілем. Спершу — звичайні найменші квадрати, потім уточнення з вагами з моделі; похибка — з кривизни χ². Ця похибка орієнтовна, а не строгий стандартний відхил: сусідні точки профілю статистично залежні. Брати ваги з самих даних не можна: точки з випадково заниженою концентрацією отримали б завеликі ваги й систематично тягнули б D̃ донизу. Перевірка на 20 незалежних прогонах сценарію «Дифузійна пара» у 2D (L = 192, c<sub>L</sub> = 0.85, c<sub>R</sub> = 0.1, t = 900, кожен прогін — нове зерно генератора, як після «Скинути») дала середнє (D̃ − D₀)/σ = 0.01 і розкид 0.74: D̃ без зсуву, а оцінка ± радше трохи завищена. Якщо c<sub>L</sub> і c<sub>R</sub> відрізняються менш ніж на 0.05, контраст замалий: перепад є, але він порівнянний з випадковими флуктуаціями початкового заповнення, тож D̃ з профілю надійно не визначається, а Q(t) показує переважно релаксацію цих флуктуацій, а не спрямовану хімічну дифузію.</li>
+          <li><b>Об'ємний вигляд 3D.</b> Ґратка малюється на WebGL2: атоми — кулі-спрайти з освітленням, «невибраний» ізотоп — напівпрозорі привиди без запису глибини, тож видно, що всередині куба. Траєкторії мічених атомів і шлях вакансії — справжні просторові лінії, які розриваються там, де атом перетинає періодичну межу. Якщо браузер не підтримує WebGL2, лишається вигляд «Шар» — переріз куба.</li>
+          <li><b>Час.</b> Іде рівномірно: за кадр додається сталий Δt = t<sub>max</sub>/2400, тож за швидкості 1× масштаб досліду t<sub>max</sub> будь-якого сценарію проходиться приблизно за 40 с, а атоми стрибають з постійною видимою швидкістю. Ціна — на графіках у подвійних логарифмах пізні декади займають більшу частину прогону. Швидкість часу змінює лише показ і доступна й під час розрахунку.</li>
+          <li><b>Масштаб t<sub>max</sub> і тривалість.</b> Розрахунок не зупиняється сам: він триває, доки не натиснуто «Пауза». Кожен сценарій має лише масштаб t<sub>max</sub> — за ним вибрано крок часу, моменти знімків профілю і висоту просторово-часової діаграми в 1D; коли t його перейде, осі часу розширюються, а під керуванням з'являється пояснення, що відбувається далі. Фізична межа є лише в дифузійній парі: коли фронт доходить до стінок (erfc біля стінки відхиляється на 2 % від c<sub>L</sub> − c<sub>R</sub>), з'являється коротке попередження — профіль уже не erfc і Q не росте як √t, але точний розв'язок зі стінками лишається правильним. В інших сценаріях теорія чинна за будь-якого t: ⟨R²⟩ і f лише уточнюються, а закон √t в одноканальній дифузії зламався б тільки при t ~ L²/D₀.</li>
+          <li><b>Блокування параметрів.</b> Після «Старт» сценарій, вимірність, механізм, початок і всі фізичні повзунки блокуються, щоб дослід не змінився посеред прогону; розблоковує їх лише «Скинути» (пауза — ні). Швидкість часу і перемикачі виглядів лишаються доступними.</li>
+        </ul>
+        <h3><span class="num">1.</span>Генератор випадкових чисел</h3>
+        <p>Перша версія використовувала простий генератор xorshift32. На всіх 2D і 3D тестах він давав правильні результати, але в одноканальній дифузії ⟨x²⟩ виявилося у 7.7 раза більшим за теорію при L = 40 000. Причина — лінійний зв'язок між послідовними числами: вибір частинки й напрямку стрибка ставав ледь корельованим, і кожна частинка отримувала слабкий «вморожений» дрейф. У 2D цей ефект непомітний, а в 1D, де атоми штовхають цілий ланцюжок, він підсилюється на порядки. Зараз використовується sfc32 (проходить батарею тестів PractRand), і той самий тест дає 0.976 ± 0.020. Повчальний урок: одноканальна дифузія — один з найчутливіших тестів генератора.</p>
+      </section>
+
+      <section id="sec-exp">
+        <h2><span class="roman">ix.</span>Досліди</h2>
+        <ul class="bullet-list">
+          <li><b>Масштаб часу.</b> «Вільні блукачі»: змініть Γ удвічі. Усі криві зсунуться по осі t, але ⟨R²⟩ як функція Γt не зміниться — коефіцієнт дифузії пропорційний частоті стрибків.</li>
+          <li><b>Вимірність.</b> Перемкніть 1D, 2D, 3D для вільних блукачів: ⟨R²⟩ = Γa²t однакове, а D₀ = Γa²/2d — ні. Коефіцієнт дифузії — це характеристика руху вздовж одного напрямку.</li>
+          <li><b>D̃ не залежить від c.</b> «Дифузійна пара»: спробуйте c<sub>L</sub> = 0.3, c<sub>R</sub> = 0 і c<sub>L</sub> = 0.99, c<sub>R</sub> = 0.6. В обох випадках D̃ = D₀ у межах похибки.</li>
+          <li><b>Скейлінг Больцмана.</b> Коли t дійде до t<sub>max</sub> у дифузійній парі перемкніть панель iv на «c(λ)»: профілі з п'яти моментів лягають на одну криву erfc.</li>
+          <li><b>Крива f(c).</b> «Мічені атоми»: пройдіть c = 0.1, 0.3, 0.5, 0.7, 0.9 і порівняйте виміряне f з наближенням. Потім те саме в 3D.</li>
+          <li><b>Від газу до металу.</b> Збільшуйте c до 0.98 — f наближається до f₀ вакансійного механізму. Сценарій «Вакансійний механізм» дає саму границю.</li>
+          <li><b>Вакансія в об'ємі.</b> «Вакансійний механізм», вимірність 3D, вигляд «Об'єм», показ «лише мічені»: темне кільце — вакансія, сірий слід — її шлях. Мічений атом зрушує лише тоді, коли шлях вакансії проходить поруч, і часто одразу повертається назад — це і є кореляція, яку вимірює f₀.</li>
+          <li><b>Збіжність ⟨cos θ⟩.</b> «Вакансійний механізм» у 2D: стежте на панелі v, як оцінка через косинус підповзає до f₀ знизу, і порівняйте з прямою оцінкою f = ⟨R²⟩/⟨n⟩a².</li>
+          <li><b>Кінець дифузії.</b> «Одноканальна дифузія»: у подвійних логарифмах ⟨R²⟩ має нахил ½, а на панелі i межа ізотопів лишається різкою.</li>
+        </ul>
+      </section>
+
+      <section id="sec-params">
+        <h2><span class="roman">x.</span>Параметри</h2>
+        <p>Довжина вимірюється в сталих ґратки a, час — у довільних одиницях; D₀ = Γa²/2d.</p>
+        <table class="params">
+          <thead><tr><th>параметр</th><th>діапазон</th><th>зміст</th></tr></thead>
+          <tbody>
+            <tr><td>d</td><td>1, 2, 3</td><td>Вимірність простої кубічної ґратки.</td></tr>
+            <tr><td>L</td><td>400–40 000 (1D), 24–192 (2D), 8–24 (3D)</td><td>Кількість вузлів уздовж кожного напрямку.</td></tr>
+            <tr><td>Γ</td><td>0.1 – 10</td><td>Частота спроб стрибка однієї частинки на всі 2d напрямки разом.</td></tr>
+            <tr><td>c</td><td>0.02 – 0.98</td><td>Частка зайнятих вузлів в однорідному газі.</td></tr>
+            <tr><td>c<sub>L</sub>, c<sub>R</sub></td><td>0 – 1</td><td>Концентрації по два боки від межі в дифузійній парі.</td></tr>
+            <tr><td>N<sub>v</sub></td><td>1 – 20</td><td>Кількість вакансій у майже повній ґратці.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="sec-limits">
+        <h2><span class="roman">xi.</span>Обмеження</h2>
+        <ul class="bullet-list">
+          <li><b>Немає взаємодії, крім виключення.</b> Тому термодинамічний множник ідеальний, Φ = 1/(1 − c). У реальних сплавах притягання чи відштовхування атомів змінюють Φ і дають, зокрема, висхідну дифузію та спінодальний розпад (тема 08).</li>
+          <li><b>Один сорт атомів.</b> «Ізотопи» фізично однакові й відрізняються лише міткою. Різні власні коефіцієнти дифузії двох компонентів, ефект Кіркендала й зсув маркерів — це наступна модель, 6.2.</li>
+          <li><b>Однакові бар'єри стрибків.</b> Частота стрибка не залежить від оточення. У металах бар'єр біля домішки інший, і тоді кореляційний фактор домішки описують частотною моделлю Лідьярда.</li>
+          <li><b>Скінченна ґратка.</b> Періодичні межі злегка змінюють кореляції: у 3D при L = 16 виміряне f₀ = 0.6515 ± 0.0005 на 0.25 % нижче за значення для нескінченної ґратки. У 2D при L = 48 відхилення в межах похибки.</li>
+          <li><b>Скінченний час.</b> У 2D кореляційний фактор f(t) виходить на асимптоту повільно, тому за малих c і коротких прогонів виміряне f трохи вище за граничне.</li>
+        </ul>
+      </section>
+
+      <section id="sec-refs">
+        <h2><span class="roman">xii.</span>Джерела</h2>
+        <p class="muted">Усі джерела — у відкритому доступі: повні тексти статей у PDF або навчальні сторінки.</p>
+        <ol class="ref-list">
+          <li>P. Hänggi, F. Marchesoni, <em>100 years of Brownian motion</em>, Chaos <b>15</b>, 026101 (2005). <a href="https://arxiv.org/pdf/cond-mat/0502053" target="_blank" rel="noopener">arXiv:cond-mat/0502053</a> · <a href="https://doi.org/10.1063/1.1895505" target="_blank" rel="noopener">doi:10.1063/1.1895505</a>
+            <span class="why">Відкритий історичний огляд: робота Ейнштейна 1905 року і незалежний вивід Смолуховського, зв'язок середнього квадрата зміщення з коефіцієнтом дифузії, від броунівського руху до сучасних застосувань. → розділи i, ii.</span></li>
+          <li>DoITPoMS, University of Cambridge, навчальний посібник <em>Diffusion</em>. <a href="https://www.doitpoms.ac.uk/tlplib/diffusion/" target="_blank" rel="noopener">doitpoms.ac.uk/tlplib/diffusion</a> · <a href="https://www.doitpoms.ac.uk/tlplib/diffusion/random_walk.php" target="_blank" rel="noopener">сторінка «Random walk»</a>
+            <span class="why">Сторінки «Diffusion mechanisms» — міжвузловий і вакансійний механізми; «Random walk» — середнє зміщення атома пропорційне кореню з кількості стрибків, тобто кореню з часу, з інтерактивною симуляцією блукання в 1D; далі — перший і другий закони Фіка. → розділи i, ii, iii.</span></li>
+          <li>MIT OpenCourseWare, 3.205 <em>Thermodynamics and Kinetics of Materials</em> (Fall 2006), Kinetics Lecture 4: <em>Mechanisms of Diffusion in Materials</em>. <a href="https://ocw.mit.edu/courses/3-205-thermodynamics-and-kinetics-of-materials-fall-2006/e6069def527e69486564e43fcfa00a73_lecture04_review.pdf" target="_blank" rel="noopener">lecture04_review.pdf</a>
+            <span class="why">Короткий конспект: для випадкового блукання з n стрибків довжини r ⟨R²⟩ = nr²; зв'язок коефіцієнта дифузії з частотою стрибків і кореляційним фактором f у 3D; частота одного стрибка Γ′ = ν exp[−G<sub>m</sub>/kT] і повна частота Γ = zΓ′ — арреніусова залежність D(T). → розділ ii.</span></li>
+          <li>H. Mehrer, <em>Diffusion in Metals and Intermetallics — an Overview</em>, Diffusion Fundamentals (2022). <a href="https://diffusion.journals.qucosa.de/diffusion/article/view/1147" target="_blank" rel="noopener">diffusion-fundamentals: стаття 1147</a>
+            <span class="why">Огляд автора підручника «Diffusion in Solids» у відкритому журналі. Розділ 2.1 — мічена дифузія і її вимірювання радіоактивними ізотопами; 2.2 і 2.2.1 — взаємна дифузія та метод Больцмана–Матано, що спирається на підстановку Больцмана; 2.4 — механізми дифузії в кристалах. → розділи iii, iv.</span></li>
+          <li>C. Arita, P. L. Krapivsky, K. Mallick, <em>Generalized exclusion processes: Transport coefficients</em> (2014). <a href="https://arxiv.org/pdf/1407.3228" target="_blank" rel="noopener">arXiv:1407.3228</a>
+            <span class="why">Ґратковий газ із виключенням на гіперкубічних ґратках будь-якої вимірності. Розділ II, рівн. (5), (7)–(8): для процесу простого виключення коефіцієнт хімічної дифузії не залежить від густини; розділ III, рівн. (12): дискретне рівняння дифузії, у якому доданки вищого порядку скорочуються точно. Розділ V, рівн. (52) і рис. 7: самодифузія в середньому полі D = (1 − ρ)D₀ — лише наближення (автори зазначають, що, схоже, це верхня межа); у 2D і 3D воно близьке до симуляції, а в 1D не працює зовсім: порядок частинок зберігається, і ⟨x²⟩ ∝ t<sup>1/2</sup>. → розділи iii, iv, vi.</span></li>
+          <li>T. Ala-Nissila, R. Ferrando, S. C. Ying, <em>Collective and single particle diffusion on surfaces</em>, Adv. Phys. <b>51</b>, 949 (2002). <a href="https://users.aalto.fi/~ala/pdf/diffu_review2002.pdf" target="_blank" rel="noopener">users.aalto.fi/~ala/pdf/diffu_review2002.pdf</a>
+            <span class="why">Великий огляд саме про різницю колективної (хімічної) і самодифузії в ґраткових газах; тема — дифузія на поверхні, але модель та сама. Рис. 9 (с. 973): у газі Ленгмюра, де єдина взаємодія — виключення, колективний коефіцієнт дорівнює D₀ за будь-якого покриття, рівняння Даркена тут не точне, а мічена дифузія зменшена кореляціями. Розділ 2.2.3 (с. 972–976): кореляційні фактори для міченого атома і для колективного руху, головний внесок — повернення назад другим стрибком. → розділи iv, v.</span></li>
+          <li>H. Föll, <em>Defects in Crystals</em>, гіпертекстовий курс лекцій, Kiel University, підрозділ 3.3.1. <a href="https://www.tf.uni-kiel.de/matwis/amat/def_en/kap_3/backbone/r3_3_1.html" target="_blank" rel="noopener">tf.uni-kiel.de/matwis/amat/def_en</a>
+            <span class="why">Наочне пояснення кореляції вакансійного механізму: вакансія блукає випадково, а мічений атом — ні, бо позаду нього вже є вакансія. Наближення f ≈ 1 − 2/z і таблиця точних значень: квадратна 0.46694, проста кубічна 0.65311, ОЦК 0.72722, ГЦК 0.78146, ланцюжок 0; виміряна міченими атомами самодифузія — теоретична, помножена на f. → розділ v.</span></li>
+          <li>J. L. Bocquet, <em>Correlation factor for diffusion in cubic crystals with solute-vacancy interactions of arbitrary range</em> (2013). <a href="https://arxiv.org/pdf/1312.4390" target="_blank" rel="noopener">arXiv:1312.4390</a>
+            <span class="why">Вступ, рівн. (1)–(2): кореляційний фактор міченого атома, якого рухає одна вакансія, f = ⟨R²⟩/⟨R²⟩<sub>rand</sub> = (1 + Q)/(1 − Q), де Q — середній косинус між послідовними стрибками (формула Компаана й Гавена); там само f = 1/(π − 1) для квадратної ґратки. Далі — узагальнення на домішки з взаємодією, яких у моделі немає. → розділ v.</span></li>
+          <li>S. Pigeon, K. Fogelmark, B. Söderberg, G. Mukhopadhyay, T. Ambjörnsson, <em>Tracer particle diffusion in a system with hardcore interacting particles</em>, J. Stat. Mech. (2017) 123209. <a href="https://arxiv.org/pdf/1712.03996" target="_blank" rel="noopener">arXiv:1712.03996</a> · <a href="https://doi.org/10.1088/1742-5468/aa9db3" target="_blank" rel="noopener">doi:10.1088/1742-5468/aa9db3</a>
+            <span class="why">Розвиток підходу Наказато й Кітахари. Вступ, рівн. (1): множник середнього поля (1 − c) і кореляційний фактор f. Розділ 3.3, рівн. (52): f = 1 − 2c/[2c + (r + 1 − c)β]; за однакових частот (r = 1) це формула, з якою порівнюється симуляція; табл. 2 і додаток D — β = 2/(π − 2) для квадратної і 3.7655 для простої кубічної ґратки. Розділ 4: симуляція Ґіллеспі на ґратках 400² і 200³ з відношеннями частот r = 1/20 і 1/2 — в усіх досліджених режимах точки лежать нижче за наближення; автори трактують це як ознаку, що воно дає верхню межу для f, але не доводять цього. → розділ v.</span></li>
+          <li>R. Arratia, <em>The motion of a tagged particle in the simple symmetric exclusion system on Z</em>, Ann. Probab. <b>11</b>(2), 362–373 (1983). <a href="https://projecteuclid.org/euclid.aop/1176993602" target="_blank" rel="noopener">projecteuclid.org</a> (відкритий доступ) · <a href="https://doi.org/10.1214/aop/1176993602" target="_blank" rel="noopener">doi:10.1214/aop/1176993602</a>
+            <span class="why">Строге доведення закону одноканальної дифузії: зміщення міченої частинки в одновимірному газі з виключенням росте як t<sup>1/4</sup>, тобто ⟨x²⟩ ∝ (1 − c)/c · √t. → розділ vi.</span></li>
+        </ol>
+      </section>
+    </article>
+  </div>
+</div>
+
+</div>
+<script src="../js/models/model-6_1-random-walk.js"></script>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

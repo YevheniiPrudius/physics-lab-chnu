@@ -1,0 +1,232 @@
+/* ============================================================
+   СТОРІНКА «ГЛОСАРІЙ»
+   Каркас і шапка — як у «Про проект» (about.css), кольори й
+   шрифти — змінні з main.css. Тут лише список термінів.
+   ============================================================ */
+
+.gl-body {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px 110px;
+}
+
+/* ---------- інструменти: пошук, розділи, абетка ---------- */
+.gl-tools {
+  position: sticky;
+  top: 64px;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px);
+  padding: 14px 0 12px;
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.gl-search { position: relative; max-width: 560px; }
+.gl-search-ico {
+  position: absolute; left: 18px; top: 50%; width: 15px; height: 15px; transform: translateY(-50%);
+  fill: none; stroke: var(--text-mute); stroke-width: 1.8; stroke-linecap: round; pointer-events: none;
+}
+.gl-search input {
+  width: 100%;
+  font: 14px var(--font-sans);
+  color: var(--text);
+  background: var(--surface-tint);
+  border: 1px solid transparent;
+  border-radius: 980px;
+  padding: 12px 18px 12px 44px;
+  outline: none;
+  transition: all 0.2s var(--ease-out);
+}
+.gl-search input:hover { background: var(--surface-hover); }
+.gl-search input:focus { background: var(--surface); border-color: rgba(0, 102, 204, 0.55); box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.1); }
+
+.gl-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.gl-cats button {
+  font: 500 12.5px var(--font-sans);
+  color: var(--text-mute);
+  background: transparent;
+  border: 1px solid var(--line-soft);
+  border-radius: 980px;
+  padding: 6px 13px;
+  cursor: pointer;
+  transition: all 0.15s var(--ease-out);
+}
+.gl-cats button:hover { color: var(--text); border-color: var(--line); }
+.gl-cats button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.gl-letters { display: flex; flex-wrap: wrap; gap: 2px; }
+.gl-letters a {
+  min-width: 26px; height: 26px; padding: 0 4px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 7px;
+  font: 500 12.5px var(--font-sans);
+  color: var(--accent);
+  text-decoration: none;
+}
+.gl-letters a:hover { background: var(--accent-soft); }
+.gl-letters a.off { color: var(--text-faint); pointer-events: none; }
+
+.gl-count { font-size: 12.5px; color: var(--text-dim); margin: 14px 0 0; min-height: 1em; }
+.gl-empty { font-size: 15px; color: var(--text-mute); padding: 40px 0; }
+
+/* ---------- список ---------- */
+.gl-letter {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-style: italic;
+  font-size: 34px;
+  color: var(--accent);
+  margin: 40px 0 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line-soft);
+  scroll-margin-top: 200px;
+}
+.gl-letter[hidden], .gl-entry[hidden] { display: none; }
+.gl-letter[data-letter="A–Z"] { font-style: normal; font-size: 26px; }
+
+.gl-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 760px);
+  padding: 22px 0 24px;
+  border-bottom: 1px solid var(--line-hair);
+  scroll-margin-top: 200px;
+  transition: background 0.4s var(--ease-out);
+}
+.gl-entry.gl-target {
+  background: linear-gradient(90deg, var(--accent-soft), transparent 70%);
+  border-left: 2px solid var(--accent);
+  padding-left: 18px;
+  margin-left: -20px;
+}
+.gl-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; }
+.gl-head h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 24px;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  margin: 0;
+  color: var(--text);
+}
+.gl-entry.gl-hit .gl-head h3 { color: var(--accent); }
+.gl-en { font-family: var(--font-display); font-style: italic; font-size: 15px; color: var(--text-dim); }
+.gl-cat {
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-dim);
+  margin-left: auto;
+}
+.gl-anchor { font-size: 14px; color: var(--text-faint); text-decoration: none; opacity: 0; transition: opacity 0.15s; }
+.gl-entry:hover .gl-anchor { opacity: 1; }
+.gl-anchor:hover { color: var(--accent); }
+
+.gl-short { font-size: 16px; line-height: 1.6; color: var(--text); margin: 0 0 10px; }
+.gl-text {
+  font-size: 15px; line-height: 1.68; color: var(--text-mute); margin: 0 0 10px;
+  text-align: justify; -webkit-hyphens: auto; hyphens: auto;
+}
+.gl-formula {
+  margin: 4px 0 14px;
+  padding: 12px 16px;
+  background: var(--surface-tint);
+  border-radius: 12px;
+  overflow-x: auto;
+  font-size: 15px;
+}
+.gl-formula .katex-display { margin: 0; }
+
+/* схема до терміна */
+.gl-fig {
+  margin: 4px 0 14px;
+  padding: 16px 18px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+}
+.gl-fig svg { display: block; width: 100%; max-width: 600px; height: auto; margin: 0 auto; }
+.gl-fig figcaption {
+  max-width: 600px; margin: 8px auto 0;
+  font-size: 13px; line-height: 1.55; color: var(--text-mute);
+}
+
+.gl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.gl-row-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-dim); margin-right: 4px; min-width: 92px; }
+.gl-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 26px; padding: 0 10px;
+  border-radius: 980px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12.5px; font-weight: 500;
+  text-decoration: none;
+  transition: background 0.15s var(--ease-out);
+}
+.gl-chip:hover { background: rgba(0, 102, 204, 0.13); }
+.gl-chip-model { background: var(--surface-tint); color: var(--text-mute); font-weight: 400; }
+.gl-chip-model b { color: var(--text); font-weight: 600; }
+.gl-chip-model:hover { background: var(--surface-hover); color: var(--text); }
+
+@media (max-width: 700px) {
+  .gl-body { padding: 0 18px 80px; }
+  /* на телефоні панель не прилипає — інакше вона закриває півекрана */
+  .gl-tools { position: static; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .gl-cats, .gl-letters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin: 0 -18px; padding: 0 18px; }
+  .gl-cats::-webkit-scrollbar, .gl-letters::-webkit-scrollbar { display: none; }
+  .gl-cats button { white-space: nowrap; flex-shrink: 0; }
+  .gl-letters a { flex-shrink: 0; }
+  .gl-letter, .gl-entry { scroll-margin-top: 72px; }
+  .gl-cat { margin-left: 0; width: 100%; }
+  .gl-row-label { width: 100%; min-width: 0; }
+  .gl-text { text-align: left; }
+  .gl-fig { padding: 10px 8px 10px; margin-left: -4px; margin-right: -4px; }
+  .gl-fig figcaption { padding: 0 6px; }
+  .gl-entry.gl-target { margin-left: -10px; padding-left: 8px; }
+}
+
+/* D̃, R̄ — знак над літерою малюємо самі: комбіновані символи в Inter зсуваються */
+.gl-tl,.gl-br{position:relative;display:inline-block}
+.gl-tl::after{content:'~';position:absolute;left:0;right:0;top:-.4em;text-align:center;font-size:.78em;line-height:1}
+.gl-br::after{content:'';position:absolute;left:.08em;right:.08em;top:.02em;border-top:1px solid currentColor}
+
+/* ---------- планшет: розділи в один рядок, щоб прилипла панель була нижчою ---------- */
+@media (max-width: 1100px) {
+  .gl-cats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); padding-right: 30px; }
+  .gl-cats::-webkit-scrollbar { display: none; }
+  .gl-cats button { white-space: nowrap; flex-shrink: 0; }
+  .gl-tools { gap: 10px; padding: 12px 0 10px; }
+}
+@media (max-width: 700px) {
+  .gl-letters { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); padding-right: 30px; }
+  .gl-letters a { min-width: 34px; height: 34px; font-size: 14px; }   /* палець, а не курсор */
+  .gl-cats button { padding: 8px 14px; font-size: 13px; }
+  .gl-head h3 { font-size: 22px; }
+  .gl-short { font-size: 15.5px; }
+  .gl-fig { cursor: zoom-in; position: relative; }
+  .gl-fig::after { content: '⤢'; position: absolute; top: 8px; right: 10px; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--surface-tint); color: var(--text-mute); font-size: 15px; line-height: 28px; text-align: center; }
+  .gl-chip { min-height: 32px; font-size: 13px; }
+}
+/* кнопка «до пошуку» — з'являється, коли панель пошуку прокручено */
+.gl-fab {
+  position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 40;
+  display: none; align-items: center; gap: 7px;
+  padding: 10px 15px 10px 12px; border: 0; border-radius: 980px;
+  background: rgba(29, 29, 31, 0.86); color: #fff; font: 500 13px var(--font-sans);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); cursor: pointer;
+  opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s;
+}
+.gl-fab svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+.gl-fab.show { opacity: 1; transform: none; }
+@media (max-width: 1100px) { .gl-fab { display: inline-flex; } }
+@media (min-width: 1101px) { .gl-fab { display: none !important; } }
+/* схема на весь екран (телефон) */
+.gl-zoom { position: fixed; inset: 0; z-index: 100; background: #fff; overflow: auto; -webkit-overflow-scrolling: touch;
+  display: flex; align-items: center; touch-action: pan-x pan-y pinch-zoom; }
+.gl-zoom[hidden] { display: none; }
+.gl-zoom-in { min-width: 640px; padding: 56px 20px 24px; margin: auto; }
+.gl-zoom-in svg { display: block; width: 100%; height: auto; }
+.gl-zoom-x { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: 12px; z-index: 1; width: 40px; height: 40px; border: 0; border-radius: 50%;
+  background: var(--surface-tint); color: var(--text); font-size: 22px; line-height: 1; cursor: pointer; }

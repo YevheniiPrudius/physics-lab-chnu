@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Зародження і ріст пор · лабораторія</title>
+<!-- meta:start -->
+<meta name="description" content="Кристал, пересичений вакансіями: зародження, ріст і злиття пор, зона без пор біля поверхні.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Зародження і ріст пор · лабораторія">
+<meta property="og:description" content="Кристал, пересичений вакансіями: зародження, ріст і злиття пор, зона без пор біля поверхні.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/models/model-10_1-pores.html">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<!-- KaTeX: локальна копія з папки katex/, а якщо її немає поруч — з CDN -->
+<link rel="stylesheet" href="../vendor/katex/katex.min.css" onerror="this.onerror=null;this.href='../vendor/katex/katex.min.css'">
+<script defer src="../vendor/katex/katex.min.js" onerror="var s=document.createElement('script');s.src='../vendor/katex/katex.min.js';document.head.appendChild(s);"></script>
+<link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/models/model-10_1-pores.css">
+
+</head>
+<body>
+<div class="app">
+
+<nav class="top-nav">
+  <a class="home-link" href="../index.html" aria-label="Повернутися на головну сторінку">← На головну</a>
+  <div class="top-nav-tabs" aria-label="Перемикання сторінок моделі">
+    <button id="tab-sim" class="active" data-page="sim"><span class="nav-title">Симуляція</span></button>
+    <button id="tab-docs" data-page="docs"><span class="nav-title">Документація</span></button>
+  </div>
+</nav>
+
+<div class="page active" id="page-sim">
+
+<header>
+  <div class="title-block">
+    <h1>Пори в кристалі, <em>пересиченому вакансіями</em></h1>
+    <p class="subtitle">ІНТЕРАКТИВНА ЛАБОРАТОРІЯ · МОНТЕ-КАРЛО · ТРИКУТНА ҐРАТКА · ЗАРОДЖЕННЯ, РІСТ І КОАЛЕСЦЕНЦІЯ ПОР · ТОЧНА РОЗЧИННІСТЬ ВАКАНСІЙ · ЗОНА БЕЗ ПОР БІЛЯ ПОВЕРХНІ</p>
+  </div>
+  <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusLabel">PAUSE</span></div>
+</header>
+
+<div class="panels">
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">i.</span>мікроструктура <span class="sub" id="microSub">· періодична ґратка</span></div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="colToggle">
+            <button data-view="size" class="active">Розмір пор</button>
+            <button data-view="bw">Вакансії</button>
+          </div>
+          <button class="icon-btn" id="pngMicroBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="micro-canvas" id="microCanvas"></canvas>
+      <div class="nleg" id="legend"></div>
+      <div class="caption" id="microCaption"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">ii.</span><span id="distTitle">розподіл розмірів пор</span> <span class="sub" id="distSub"></span></div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="distToggle">
+            <button data-view="hist" class="active">R/⟨R⟩</button>
+            <button data-view="D">D(R) пори</button>
+          </div>
+          <button class="icon-btn" id="pngDistBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="distGraph" style="height:400px;"></canvas>
+      <div class="scan-row" id="scanRow" style="display:none">
+        <button id="scanBtn">▶ Виміряти D(R)</button><label style="display:inline-flex;gap:5px;align-items:center;cursor:pointer"><input type="checkbox" id="scanNoIso">без відриву атомів у пору</label><span id="scanInfo">—</span>
+      </div>
+      <div class="caption" id="distCaption"></div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iii.</span>керування</div></div>
+      <div class="panel-body">
+        <div class="button-row">
+          <button class="primary" id="startBtn">▶ Старт</button>
+          <button id="pauseBtn">‖ Пауза</button>
+          <button id="resetBtn">↻ Скинути</button>
+          <button id="csvBtn">↓ CSV</button>
+        </div>
+        <div class="select-group"><label>Геометрія</label><div id="geomMount"></div></div>
+        <div class="select-group" style="margin-top:0"><label>Стрибки</label><div id="dynMount"></div></div>
+        <div class="preset-label">Готові приклади</div>
+        <div class="preset-row" id="presetRow">
+          <button data-preset="nuc">Зародження</button>
+          <button data-preset="coarse">Ріст і коалесценція</button>
+          <button data-preset="cold">Низька T</button>
+          <button data-preset="slab">Пластина: стоки</button>
+          <button data-preset="one">Одна пора: D(R)</button>
+        </div>
+        <p class="mode-note" id="modeNote"></p>
+        <div class="controls-grid" style="margin-top:14px;">
+          <div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="T">kT/ε · температура</span><span class="value" id="T_val">—</span></div>
+              <input type="range" id="T_slider" min="0.30" max="0.80" step="0.01" value="0.5">
+            </div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="cv">c<sub>V</sub> · вакансій на старті</span><span class="value" id="cv_val">—</span></div>
+              <input type="range" id="cv_slider" min="0" max="7" step="1" value="4">
+            </div>
+          </div>
+          <div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="L">L · розмір ґратки</span><span class="value" id="L_val">—</span></div>
+              <input type="range" id="L_slider" min="0" max="3" step="1" value="2">
+            </div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="nmin">n<sub>min</sub> · поріг «пори»</span><span class="value" id="nmin_val">—</span></div>
+              <input type="range" id="nmin_slider" min="0" max="4" step="1" value="2">
+            </div>
+          </div>
+        </div>
+        <div class="slider-block">
+          <div class="slider-label"><span class="name" data-info="speed">швидкість часу</span><span class="value" id="speed_val">1×</span></div>
+          <input type="range" id="speed_slider" min="0" max="6" step="1" value="3">
+        </div>
+        <div class="progress-line" id="progressLine">—</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iv.</span>спостереження</div></div>
+      <div class="panel-body">
+        <div class="stat-grid">
+          <div class="stat accent"><div class="label"><span class="sym">t</span>час, МКК</div><div class="value" id="st_t">0</div></div>
+          <div class="stat accent"><div class="label"><span class="sym">N</span>пор</div><div class="value" id="st_N">—</div></div>
+          <div class="stat exact"><div class="label">c<sub>V</sub><sup>eq</sup> · точно (Поттс)</div><div class="value sm" id="st_ceq">—</div></div>
+          <div class="stat"><div class="label">пересичення S₀ → S(t)</div><div class="value sm" id="st_S">—</div></div>
+          <div class="stat"><div class="label">⟨n⟩ · n<sub>max</sub> вакансій у порі</div><div class="value sm" id="st_n">—</div></div>
+          <div class="stat"><div class="label">пористість · у порах</div><div class="value sm" id="st_por">—</div></div>
+          <div class="stat"><div class="label">злиття · розсмоктування</div><div class="value sm" id="st_ev">—</div></div>
+          <div class="stat"><div class="label">перша пора n ≥ 20 (поріг спостереження), МКК</div><div class="value sm" id="st_first">—</div></div>
+        </div>
+        <div class="extra" id="st_extra">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">v.</span>кінетика <span class="sub" id="kinSub"></span></div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="kinToggle">
+            <button data-view="size" class="active">⟨n⟩(t)</button>
+            <button data-view="S">S(t)</button>
+            <button data-view="ev">події</button>
+          </div>
+          <button class="icon-btn" id="pngKinBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="kinGraph" style="height:320px;"></canvas>
+      <div class="caption" id="kinCaption"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">vi.</span><span id="depthTitle">профіль за глибиною</span> <span class="sub" id="depthSub">· відстань від поверхні</span></div>
+        <div class="panel-header-right"><button class="icon-btn" id="pngDepthBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="graph-canvas" id="depthGraph" style="height:320px;"></canvas>
+      <div class="caption" id="depthCaption"></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="page" id="page-docs">
+  <div class="docs-layout">
+    <aside class="docs-toc">
+      <div class="docs-toc-title">Зміст</div>
+      <ul class="docs-toc-list" id="docsTocList">
+        <li><a href="#sec-intro"><span class="roman">i.</span>Звідки беруться пори</a></li>
+        <li><a href="#sec-lg"><span class="roman">ii.</span>Модель: атоми і вакансії</a></li>
+        <li><a href="#sec-dyn"><span class="roman">iii.</span>Стрибки атомів і час</a></li>
+        <li><a href="#sec-nuc"><span class="roman">iv.</span>Зародження пор</a></li>
+        <li><a href="#sec-grow"><span class="roman">v.</span>Ріст і коалесценція</a></li>
+        <li><a href="#sec-sink"><span class="roman">vi.</span>Стоки: зона без пор</a></li>
+        <li><a href="#sec-exp"><span class="roman">vii.</span>Досліди</a></li>
+        <li><a href="#sec-limits"><span class="roman">viii.</span>Обмеження</a></li>
+        <li><a href="#sec-refs"><span class="roman">ix.</span>Джерела</a></li>
+      </ul>
+    </aside>
+
+    <article class="docs-content">
+      <h1>Пори в кристалі, <em>пересиченому вакансіями</em></h1>
+      <p class="lede">Якщо концентрація вакансій перевищує рівноважну — після загартування, опромінення чи через зустрічні дифузійні потоки — зайві вакансії вигідніше зібрати разом, ніж тримати поодинці, і в кристалі виникають пори. Модель показує це на двовимірній трикутній ґратці, де вузол зайнятий атомом або вільний, а притягання між атомами робить скупчення вакансій стійкими. Монте-Карло відтворює всі три стадії: зародження пор у пересиченому розчині, ріст, доки пересичення не вичерпано, і укрупнення, коли дрібні пори розчиняються на користь великих — бо рівноважна концентрація вакансій біля викривленої поверхні залежить від її радіуса. Вільна поверхня при цьому працює як стік, і біля неї лишається смуга без пор.</p>
+
+      <section id="sec-intro">
+        <h2><span class="roman">i.</span>Звідки беруться пори</h2>
+        <p>Рівноважна концентрація вакансій c<sub>V</sub><sup>eq</sup>(T) різко зростає з температурою. Якщо кристал швидко охолодити (загартувати), опромінити або створити в ньому потік вакансій взаємною дифузією компонентів з різною рухливістю (ефект Френкеля, «кіркендалівські пори», модель 6.2), вакансій стає більше рівноважних. Надлишкові вакансії мають кудись подітися: на стоки (поверхні, межі зерен, дислокації) або зібратися в пори. Пора — це, по суті, «крапля» вакансійної фази в кристалі, і її зародження — фазове перетворення першого роду в розчині вакансій (Russell 1971; Gusak, Hodaj, Schmitz 2011).</p>
+        <p>У статтях, які Гусак рекомендує до теми, пори виникають у наночастинках під час реакційної дифузії, ростуть і зливаються в одну центральну пору, а потім порожниста частинка схлопується через ефект Гіббса–Томсона (Gusak, Zaporozhets, Tu, Gösele 2005; Gusak, Zaporozhets 2009; Gusak, Tu 2009). Моделювання тих процесів буде наступною моделлю теми; тут — основа: що робить з кристалом надлишок вакансій.</p>
+      </section>
+
+      <section id="sec-lg">
+        <h2><span class="roman">ii.</span>Модель: атоми і вакансії</h2>
+        <p>Трикутна ґратка (z = 6 найближчих сусідів, двовимірний аналог щільної упаковки). Вузол i зайнятий атомом (σ<sub>i</sub> = 1) або вакантний (σ<sub>i</sub> = 0). Енергія — сума по парах сусідніх атомів:</p>
+        <div class="formula-block" data-tex="E = -\varepsilon \sum_{\langle ij\rangle} \sigma_i \sigma_j ,\qquad \varepsilon > 0"></div>
+        <p>Це ґратковий газ, еквівалентний моделі Ізінга з J = ε/4 (σ = (1 + s)/2). Звідси два точні результати, на які спирається модель. Критична температура трикутної моделі Ізінга відповідає kT<sub>c</sub> = ε/ln 3 ≈ 0.910ε. Нижче T<sub>c</sub> кристал співіснує з «вакансійною фазою», і рівноважна частка вакансій у кристалі (розчинність вакансій) дорівнює (1 − m)/2, де m — спонтанна намагніченість, знайдена Поттсом (Potts 1952):</p>
+        <div class="formula-block" data-tex="c_V^{\,eq}(T) = \frac{1-m}{2},\qquad m = \left[1 - \frac{16u^3}{(1+3u)(1-u)^3}\right]^{1/8},\qquad u = e^{-\varepsilon/kT}."></div>
+        <p>При низьких T c<sub>V</sub><sup>eq</sup> ≈ u³ = e<sup>−3ε/kT</sup>: щоб утворити вакансію, атом переносять на поверхню, розриваючи в середньому z/2 = 3 зв'язки. Пересичення S = c<sub>V</sub>/c<sub>V</sub><sup>eq</sup> — головний параметр зародження; модель рахує його точно, а не в наближенні середнього поля.</p>
+        <p>Пора — зв'язне (по шести сусідах) скупчення вакансій з n ≥ n<sub>min</sub> вузлів; менші скупчення вважаються вільними вакансіями. Розмір пори — кількість вакансій n або радіус круга тієї ж площі R = √(n·(√3/2)/π) (площа одного вузла (√3/2)a²).</p>
+      </section>
+
+      <section id="sec-dyn">
+        <h2><span class="roman">iii.</span>Стрибки атомів і час</h2>
+        <p>Вакансія рухається, коли сусідній атом стрибає в неї. Енергія змінюється лише через зв'язки атома, що стрибає: якщо в нього n<sub>i</sub> сусідів-атомів до стрибка і n<sub>j</sub> − 1 після (n<sub>j</sub> — кількість атомів біля вакансії j, включно з ним самим), то</p>
+        <div class="formula-block" data-tex="\Delta E_{i\to j} = \varepsilon\,(n_i - n_j + 1)."></div>
+        <p>Модель пропонує дві схеми.</p>
+        <ul>
+          <li><b>Метрополіс</b> (за замовчуванням): вибирається атом і один із шести напрямків; якщо там вакансія, стрибок відбувається з імовірністю min(1, e<sup>−ΔE/kT</sup>). Пропозиція симетрична, тож виконано детальну рівновагу, і рівноважні властивості (зокрема c<sub>V</sub><sup>eq</sup>) збігаються з точними.</li>
+          <li><b>Схема Гусака та ін.</b> (Gusak, Zaporozhets, Tu, Gösele 2005, ф. 65–66): атом з Z сусідніми вакансіями вибирає одну з Z + 1 подій — стрибок у вакансію i з імовірністю p(i) = e<sup>−ΔE<sub>i</sub>/kT</sup>/(Σ<sub>j</sub>e<sup>−ΔE<sub>j</sub>/kT</sup> + 1) або лишитися на місці з імовірністю 1/(Σ + 1). Атоми з багатьма вакансіями поруч (на поверхні пор) рухаються швидше, ніж у Метрополіса. Але нормування Σ залежить від оточення атома до і після стрибка, тож детальна рівновага в загальному випадку не виконується: на ґратці 4×4 з двома вакансіями усереднена за часом імовірність знайти вакансії поруч — 0.724 замість точних 0.831 (Метрополіс дає 0.832), а рівноважна концентрація вакансій виходить нижчою за точну (розд. viii). Схему залишено для порівняння з роботами, де її використано.</li>
+        </ul>
+        <p>Одиниця часу — крок Монте-Карло (МКК): N<sub>ат</sub> спроб, у кожній — випадковий атом з усіх. Атоми, біля яких немає жодної вакансії, стрибнути не можуть, і такі спроби нічого не змінюють. Щоб не витрачати на них час, модель пропускає їх точно: кількість спроб до першого влучання в рухливий атом (один з M атомів із сусідньою вакансією) має геометричний розподіл з p = M/N<sub>ат</sub>, тож перед кожною спробою на рухливому атомі час збільшується на k/N<sub>ат</sub>, де k — випадкове з цього розподілу (у середньому 1/M). Так відтворюється саме вихідний процес, і для Метрополіса виконано детальну рівновагу: імовірність запропонувати стрибок 1/(6N<sub>ат</sub>) однакова для прямого і зворотного переходу. Спостереження відбуваються точно в задані моменти: якщо наступна спроба випадає пізніше, прогін зупиняється рівно в цей момент (кількість спроб до влучання має геометричний розподіл, який не має пам'яті, тож наступний відлік можна почати заново). Усі величини треба усереднювати за часом (знімки через рівні проміжки МКК), а не за кроками алгоритму: кроки самі по собі розподілені з вагою ∝ M·e<sup>−E/kT</sup>.</p>
+        <p class="note"><b>Виправлена помилка.</b> У першій версії кожна спроба на рухливому атомі додавала 1/N<sub>ат</sub> замість ⟨1/M⟩. Через це МКК були в N<sub>ат</sub>/M ≈ 20–80 разів «коротшими», а коефіцієнт перетворення залежав від стану системи (кількості пор і розміру ґратки), тобто спотворювалася й форма кінетичних кривих. Помилку знайшов рецензент: одна вакансія в ґратці 64×64 робила 682 стрибки за «МКК» замість 1. Тепер — 1.005 (Метрополіс) і 3.01 (схема Гусака та ін., де атом поруч з однією вакансією стрибає з імовірністю ½). Усі числа в розд. viii переміряно після виправлення.</p>
+        <p> Ґратка періодична; у режимі «пластина» верхня і нижня смуги — вакуум, тобто вільні поверхні кристала.</p>
+      </section>
+
+      <section id="sec-nuc">
+        <h2><span class="roman">iv.</span>Зародження пор</h2>
+        <p>Класична теорія зародження в 2D: пора з n вакансій виграє енергію n·kT ln S (вакансії переходять з пересиченого розчину у вакансійну фазу) і програє на межі довжиною ∝ √n з лінійним натягом γ:</p>
+        <div class="formula-block" data-tex="\Delta G(n) = -n\,kT\ln S + \gamma\,\ell_0\sqrt{n},\qquad n^{*} = \left(\frac{\gamma \ell_0}{2kT\ln S}\right)^{2},\qquad \Delta G^{*} = \frac{(\gamma \ell_0)^2}{4kT\ln S}."></div>
+        <p>(ℓ<sub>0</sub>√n — периметр пори з n вузлів.) У 2D бар'єр обернено пропорційний ln S (у 3D — ln²S), тож час очікування першої пори різко зростає при зменшенні пересичення. Модель не задає ні n*, ні γ: зародження відбувається саме по собі, через флуктуації. Пресет «Зародження» (S₀ ≈ 7) показує інкубаційний період, коли дрібні скупчення виникають і розпадаються, і час появи першої пори з n ≥ 20; у пресеті «Ріст і коалесценція» (S₀ ≈ 29) пори виникають майже відразу. Зародження пор у потоці вакансій (не в однорідному пересиченні) розглянуто в роботі Gusak, Hodaj, Schmitz (2011): дивергенція потоку додає дрейф у просторі розмірів і знижує ефективний бар'єр.</p>
+      </section>
+
+      <section id="sec-grow">
+        <h2><span class="roman">v.</span>Ріст і коалесценція</h2>
+        <p>Поки вільних вакансій більше рівноважних, пори ростуть, поглинаючи їх. Коли пересичення вичерпано, починається укрупнення. Ним керують два механізми.</p>
+        <ul>
+          <li><b>Оствальдівське дозрівання</b> (Ліфшиць, Сльозов 1961; Вагнер 1961). Біля пори радіуса R рівноважна концентрація вакансій вища, ніж біля плоскої поверхні (ефект Гіббса–Томсона, у 2D c(R) ≈ c<sub>V</sub><sup>eq</sup>exp(γΩ/kTR)). Тому малі пори віддають вакансії, великі їх забирають, вакансії дифундують від малих до великих. Середній радіус росте як R ∝ t<sup>1/3</sup>, тобто ⟨n⟩ ∝ t<sup>2/3</sup> (у 2D — з логарифмічними поправками).</li>
+          <li><b>Міграція і злиття пор.</b> Пора блукає як ціле: атоми переходять з одного її краю на інший, і центр пори зміщується. Якщо атоми переходять лише вздовж краю, коефіцієнт дифузії пори D ∝ R<sup>−3</sup>; якщо через об'єм (атом відривається від краю, перетинає пору чи кристал і приєднується деінде) — D ∝ R<sup>−2</sup>; при випаровуванні-конденсації — D ∝ R<sup>−1</sup> (Khare, Bartelt, Einstein 1995; Khare, Einstein 1996 — для двовимірних кластерів атомів і вакансій; загальний D — сума внесків). У цій моделі атом, що відірвався від краю всередину пори, рухається там без бар'єра, а вакансія в кристалі — теж; проте при kT/ε = 0.35 перевірка дає D ∝ R<sup>−2.7</sup>: переважає рух краєм, перенос через пору лише трохи додає; якщо відрив атомів у пору заборонити, нахил ≈ −3.2 (розд. viii). Цей перемикач не дає зовсім чистого руху краєм: вакансії в кристалі лишаються. Пори, що зустрілися, зливаються. Оцінка за розмірністю: при сталій частці пор кількість пор на одиницю площі ∝ R<sup>−2</sup>, частота зіткнень ∝ D·R<sup>−2</sup>, тож dR²/dt ∝ R<sup>−α</sup> і R ∝ t<sup>1/(α+2)</sup>, ⟨n⟩ ∝ t<sup>2/(α+2)</sup>: 1/2 для α = 2, 2/5 для α = 3. Це оцінка, а не строгий результат.</li>
+        </ul>
+        <p>Модель рахує обидва типи подій окремо (панель v, «події»): пора, яка злилася з іншою, — злиття; пора, що розчинилася в матриці або зменшилася нижче порогу, — розсмоктування. Пресет «Одна пора: D(R)» вимірює D(R) окремої пори.</p>
+      </section>
+
+      <section id="sec-sink">
+        <h2><span class="roman">vi.</span>Стоки: зона без пор</h2>
+        <p>Вільна поверхня поглинає вакансії: вакансія, що дійшла до неї, зникає, і поверхня трохи зсувається в глиб кристала. Тому біля поверхні пересичення швидко падає до S ≈ 1. Пори там або не встигають зародитися, або, зародившись, розсмоктуються: над плоскою поверхнею рівноважна концентрація вакансій нижча, ніж над викривленою межею пори, тож вакансії з пор ідуть на поверхню. Біля стоків (поверхонь, меж зерен) утворюється зона без пор, і з часом вона розширюється. Таку зону спостерігають біля меж зерен в опромінених і загартованих металах. Панель vi показує профіль частки пор і пересичення вздовж відстані від поверхні.</p>
+      </section>
+
+      <section id="sec-exp">
+        <h2><span class="roman">vii.</span>Досліди</h2>
+        <ol>
+          <li><b>Зародження.</b> Пресет «Зародження», потім зменшуйте c<sub>V</sub> (S₀) повзунком і стежте, як росте час появи першої пори з n ≥ 20 (у спостереженнях).</li>
+          <li><b>Ріст і коалесценція.</b> Пресет «Ріст і коалесценція»: панель v — ⟨n⟩(t) у подвійному логарифмі з нахилами 2/3 і 2/5; S(t) — як вичерпується пересичення; «події» — скільки пор розсмокталося, а скільки злилося. Панель ii — чи зберігається форма розподілу R/⟨R⟩ (порівняйте фіолетові стовпчики із сірою лінією — розподілом у момент, коли пори були вдвічі меншими).</li>
+          <li><b>Температура.</b> Пресет «Низька T»: пори огранені, обмін вакансіями через матрицю повільний.</li>
+          <li><b>Стоки.</b> Пресет «Пластина: стоки» — зона без пор біля поверхонь (панель vi).</li>
+          <li><b>Рухливість пори.</b> Пресет «Одна пора: D(R)» і кнопка «Виміряти D(R)» на панелі ii (кілька хвилин); потім те саме з позначкою «без відриву атомів у пору» — нахил наблизиться до −3.</li>
+          <li><b>Схема стрибків.</b> Перемкніть «Стрибки» на схему Гусака та ін. і порівняйте S(t) і кінетику з Метрополісом.</li>
+        </ol>
+      </section>
+
+      <section id="sec-limits">
+        <h2><span class="roman">viii.</span>Обмеження</h2>
+        <ul>
+          <li>Двовимірна модель: «пори» — двовимірні скупчення вакансій; показники укрупнення в 3D інші (у 3D оствальдівське R ∝ t<sup>1/3</sup> те саме, а для міграції пор поверхневою дифузією D ∝ R<sup>−4</sup>, об'ємною — D ∝ R<sup>−3</sup>).</li>
+          <li>Немає пружності, газу в порах і окремих стоків-дислокацій; стоки — лише вільні поверхні пластини.</li>
+          <li>Час — у кроках Монте-Карло; для переходу до секунд потрібна частота стрибків атома.</li>
+          <li>Атоми можуть відриватися всередину пор і у вакуум («пара»): це потрібно для точної рівноваги, при kT/ε ≲ 0.6 таких атомів дуже мало.</li>
+          <li>Поріг «пори» n<sub>min</sub> умовний; від нього залежить лише статистика (кількість пор, події), а не динаміка. «Перша пора з n ≥ 20» — поріг спостереження, а не критичний зародок: така пора ще може розчинитися.</li>
+          <li>Облік злиттів і розсмоктувань — евристика, що залежить від інтервалу між аналізами (у моделі сталий, 5 МКК). Пори зіставляються за спільними вузлами, а «родовід» пори — клас union–find, спільний для всіх її фрагментів; злиттям вважається і зростання пор, що доросли одна до одної, не лише зустріч пор, що блукали.</li>
+          <li>Точна c<sub>V</sub><sup>eq</sup> (Поттс) — частка вакансій у кристалічній фазі нескінченної системи; «вільні вакансії» (скупчення менші за n<sub>min</sub>) близькі до неї, але не тотожні.</li>
+        </ul>
+      </section>
+
+      <section id="sec-refs">
+        <h2><span class="roman">ix.</span>Джерела</h2>
+        <ol class="ref-list">
+          <li>A. M. Gusak, T. V. Zaporozhets, K. N. Tu, U. Gösele, <em>Kinetic analysis of the instability of hollow nanoparticles</em>, Phil. Mag. <b>85</b>, 4445 (2005). <a href="https://doi.org/10.1080/14786430500311741" target="_blank" rel="noopener">doi:10.1080/14786430500311741</a>
+            <span class="why">Схема Монте-Карло ф. 65–66 (вибір серед Z + 1 подій), ефект Гіббса–Томсона для пор, схлопування порожнистих наночастинок.</span></li>
+          <li>A. M. Gusak, T. V. Zaporozhets, <em>Hollow nanoshell formation and collapse in binary solid solutions with large range of solubility</em>, J. Phys.: Condens. Matter <b>21</b>, 415303 (2009). <a href="https://doi.org/10.1088/0953-8984/21/41/415303" target="_blank" rel="noopener">doi:10.1088/0953-8984/21/41/415303</a>
+            <span class="why">Монте-Карло утворення пор у наночастинці: багато дрібних пор, їх ріст і злиття в одну.</span></li>
+          <li>A. M. Gusak, K. N. Tu, <em>Interaction between the Kirkendall effect and the inverse Kirkendall effect in nanoscale particles</em>, Acta Mater. <b>57</b>, 3367 (2009).
+            <span class="why">Звідки береться пересичення вакансіями при реакційній дифузії; критерій утворення порожнистої оболонки.</span></li>
+          <li>A. M. Gusak, F. Hodaj, G. Schmitz, <em>Flux-driven nucleation at interfaces during reactive diffusion</em>, Phil. Mag. Lett. <b>91</b>, 610 (2011). <a href="https://doi.org/10.1080/09500839.2011.600257" target="_blank" rel="noopener">doi:10.1080/09500839.2011.600257</a>
+            <span class="why">Зародження пор як рух у просторі розмірів; вплив потоку вакансій на бар'єр зародження.</span></li>
+          <li>R. B. Potts, <em>Spontaneous magnetization of a triangular Ising lattice</em>, Phys. Rev. <b>88</b>, 352 (1952). <a href="https://doi.org/10.1103/PhysRev.88.352" target="_blank" rel="noopener">doi:10.1103/PhysRev.88.352</a>
+            <span class="why">Точна намагніченість трикутної моделі Ізінга → точна рівноважна концентрація вакансій.</span></li>
+          <li>K. C. Russell, <em>Nucleation of voids in irradiated metals</em>, Acta Metall. <b>19</b>, 753 (1971).
+            <span class="why">Класична теорія зародження пор у кристалі, пересиченому вакансіями.</span></li>
+          <li>S. V. Khare, N. C. Bartelt, T. L. Einstein, <em>Diffusion of monolayer adatom and vacancy clusters: Langevin analysis and Monte Carlo simulations of their Brownian motion</em>, Phys. Rev. Lett. <b>75</b>, 2148 (1995). <a href="https://doi.org/10.1103/PhysRevLett.75.2148" target="_blank" rel="noopener">doi:10.1103/PhysRevLett.75.2148</a>
+            <span class="why">D ∝ R<sup>−3</sup>, R<sup>−2</sup>, R<sup>−1</sup> для трьох механізмів руху двовимірних кластерів вакансій.</span></li>
+          <li>S. V. Khare, T. L. Einstein, <em>Brownian motion and shape fluctuations of single-layer adatom and vacancy clusters on surfaces: Theory and simulations</em>, Phys. Rev. B <b>54</b>, 11752 (1996). <a href="https://doi.org/10.1103/PhysRevB.54.11752" target="_blank" rel="noopener">doi:10.1103/PhysRevB.54.11752</a>
+            <span class="why">Докладний вивід D(R) і передмножників; моделювання Метрополісом на ґратці з притяганням сусідів.</span></li>
+          <li>I. M. Lifshitz, V. V. Slyozov, <em>The kinetics of precipitation from supersaturated solid solutions</em>, J. Phys. Chem. Solids <b>19</b>, 35 (1961). <a href="https://doi.org/10.1016/0022-3697(61)90054-3" target="_blank" rel="noopener">doi:10.1016/0022-3697(61)90054-3</a>
+            <span class="why">Оствальдівське дозрівання, закон R ∝ t<sup>1/3</sup>.</span></li>
+          <li>C. Wagner, <em>Theorie der Alterung von Niederschlägen durch Umlösen (Ostwald-Reifung)</em>, Z. Elektrochem. <b>65</b>, 581 (1961).
+            <span class="why">Те саме незалежно; разом — теорія ЛСВ.</span></li>
+          <li>N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H. Teller, E. Teller, <em>Equation of state calculations by fast computing machines</em>, J. Chem. Phys. <b>21</b>, 1087 (1953). <a href="https://doi.org/10.1063/1.1699114" target="_blank" rel="noopener">doi:10.1063/1.1699114</a>
+            <span class="why">Алгоритм Метрополіса.</span></li>
+        </ol>
+      </section>
+    </article>
+  </div>
+</div>
+</div>
+<script src="../js/models/model-10_1-pores.js"></script>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

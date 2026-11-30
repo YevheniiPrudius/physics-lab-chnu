@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Розпад у наночастинці · лабораторія</title>
+<!-- meta:start -->
+<meta name="description" content="Сплав A–B у малій частинці: сегрегація на поверхню, збіднення матриці і чому мала частинка розпадається гірше.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Розпад у наночастинці · лабораторія">
+<meta property="og:description" content="Сплав A–B у малій частинці: сегрегація на поверхню, збіднення матриці і чому мала частинка розпадається гірше.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/models/model-11_1-nanoparticle-decomposition.html">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<!-- KaTeX: локальна копія з папки katex/, а якщо її немає поруч — з CDN -->
+<link rel="stylesheet" href="../vendor/katex/katex.min.css" onerror="this.onerror=null;this.href='../vendor/katex/katex.min.css'">
+<script defer src="../vendor/katex/katex.min.js" onerror="var s=document.createElement('script');s.src='../vendor/katex/katex.min.js';document.head.appendChild(s);"></script>
+<link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/models/model-11_1-nanoparticle-decomposition.css">
+
+</head>
+<body>
+<div class="app">
+
+<nav class="top-nav">
+  <a class="home-link" href="../index.html" aria-label="Повернутися на головну сторінку">← На головну</a>
+  <div class="top-nav-tabs" aria-label="Перемикання сторінок моделі">
+    <button id="tab-sim" class="active" data-page="sim"><span class="nav-title">Симуляція</span></button>
+    <button id="tab-docs" data-page="docs"><span class="nav-title">Документація</span></button>
+  </div>
+</nav>
+
+<div class="page active" id="page-sim">
+
+<header>
+  <div class="title-block">
+    <h1>Розпад у <em>наночастинці</em></h1>
+    <p class="subtitle">ІНТЕРАКТИВНА ЛАБОРАТОРІЯ · МОНТЕ-КАРЛО СПЛАВУ A–B З НЕСИМЕТРИЧНИМИ ПАРНИМИ ЕНЕРГІЯМИ · 2D І 3D · ЗБІДНЕННЯ МАТРИЦІ · ПОВЕРХНЕВА СЕГРЕГАЦІЯ · РОЗМІРНИЙ ЗСУВ РОЗПАДУ</p>
+  </div>
+  <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusLabel">PAUSE</span></div>
+</header>
+
+<div class="panels">
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">i.</span>частинка <span class="sub" id="microSub">—</span></div>
+        <div class="panel-header-right"><div class="view-toggle" id="viewToggle"><button data-view="3d" class="active">3D</button><button data-view="slice">Переріз</button><button data-view="rot" class="active">⟳</button></div><button class="icon-btn" id="pngMicroBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="micro-canvas" id="microCanvas"></canvas>
+      <div class="nleg" id="legend"></div>
+      <div class="caption" id="microCaption"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">ii.</span>еволюція <span class="sub">· частка B у виділенні і склад</span></div>
+        <div class="panel-header-right"><button class="icon-btn" id="pngTBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="graph-canvas" id="fGraph" style="height:200px;"></canvas>
+      <canvas class="graph-canvas" id="cGraph" style="height:220px;"></canvas>
+      <div class="caption" id="tCaption"></div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iii.</span>керування</div></div>
+      <div class="panel-body">
+        <div class="button-row">
+          <button class="primary" id="startBtn">▶ Старт</button>
+          <button id="pauseBtn">‖ Пауза</button>
+          <button id="resetBtn">↻ Скинути</button>
+          <button id="csvBtn">↓ CSV</button>
+        </div>
+        <div class="select-group"><label>Ґратка</label><div id="dimMount"></div></div>
+        <div class="preset-label">Готові приклади</div>
+        <div class="preset-row" id="presetRow">
+          <button data-preset="gusak">Параметри Гусака</button>
+          <button data-preset="dec2">Розпад 2D</button>
+          <button data-preset="small">Мала частинка</button>
+          <button data-preset="dec3">Розпад 3D</button>
+          <button data-preset="seg">Сегрегація</button>
+          <button data-preset="kin">Кінетика</button>
+        </div>
+        <p class="mode-note" id="modeNote"></p>
+        <div class="controls-grid" style="margin-top:14px;">
+          <div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="R">R · радіус частинки</span><span class="value" id="R_val">—</span></div>
+              <input type="range" id="R_slider" min="0" max="4" step="1" value="2">
+            </div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="C">C · частка B</span><span class="value" id="C_val">—</span></div>
+              <input type="range" id="C_slider" min="0" max="8" step="1" value="4">
+            </div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="T">T/T<sub>c</sub> · температура</span><span class="value" id="T_val">—</span></div>
+              <input type="range" id="T_slider" min="0" max="8" step="1" value="2">
+            </div>
+          </div>
+          <div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="eBB">Z·ε<sub>BB</sub>/E</span><span class="value" id="eBB_val">—</span></div>
+              <input type="range" id="eBB_slider" min="0" max="3" step="1" value="1">
+            </div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="eAB">Z·ε<sub>AB</sub>/E</span><span class="value" id="eAB_val">—</span></div>
+              <input type="range" id="eAB_slider" min="0" max="3" step="1" value="1">
+            </div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="speed">швидкість часу</span><span class="value" id="speed_val">1×</span></div>
+              <input type="range" id="speed_slider" min="0" max="6" step="1" value="3">
+            </div>
+          </div>
+        </div>
+        <div class="select-group" style="margin-top:6px;"><label data-info="move">Обмін атомів</label>
+          <div class="view-toggle" id="moveToggle"><button data-move="global" class="active">Будь-які A і B (рівновага)</button><button data-move="local">Сусідні (дифузія)</button></div>
+        </div>
+        <div class="select-group" style="margin-top:6px;"><label data-info="nb">Ядро виділення: атом B, у якого сусідів B не менше</label>
+          <div class="view-toggle" id="nbToggle"><button data-nb="3">3 з 6</button><button data-nb="4" class="active">4 з 6</button><button data-nb="5">5 з 6</button></div>
+        </div>
+        <div class="progress-line" id="progressLine">—</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iv.</span>спостереження</div></div>
+      <div class="panel-body">
+        <div class="stat-grid">
+          <div class="stat accent"><div class="label"><span class="sym">t</span>час, МКК</div><div class="value" id="st_t">0</div></div>
+          <div class="stat accent"><div class="label">частка B у виділенні</div><div class="value" id="st_f">—</div></div>
+          <div class="stat exact"><div class="label">c<sub>α</sub> матриці · бінодаль</div><div class="value sm" id="st_mat">—</div></div>
+          <div class="stat"><div class="label">c<sub>B</sub> поверхні · ядра</div><div class="value sm" id="st_seg">—</div></div>
+          <div class="stat"><div class="label">атомів · на поверхні</div><div class="value sm" id="st_N">—</div></div>
+          <div class="stat"><div class="label">kT/E · kT<sub>c</sub>/E</div><div class="value sm" id="st_T">—</div></div>
+          <div class="stat"><div class="label">V/E · Z·V/(2kT)</div><div class="value sm" id="st_V">—</div></div>
+          <div class="stat"><div class="label">прийнято обмінів</div><div class="value sm" id="st_acc">—</div></div>
+        </div>
+        <div class="extra" id="st_extra">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">v.</span>профіль сегрегації <span class="sub">· c<sub>B</sub> за шарами від поверхні</span></div>
+        <div class="panel-header-right"><button class="icon-btn" id="pngProfBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="graph-canvas" id="profGraph" style="height:320px;"></canvas>
+      <div class="caption" id="profCaption"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">vi.</span>частка B у виділенні від складу <span class="sub">· C<sub>½</sub>(R)</span></div>
+        <div class="panel-header-right"><button class="icon-btn" id="pngScanBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="graph-canvas" id="scanGraph" style="height:320px;"></canvas>
+      <div class="scan-row"><button id="scanBtn">▶ Виміряти C½ для 4 розмірів</button><span id="scanInfo">—</span></div>
+      <div class="caption" id="scanCaption"></div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">vii.</span>зсув C<sub>½</sub> з розміром <span class="sub">· δC<sub>½</sub>(R), логарифмічні осі</span></div>
+        <div class="panel-header-right"><button class="icon-btn" id="pngShiftBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="graph-canvas" id="shiftGraph" style="height:320px;"></canvas>
+      <div class="caption" id="shiftCaption"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">viii.</span>що вийшло <span class="sub">· таблиця вимірювання</span></div></div>
+      <div class="panel-body"><div class="extra" id="scanTable">Тут з'явиться таблиця після вимірювання (панель vi).</div></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="page" id="page-docs">
+  <div class="docs-layout">
+    <aside class="docs-toc">
+      <div class="docs-toc-title">Зміст</div>
+      <ul class="docs-toc-list" id="docsTocList">
+        <li><a href="#sec-intro"><span class="roman">i.</span>Фазова діаграма наносистеми</a></li>
+        <li><a href="#sec-model"><span class="roman">ii.</span>Модель Монте-Карло</a></li>
+        <li><a href="#sec-par"><span class="roman">iii.</span>Енергії і температура</a></li>
+        <li><a href="#sec-seg"><span class="roman">iv.</span>Сегрегація без розпаду</a></li>
+        <li><a href="#sec-dec"><span class="roman">v.</span>Розпад: показник C<sub>½</sub></a></li>
+        <li><a href="#sec-exp"><span class="roman">vi.</span>Досліди</a></li>
+        <li><a href="#sec-limits"><span class="roman">vii.</span>Обмеження</a></li>
+        <li><a href="#sec-refs"><span class="roman">viii.</span>Джерела</a></li>
+      </ul>
+    </aside>
+
+    <article class="docs-content">
+      <h1>Розпад у <em>наночастинці</em></h1>
+      <p class="lede">У частинці з кількох сотень атомів на поверхні опиняється помітна частка всієї речовини, і вона починає керувати тим, що відбувається всередині. Якщо компоненти схильні розшаровуватися, а зв'язки A–A і B–B різні за енергією, поверхні вигідніше бути вкритою одним із них — виникає сегрегація, яка забирає цей компонент з об'єму. Модель рахує диск або кулю методом Монте-Карло з обміном атомів і стежить за складом окремо в поверхневому шарі та в серцевині. Видно, як сегрегація збіднює матрицю, через що розпад у малій частинці починається за інших умов, ніж у масивному зразку того самого складу, а для порівняння поруч завжди є об'ємний сплав з відомою рівновагою.</p>
+
+      <section id="sec-intro">
+        <h2><span class="roman">i.</span>Фазова діаграма наносистеми</h2>
+        <p>Звичайна фазова діаграма описує нескінченно великий зразок: виділення нової фази не змінює складу матриці, бо матриця — необмежений резервуар. У частинці з кількох тисяч атомів це не так. Ширинян, Гусак і Ваутле (2005) показали, що для наносистеми треба розрізняти саму фазову діаграму і <i>діаграму розчинності</i>: склад, при якому розпад стає вигідним, залежить від розміру частинки, бо зародок забирає атоми B з матриці, і матриця збіднюється. Ширинян і Гусак (2004) описали і наслідки — розщеплення бінодалі, гістерезис при нагріванні та охолодженні.</p>
+        <p>Гусак, Ковальчук і Страумал (2013) додали сегрегацію на зовнішню поверхню. Для частинки N атомів із середнім складом C, що розпадається на матрицю α і фазу i складу C<sub>i</sub>, частка атомів у новій фазі ε = n/N, збіднена матриця має склад</p>
+        <div class="formula-block" data-tex="C_\alpha = \frac{CN - C_i n}{N - n} \qquad\text{(ф. 1)},"></div>
+        <p>і без розпаду сегрегація в поверхневий шар зсуває склад ядра на величину, обернено пропорційну радіусу (ф. 22):</p>
+        <div class="formula-block" data-tex="C' = C - \frac{3\Omega\,\Delta\gamma}{g''_\alpha R}."></div>
+        <p>Разом вони дають зсув межі розчинності — суму двох доданків (ф. 33; виведено для гомогенного зародка складу ½ за умови, що двофазний стан термодинамічно вигідний):</p>
+        <div class="formula-block" data-tex="\delta C \simeq a\,R^{-3/4} + \frac{b}{R},\qquad a \propto \left(\frac{\gamma\Omega}{g''_\alpha}\right)^{3/4},\qquad b = \frac{3\Omega\,\Delta\gamma}{g''_\alpha}."></div>
+        <p>Перший доданок — збіднення матриці виділенням, другий — сегрегація; його знак залежить від того, який компонент іде на поверхню. Показник 3/4 виникає з балансу трьох членів енергії Гіббса, ΔG/N ∝ (γ/R)ε<sup>2/3</sup> − Δg·ε + Kε²/2: поверхня зародка ∝ ε<sup>2/3</sup>, а збіднення дає квадратичний член. У двовимірній частинці поверхня зародка ∝ ε<sup>1/2</sup>, і та сама процедура дає δC ∝ R<sup>−2/3</sup>. Це наш перенос оцінки на 2D; у статтях його немає.</p>
+      </section>
+
+      <section id="sec-model">
+        <h2><span class="roman">ii.</span>Модель Монте-Карло</h2>
+        <p>Частинка — усі вузли ґратки в колі (2D) або кулі (3D) радіуса R; кожен вузол зайнятий атомом A або B, вакансій немає, поза частинкою — вакуум. Обидві ґратки мають Z = 6 найближчих сусідів, як у прикладі Гусака: у 2D трикутна, у 3D проста кубічна. Енергія — сума по парах сусідів усередині частинки:</p>
+        <div class="formula-block" data-tex="E = \varepsilon_{AA}N_{AA} + \varepsilon_{BB}N_{BB} + \varepsilon_{AB}N_{AB},\qquad V = \varepsilon_{AB} - \tfrac12(\varepsilon_{AA}+\varepsilon_{BB}) > 0."></div>
+        <p>Енергії задано так, як у листі Гусака: Z·ε<sub>ij</sub> в одиницях E (при kT = E вони збігаються з Z·ε<sub>ij</sub>/kT із листа), ε<sub>AA</sub> = 0. Сталу можна не задавати: коли всі вузли зайняті, кількість зв'язків фіксована, тож важать лише дві комбінації, V і ε<sub>AA</sub> − ε<sub>BB</sub>. Перша керує розпадом, друга (разом з першою) — сегрегацією. Від'ємна енергія — притягання.</p>
+        <p>Склад частинки зберігається: атоми лише міняються місцями (обмін Кавасакі, 1966). Пропонується одне з двох:</p>
+        <ul>
+          <li><b>обмін сусідніх A і B</b> — модель дифузії; рівновага настає повільно, зате видно, як виділення зароджуються, зливаються й дозрівають;</li>
+          <li><b>обмін будь-яких A і B у частинці</b> — нефізична кінетика, але швидка рівновага; нею виміряно всі рівноважні величини.</li>
+        </ul>
+        <p>В обох випадках імовірність пропозиції однакова для прямого і зворотного обміну, а прийняття — за Метрополісом, min(1, e<sup>−ΔE/kT</sup>). Тож виконано детальну рівновагу, і обидва способи ведуть до того самого канонічного розподілу при фіксованому складі. Крок Монте-Карло (МКК) — N спроб, N — кількість атомів.</p>
+        <p><b>Об'ємна бінодаль.</b> Ґратковий газ відповідає моделі Ізінга з J = V/2 (Лі, Янг 1952), а в об'ємі бінодаль симетрична: c<sub>bin</sub> = (1 − m)/2, де m — спонтанна намагніченість. Для трикутної ґратки m відома точно (Поттс 1952):</p>
+        <div class="formula-block" data-tex="m = \left[1 - \frac{16u^3}{(1+3u)(1-u)^3}\right]^{1/8},\quad u = e^{-4J/kT} = e^{-2V/kT},\quad kT_c = \frac{2V}{\ln 3}."></div>
+        <p>Для простої кубічної точного розв'язку немає: K<sub>c</sub> = J/kT<sub>c</sub> = 0.2216544 і апроксимація m(t) за високоточним Монте-Карло (Talapov, Blöte 1996): m = t<sup>β</sup>(a<sub>0</sub> − a<sub>1</sub>t<sup>θ</sup> − a<sub>2</sub>t), β = 0.32694109, a<sub>0</sub> = 1.6919045, a<sub>1</sub> = 0.34357731, θ = 0.50842026, a<sub>2</sub> = 0.42572366, t = 1 − T/T<sub>c</sub>. Вона перевірена для 0.0005 &lt; t &lt; 0.26, тобто T &gt; 0.74·T<sub>c</sub>; нижче бінодаль 3D орієнтовна (розбіжність з низькотемпературним розкладом ~0.001–0.002).</p>
+        <p><b>Спостережувані.</b> Поверхня — вузли, яким бракує сусідів (z<sub>i</sub> &lt; 6); шари рахуються в стрибках від поверхні; ядро — вузли за ≥ 2 шари від неї. Виділення — найбільший зв'язний кластер атомів B, у яких щонайменше 4 з 6 сусідів теж B (поріг 3, 4 чи 5 можна змінити), разом з атомами B, що до нього прилягають. Основна величина — частка всіх атомів B, що належать виділенню. Матриця c<sub>α</sub> — вузли ядра, що не належать виділенню і не прилягають до нього; її склад показано, лише коли у виділенні ≥ 20 атомів.</p>
+      </section>
+
+      <section id="sec-par">
+        <h2><span class="roman">iii.</span>Енергії і температура</h2>
+        <p>Типові параметри, запропоновані А. М. Гусаком для цієї задачі (Z·ε<sub>AA</sub> = 0, Z·ε<sub>BB</sub> = −2, Z·ε<sub>AB</sub> = +1, усе в одиницях kT), дають V = kT/3. У наближенні середнього поля kT<sub>c</sub> = Z·V/2 = kT, тобто ці параметри лежать рівно в критичній точці середнього поля. Справжня T<sub>c</sub> ґраткового сплаву нижча: 2V/ln 3 = 0.607·E у 2D і V/(2K<sub>c</sub>) = 0.752·E у 3D. Тому при kT = E сплав вище T<sub>c</sub>, і розпаду в Монте-Карло немає зовсім: у диску R = 16a з C = 0.10 у найбільшому «виділенні» в середньому 5 % атомів B, у кулі R = 8a — 2 % (приклад «Параметри Гусака»). Тому співвідношення енергій збережено, а температуру задано в частках T<sub>c</sub> об'ємного сплаву.</p>
+      </section>
+
+      <section id="sec-seg">
+        <h2><span class="roman">iv.</span>Сегрегація без розпаду</h2>
+        <p>Атом на поверхні має z<sub>i</sub> &lt; Z сусідів. Обмін атома B з об'єму (Z сусідів A) з атомом A з такого вузла змінює енергію розбавленого розчину на ΔE<sub>i</sub> = (z<sub>i</sub> − Z)(ε<sub>AB</sub> − ε<sub>AA</sub>). За параметрами Гусака ε<sub>AB</sub> &gt; ε<sub>AA</sub>, тож ΔE<sub>i</sub> &lt; 0: атому B вигідно мати менше сусідів A, і в розбавленому розчині B іде на поверхню. Це видно й на тлі того, що «чистий» B має більшу поверхневу енергію (−ε<sub>BB</sub>/2 на розірваний зв'язок проти 0 для A): у регулярному розчині напрям сегрегації визначає не лише різниця ε<sub>AA</sub> − ε<sub>BB</sub>, а й член з V. Рівноважний склад кожного вузла дає ізотерма Макліна (McLean 1957):</p>
+        <div class="formula-block" data-tex="\frac{c_i}{1-c_i} = \frac{c}{1-c}\,\exp\!\left[-\frac{(z_i - Z)(\varepsilon_{AB}-\varepsilon_{AA})}{kT}\right],\qquad \sum_i c_i = N_B."></div>
+        <p>Склад «об'єму» c знаходимо з балансу атомів B у частинці, тож підгінних параметрів немає. Баланс і дає ефект Гусака–Ковальчука–Страумала: атоми B, що пішли на поверхню, забрано з ядра. Частка поверхневих вузлів ∝ 1/R, тому C − c<sub>ядра</sub> ∝ 1/R.</p>
+      </section>
+
+      <section id="sec-dec">
+        <h2><span class="roman">v.</span>Розпад: показник C<sub>½</sub></h2>
+        <p>Термодинамічну межу розчинності частинки — склад, з якого двофазний стан стає вигідним, — у Монте-Карло виміряти прямо важко: у частинці зі ста атомів стан флуктуює між «є виділення» і «немає». Тому модель вимірює простіший показник. Рівноважна частка атомів B у найбільшому виділенні як функція C (панель vi) перетинає ½ при складі <b>C<sub>½</sub>(R)</b>. Для об'єму за правилом важеля (β-фаза складу 1 − c<sub>bin</sub>) C<sub>½</sub><sup>∞</sup> = 2c<sub>bin</sub>(1 − c<sub>bin</sub>).</p>
+        <p><b>C<sub>½</sub> — не межа розчинності.</b> Навіть в об'ємі він приблизно удвічі більший за c<sub>bin</sub> (2D, 0.75·T<sub>c</sub>: c<sub>bin</sub> = 0.0182, C<sub>½</sub><sup>∞</sup> = 0.0357). Це показник того, наскільки «неохоче» розпадається частинка. Зсув δC<sub>½</sub> = C<sub>½</sub>(R) − C<sub>½</sub><sup>∞</sup> якісно відбиває те саме явище, що й зсув межі розчинності в теорії Ширинян, Гусака і Ваутле (2005) та Гусака, Ковальчука і Страумала (2013): мала частинка потребує більшого пересичення. Але це інша величина з іншим критерієм.</p>
+        <p>Мала частинка розпадається «неохоче» з двох причин:</p>
+        <ul>
+          <li>виділенню потрібна критична кількість атомів B, а забирати їх нема звідки — матриця збіднюється, і пересичення зникає раніше, ніж зародок стане стійким;</li>
+          <li>частина атомів B іде на поверхню (сегрегація), і в ядрі їх ще менше.</li>
+        </ul>
+        <p>Ширинян і Гусак (2004) пов'язують розмитість переходу в малих системах з гістерезисом і «розщепленням» бінодалі. Тут показано лише рівноважне середнє.</p>
+        <p><b>Де виникає виділення.</b> Аналітика Гусака, Ковальчука і Страумала розглядає гомогенне зародження всередині частинки за умови γ<sub>i/α</sub> &lt; γ<sub>i/V</sub> − γ<sub>α/V</sub>. За цими енергіями вона не виконується. Оцінка на розірваний зв'язок: межа виділення з матрицею коштує V = E/3, поверхня B-фази −ε<sub>BB</sub>/2 = E/6, поверхня матриці (майже чистий A) — 0. Тож виділенню вигідно «лягти» на поверхню, і в Монте-Карло воно справді прилягає до неї (панель i). Модель описує неоднорідне зародження на зовнішній поверхні — випадок, який автори відклали на потім («will be discussed elsewhere»).</p>
+        <p><b>Порівняння з ф. 33.</b> На панелі vii δC<sub>½</sub>(R) показано разом з формою a·R<sup>−3/4</sup> + b/R лише як орієнтир. Перевіркою формули це не є, з трьох причин:</p>
+        <ul>
+          <li>критерій інший (C<sub>½</sub>, а не вигідність двофазного стану);</li>
+          <li>зародження інше (на поверхні, а не гомогенне);</li>
+          <li>чотири точки з двома вільними коефіцієнтами не розділяють внесків збіднення і сегрегації.</li>
+        </ul>
+        <p>Ефективний нахил δC<sub>½</sub>(R) до того ж залежить від означення виділення (розділ vii).</p>
+      </section>
+
+      <section id="sec-exp">
+        <h2><span class="roman">vi.</span>Досліди</h2>
+        <ul>
+          <li><b>Параметри Гусака</b> (Z·ε<sub>BB</sub>/kT = −2, Z·ε<sub>AB</sub>/kT = +1). kT = E — вище T<sub>c</sub>, розпаду немає (розділ iii). Знизьте T до 0.75·T<sub>c</sub> — з'явиться виділення.</li>
+          <li><b>Мала і велика частинка.</b> «Мала частинка» (2D, R = 6a, C = 0.07) — виділення то виникає, то розсмоктується, у середньому в ньому чверть атомів B проти 75 % за правилом важеля. Пересуньте R до 24a — частка наблизиться до об'ємної.</li>
+          <li><b>C<sub>½</sub>(R).</b> Кнопка на панелі vi вимірює криві для чотирьох R за поточних T, енергій і критерію виділення (три незалежні копії на точку). Повторіть з іншим критерієм — абсолютні числа зміняться, знак і спадання δC<sub>½</sub> з R — ні. Порівняйте 2D і 3D, різні T і енергії (ці комбінації ми окремо не перевіряли — це вже дослідження).</li>
+          <li><b>Сегрегація.</b> Приклад «Сегрегація» (3D, C = 0.03, однофазний розчин): профіль за шарами на панелі v і ізотерма Макліна без підгонки. Змініть R — збіднення ядра ∝ 1/R.</li>
+          <li><b>Кінетика.</b> Приклад «Кінетика» обмінює лише сусідні атоми: спершу багато дрібних виділень, потім злиття і дозрівання. Перемикач обміну не скидає частинку, тож можна прискорити вихід на рівновагу і повернутися до дифузії.</li>
+        </ul>
+      </section>
+
+      <section id="sec-limits">
+        <h2><span class="roman">vii.</span>Обмеження</h2>
+        <ul>
+          <li>Ґратка жорстка, форма частинки фіксована (коло чи куля з ґраткових вузлів), вакансій і пружних напружень немає. Розмірний ефект — лише від скінченної кількості атомів і поверхні.</li>
+          <li>«Виділення» визначено геометрично (≥ 4 сусіди B). У малих частинках межа між зародком і флуктуацією умовна, тож абсолютні значення C<sub>½</sub> залежать від критерію. Від критерію не залежить лише якісне — δC<sub>½</sub> &gt; 0 і спадає з R; нахил δC<sub>½</sub>(R) від критерію залежить (розділ vii).</li>
+          <li>Обмін будь-яких атомів — інструмент рівноваги, а не кінетика. Кінетику (обмін сусідів) подано якісно, без вакансійного механізму і без різної рухливості компонентів.</li>
+          <li>Аналітика Гусака описує гомогенне зародження; у моделі виділення зароджується на поверхні (розділ v). Тому залежність δC<sub>½</sub>(R) з формулою 33 зіставляється лише якісно.</li>
+          <li>Термодинамічну межу розчинності частинки не виміряно — лише показник C<sub>½</sub>.</li>
+          <li>Гістерезис і розщеплення бінодалі (Shirinyan, Gusak 2004) тут не моделюються — лише рівноважні середні.</li>
+        </ul>
+      </section>
+
+      <section id="sec-refs">
+        <h2><span class="roman">viii.</span>Джерела</h2>
+        <ul class="refs">
+          <li>A. S. Shirinyan, A. M. Gusak, M. Wautelet. Phase diagram versus diagram of solubility: What is the difference for nanosystems? <i>Acta Materialia</i> 53, 5025–5032 (2005). doi:10.1016/j.actamat.2005.07.014</li>
+          <li>A. M. Gusak, A. O. Kovalchuk, B. B. Straumal. Interrelation of depletion and segregation in decomposition of nanoparticles. <i>Philosophical Magazine</i> (2013). doi:10.1080/14786435.2012.753481</li>
+          <li>A. S. Shirinyan, A. M. Gusak. Phase diagrams of decomposing nanoalloys. <i>Philosophical Magazine</i> 84, 579–593 (2004). doi:10.1080/14786430310001635431</li>
+          <li>R. B. Potts. Spontaneous magnetization of a triangular Ising lattice. <i>Physical Review</i> 88, 352 (1952).</li>
+          <li>A. L. Talapov, H. W. J. Blöte. The magnetization of the 3D Ising model. <i>Journal of Physics A</i> 29, 5727–5733 (1996). doi:10.1088/0305-4470/29/17/042</li>
+          <li>T. D. Lee, C. N. Yang. Statistical theory of equations of state and phase transitions. II. Lattice gas and Ising model. <i>Physical Review</i> 87, 410 (1952).</li>
+          <li>K. Kawasaki. Diffusion constants near the critical point for time-dependent Ising models. I. <i>Physical Review</i> 145, 224 (1966).</li>
+          <li>N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H. Teller, E. Teller. Equation of state calculations by fast computing machines. <i>J. Chem. Phys.</i> 21, 1087 (1953).</li>
+          <li>D. McLean. <i>Grain Boundaries in Metals</i>. Oxford: Clarendon Press, 1957.</li>
+        </ul>
+      </section>
+    </article>
+  </div>
+</div>
+</div>
+<script src="../js/models/model-11_1-nanoparticle-decomposition.js"></script>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

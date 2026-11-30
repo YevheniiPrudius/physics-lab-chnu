@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Реакційна дифузія · ріст проміжних фаз · лабораторія</title>
+<!-- meta:start -->
+<meta name="description" content="Дифузійна пара A|B: лінійний і параболічний ріст, конкуренція фаз і критична товщина.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Реакційна дифузія · ріст проміжних фаз · лабораторія">
+<meta property="og:description" content="Дифузійна пара A|B: лінійний і параболічний ріст, конкуренція фаз і критична товщина.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/models/model-7_1-reaction-diffusion.html">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/models/model-7_1-reaction-diffusion.css">
+</head>
+<body>
+<div class="app">
+
+<nav class="top-nav">
+  <a class="home-link" href="../index.html" aria-label="Повернутися на головну сторінку">← На головну</a>
+  <div class="top-nav-tabs" aria-label="Перемикання сторінок моделі">
+    <button id="tab-sim" class="active" data-page="sim"><span class="nav-title">Симуляція</span></button>
+    <button id="tab-docs" data-page="docs"><span class="nav-title">Документація</span></button>
+  </div>
+</nav>
+
+<div class="page active" id="page-sim">
+
+<header>
+  <div class="title-block">
+    <h1>Реакційна дифузія · <em>ріст шарів проміжних фаз</em></h1>
+    <p class="subtitle">ІНТЕРАКТИВНА ЛАБОРАТОРІЯ · ДИФУЗІЙНА ПАРА A|B · КОЕФІЦІЄНТ ВАГНЕРА · ЛІНІЙНО-ПАРАБОЛІЧНИЙ РІСТ · КОНКУРЕНЦІЯ І ПРИГНІЧЕННЯ ФАЗ · ТОНКА ПЛІВКА</p>
+  </div>
+  <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusLabel">PAUSE</span></div>
+</header>
+
+<div class="panels">
+
+  <div class="panel spin-panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">i.</span>дифузійна зона <span style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· c(x) і шари</span></div>
+      <div class="panel-header-right">
+        <div class="view-toggle" id="viewToggle">
+          <button data-view="auto" class="active">Масштаб за часом</button>
+          <button data-view="fixed">Фіксований</button>
+        </div>
+        <button class="icon-btn" id="pngMainBtn">↓ PNG</button>
+      </div>
+    </div>
+    <canvas class="spin-canvas" id="profCanvas" style="height:300px;"></canvas>
+    <canvas class="spin-canvas" id="bandCanvas" style="height:96px;border-top:1px solid var(--line);"></canvas>
+    <div class="time-row">
+      <span class="gauge-label" style="font-family:var(--font-display);font-style:italic;">t</span>
+      <input type="range" id="time_slider" min="0" max="1000" step="1" value="0" aria-label="Момент часу">
+      <span class="tval" id="timeVal">t = 0</span>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">ii.</span>керування</div></div>
+      <div class="panel-body">
+        <div class="button-row">
+          <button class="primary" id="startBtn">▶ Старт</button>
+          <button id="pauseBtn">‖ Пауза</button>
+          <button class="danger" id="resetBtn">↻ Скинути</button>
+          <button id="csvBtn">↓ CSV</button>
+        </div>
+        <div class="select-group" style="margin-top:14px;"><label>Сценарій</label><div id="presetMount"></div></div>
+        <p class="mode-note" id="modeNote"></p>
+
+        <div class="controls-grid" style="margin-top:18px;">
+          <div>
+            <div class="slider-block" id="blk_nph">
+              <div class="slider-label"><span class="name" data-info="nph">кількість фаз</span><span class="value" id="nph_val">2</span></div>
+              <input type="range" id="nph_slider" min="1" max="3" step="1" value="2">
+            </div>
+            <div class="slider-block" id="blk_hA">
+              <div class="slider-label"><span class="name" data-info="hA">h<sub>A</sub> · товщина плівки A</span><span class="value" id="hA_val">масивна</span></div>
+              <input type="range" id="hA_slider" min="-0.5" max="1.75" step="0.05" value="1.75">
+            </div>
+            <div class="slider-block" id="blk_tEnd">
+              <div class="slider-label"><span class="name" data-info="tEnd">t<sub>max</sub> · тривалість відпалу</span><span class="value" id="tEnd_val">20</span></div>
+              <input type="range" id="tEnd_slider" min="0" max="3" step="0.05" value="1.3">
+            </div>
+            <div class="slider-block" id="blk_speed">
+              <div class="slider-label"><span class="name" data-info="speed">швидкість часу</span><span class="value" id="speed_val">1×</span></div>
+              <input type="range" id="speed_slider" min="0" max="6" step="1" value="3">
+            </div>
+          </div>
+          <div>
+            <div class="view-toggle phase-tabs" id="phaseTabs" style="margin-bottom:14px;">
+              <button data-ph="0" class="active">фаза β</button>
+              <button data-ph="1">фаза γ</button>
+              <button data-ph="2">фаза δ</button>
+            </div>
+            <div class="slider-block" id="blk_c">
+              <div class="slider-label"><span class="name" data-info="c"><span class="greek">c</span> · частка B у фазі</span><span class="value" id="c_val">0.333</span></div>
+              <input type="range" id="c_slider" min="0.05" max="0.95" step="0.005" value="0.333">
+            </div>
+            <div class="slider-block" id="blk_D">
+              <div class="slider-label"><span class="name" data-info="D"><span class="greek">D</span><sub>W</sub> · коефіцієнт Вагнера</span><span class="value" id="D_val">1.00</span></div>
+              <input type="range" id="D_slider" min="-2" max="1" step="0.05" value="0">
+            </div>
+            <div class="slider-block" id="blk_k">
+              <div class="slider-label"><span class="name" data-info="kappa"><span class="greek">κ</span> · швидкість реакції на межі</span><span class="value" id="k_val">∞</span></div>
+              <input type="range" id="k_slider" min="-2" max="2.5" step="0.05" value="2.5">
+            </div>
+            <p class="phase-note" id="phaseNote"></p>
+          </div>
+        </div>
+        <div class="progress-line" id="progressLine">—</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iii.</span>спостереження</div></div>
+      <div class="panel-body">
+        <div class="stat-grid">
+          <div class="stat accent"><div class="label"><span class="sym">t</span>час відпалу</div><div class="value" id="st_t">0</div></div>
+          <div class="stat accent"><div class="label"><span class="sym">W</span>ширина реакційної зони</div><div class="value" id="st_W">0</div></div>
+          <div class="stat ph0"><div class="label"><span class="sym">L</span><sub>β</sub> товщина</div><div class="value" id="st_L0">—</div></div>
+          <div class="stat ph0"><div class="label"><span class="sym">n</span><sub>β</sub> показник росту</div><div class="value sm" id="st_n0">—</div></div>
+          <div class="stat ph1"><div class="label"><span class="sym">L</span><sub>γ</sub> товщина</div><div class="value" id="st_L1">—</div></div>
+          <div class="stat ph1"><div class="label"><span class="sym">n</span><sub>γ</sub> показник росту</div><div class="value sm" id="st_n1">—</div></div>
+          <div class="stat ph2"><div class="label"><span class="sym">L</span><sub>δ</sub> товщина</div><div class="value" id="st_L2">—</div></div>
+          <div class="stat ph2"><div class="label"><span class="sym">n</span><sub>δ</sub> показник росту</div><div class="value sm" id="st_n2">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">h</span><sub>A</sub> залишок плівки A</div><div class="value sm" id="st_hA">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">⟨x²⟩</span>/2ΣD<sub>W</sub>t</div><div class="value sm" id="st_add">—</div></div>
+          <div class="stat-group-title">режим росту кожної фази <span class="nocase">· n = d ln L / d ln t</span></div>
+          <div class="regime-line" id="st_regime">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">iv.</span>кінетика <span style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· L(t)</span></div>
+        <div class="panel-header-right">
+          <div class="legend">
+            <span class="legend-item lg-ph0" data-info="obs_L"><span class="legend-swatch" style="background:#0066cc;"></span><span class="legend-name">L</span><sub>β</sub></span>
+            <span class="legend-item lg-ph1" data-info="obs_L"><span class="legend-swatch" style="background:#b7791f;"></span><span class="legend-name">L</span><sub>γ</sub></span>
+            <span class="legend-item lg-ph2" data-info="obs_L"><span class="legend-swatch" style="background:#1d8348;"></span><span class="legend-name">L</span><sub>δ</sub></span>
+            <span class="legend-item" id="lgTheory" data-info="obs_th"><span class="legend-swatch" style="background:transparent;border-top:2px dashed #6e6e73;height:0;"></span>теорія</span>
+          </div>
+          <button class="icon-btn" id="pngLBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="lGraph" style="height:300px;"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">v.</span>логарифмічні осі <span style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· lg L від lg t</span></div>
+        <div class="panel-header-right">
+          <div class="legend">
+            <span class="legend-item" data-info="obs_slopes"><span class="legend-swatch" style="background:transparent;border-top:2px dotted #86868b;height:0;"></span>нахили 1 і ½</span>
+            <span class="legend-item" data-info="obs_lambda"><span class="legend-swatch" style="background:transparent;border-top:2px dashed #c2410c;height:0;"></span>λ = D/κ</span>
+          </div>
+          <button class="icon-btn" id="pngLogBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="logGraph" style="height:300px;"></canvas>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">vi.</span>показник росту і перевірка з теорією</div>
+      <div class="panel-header-right">
+        <div class="legend">
+          <span class="legend-item" data-info="obs_n"><span class="legend-swatch" style="background:#0066cc;"></span><span class="legend-name">n</span>(t)</span>
+        </div>
+        <button class="icon-btn" id="pngNBtn">↓ PNG</button>
+      </div>
+    </div>
+    <canvas class="graph-canvas" id="nGraph" style="height:240px;"></canvas>
+    <div class="panel-body" style="padding:14px 18px 6px;">
+      <table class="check-table">
+        <thead><tr><th>перевірка</th><th>виміряно</th><th>теорія</th><th>зміст</th></tr></thead>
+        <tbody id="checkBody"><tr><td colspan="4">—</td></tr></tbody>
+      </table>
+    </div>
+    <div class="panel-body" style="padding:6px 18px 14px;font-size:11.5px;color:var(--text-mute);line-height:1.6;" id="checkCaption"></div>
+  </div>
+
+</div>
+</div>
+
+<div class="page" id="page-docs">
+  <div class="docs-layout">
+    <aside class="docs-toc">
+      <div class="docs-toc-title">Зміст</div>
+      <ul class="docs-toc-list" id="docsTocList">
+        <li><a href="#sec-what"><span class="roman">i.</span>Що описує модель</a></li>
+        <li><a href="#sec-flux"><span class="roman">ii.</span>Потік і коефіцієнт Вагнера</a></li>
+        <li><a href="#sec-stefan"><span class="roman">iii.</span>Рух меж</a></li>
+        <li><a href="#sec-one"><span class="roman">iv.</span>Один шар</a></li>
+        <li><a href="#sec-many"><span class="roman">v.</span>Кілька фаз</a></li>
+        <li><a href="#sec-crit"><span class="roman">vi.</span>Критична товщина</a></li>
+        <li><a href="#sec-film"><span class="roman">vii.</span>Тонка плівка</a></li>
+        <li><a href="#sec-add"><span class="roman">viii.</span>Правило адитивності</a></li>
+        <li><a href="#sec-impl"><span class="roman">ix.</span>Як це пораховано</a></li>
+        <li><a href="#sec-exp"><span class="roman">x.</span>Досліди</a></li>
+        <li><a href="#sec-params"><span class="roman">xi.</span>Параметри</a></li>
+        <li><a href="#sec-limits"><span class="roman">xii.</span>Обмеження</a></li>
+        <li><a href="#sec-refs"><span class="roman">xiii.</span>Джерела</a></li>
+      </ul>
+    </aside>
+    <article class="docs-content">
+      <h1>Реакційна дифузія · <em>ріст шарів проміжних фаз</em></h1>
+      <p class="lede">Коли два матеріали притиснуті один до одного й нагріті, між ними не просто перемішуються атоми — виростають суцільні шари нових сполук: інтерметалідів, силіцидів, оксидів. Швидкість росту кожного шару визначають два послідовні опори: дифузія крізь уже наявний шар і реакція на самій його межі. Поки шар тонкий, повільніша ланка — реакція, і товщина росте лінійно з часом; коли шар товщає, лімітує дифузія, і ріст стає параболічним. Модель рахує рух усіх меж одночасно, тож видно конкуренцію фаз: сусідні шари забирають потік один в одного, через що деякі фази з діаграми стану в зоні взаємодії взагалі не з'являються, а тонка плівка поводиться інакше, ніж масивний зразок.</p>
+
+      <section id="sec-what">
+        <h2><span class="roman">i.</span>Що описує модель</h2>
+        <p>Процес, у якому взаємна дифузія супроводжується утворенням і ростом хімічних сполук, називають <em class="acc">реакційною дифузією</em>. Вона визначає, наприклад, ріст інтерметалідів Cu–Sn у паяних з'єднаннях, утворення силіцидів на контактах інтегральних схем, ріст оксидної плівки на кремнії.</p>
+        <p>Розглядається плоска дифузійна пара: A ліворуч, B праворуч, між ними з часом виникають шари проміжних фаз β, γ, δ. Модель спирається на такі припущення:</p>
+        <ul class="bullet-list">
+          <li><b>Лінійні сполуки.</b> Кожна фаза має вузьку область гомогенності, тож усередині шару концентрація майже стала, а на межах стрибає. Профіль c(x) — сходинки.</li>
+          <li><b>A і B не розчиняють одне одного.</b> Потоку в кінцевих фазах немає, уся дифузія йде крізь проміжні шари.</li>
+          <li><b>Сталий молярний об'єм.</b> Лабораторна система відліку збігається з системою Матано, ефект Кіркендала не враховується.</li>
+          <li><b>Квазістаціонарний потік.</b> У тонкому шарі профіль встигає підлаштуватися, тож потік крізь шар сталий по товщині.</li>
+          <li><b>Скінченна швидкість реакції на межах.</b> Параметр κ; при κ = ∞ ріст контролюється лише дифузією.</li>
+          <li><b>Без бар'єру зародження.</b> Фаза з'являється, щойно вона здатна рости з нульової товщини. Пригнічення на стадії зародження тут не моделюється, про нього — в розділі xiii.</li>
+        </ul>
+      </section>
+
+      <section id="sec-flux">
+        <h2><span class="roman">ii.</span>Потік крізь шар і коефіцієнт Вагнера</h2>
+        <p>За першим законом Фіка потік атомів B крізь шар товщиною L дорівнює J = −D̃ ∂c/∂x ≈ D̃ Δc / L. Для лінійної сполуки тут виникає невизначеність: область гомогенності Δc прямує до нуля, а ефективний коефіцієнт D̃ через термодинамічний множник прямує до нескінченності. Вагнер запропонував працювати з їхнім добутком, який лишається скінченним:</p>
+        <div class="formula-block" data-tex="D_W = \int_{\Delta c}\tilde D(c)\,dc,\qquad J = \frac{D_W}{L}"><span class="formula-fallback">D_W = ∫ D̃ dc,  J = D_W / L</span></div>
+        <p>Тут J вимірюється в одиницях «частка × швидкість», тож D<sub>W</sub> має розмірність коефіцієнта дифузії. Саме D<sub>W</sub>, а не окремо D̃ і Δc, визначає кінетику росту фази, і саме його вимірюють з дифузійних пар.</p>
+        <p>Якщо перебудова ґратки на межі фази йде зі скінченною швидкістю, до дифузійного опору L/D<sub>W</sub> послідовно додається реакційний опір 1/κ:</p>
+        <div class="formula-block" data-tex="\frac{1}{J} = \frac{L}{D_W} + \frac{1}{\kappa}\quad\Longrightarrow\quad J = \frac{D_W}{L+\lambda},\qquad \lambda = \frac{D_W}{\kappa}"><span class="formula-fallback">1/J = L/D_W + 1/κ  ⇒  J = D_W/(L + λ), λ = D_W/κ</span></div>
+        <div class="callout">Це те саме, що формула Гьозеле–Ту J = Δc·κ<sub>eff</sub>/(1 + κ<sub>eff</sub>L/D̃), записане через коефіцієнт Вагнера: D<sub>W</sub> = D̃Δc і κ = Δc·κ<sub>eff</sub>. Величина λ має розмірність довжини і відіграє роль перехідної товщини: тонші шари лімітує реакція, товщі — дифузія.</div>
+      </section>
+
+      <section id="sec-stefan">
+        <h2><span class="roman">iii.</span>Рух меж: баланс потоків</h2>
+        <p>Межа між шаром ліворуч (склад c<sub>l</sub>, потік J<sub>l</sub>) і шаром праворуч (c<sub>r</sub>, J<sub>r</sub>) рухається так, щоб зберігалася кількість атомів B. Інтегрування рівняння неперервності ∂c/∂t + ∂j/∂x = 0 через рухому межу дає умову типу Стефана:</p>
+        <div class="formula-block" data-tex="(c_r - c_l)\,\frac{dX}{dt} = J_l - J_r"><span class="formula-fallback">(c_r − c_l)·dX/dt = J_l − J_r</span></div>
+        <p>Знак тут важливий. B лежить праворуч, тож його фізичний потік спрямований ліворуч: j<sub>B</sub> &lt; 0. Усюди в моделі використано <b>модуль потоку вліво</b>, J = −j<sub>B</sub> &gt; 0. Через звичайний знаковий потік та сама умова має вигляд (c<sub>r</sub> − c<sub>l</sub>) dX/dt = j<sub>r</sub> − j<sub>l</sub>. Товщина фази i змінюється як різниця швидкостей її правої і лівої меж:</p>
+        <div class="formula-block" data-tex="\frac{dL_i}{dt} = a_i J_i - \frac{J_{i+1}}{c_{i+1}-c_i} - \frac{J_{i-1}}{c_i-c_{i-1}},\qquad a_i = \frac{1}{c_{i+1}-c_i}+\frac{1}{c_i-c_{i-1}}"><span class="formula-fallback">dL_i/dt = a_i J_i − J_{i+1}/(c_{i+1}−c_i) − J_{i−1}/(c_i−c_{i−1})</span></div>
+        <p>Перший доданок — власний ріст фази за рахунок потоку крізь неї. Два інші — її поглинання сусідами: кожен сусід, щоб рости, забирає атоми з межі з фазою i. Для A і B потоки нульові, склади c<sub>0</sub> = 0 і c<sub>n+1</sub> = 1. Уся кінетика — це змагання цих трьох доданків.</p>
+        <p class="muted">З тієї ж умови випливає Σ Δc<sub>k</sub> dX<sub>k</sub>/dt = J<sub>A</sub> − J<sub>B</sub> = 0, тобто Σ Δc<sub>k</sub> X<sub>k</sub> = 0: площина Матано весь час лишається в точці початкового контакту x = 0. Програма перевіряє це числом.</p>
+      </section>
+
+      <section id="sec-one">
+        <h2><span class="roman">iv.</span>Один шар: від лінійного до параболічного</h2>
+        <p>Для єдиної фази між масивними A і B сусідів немає, і лишається dL/dt = aJ з a = 1/(c(1 − c)). Підставляючи J = D<sub>W</sub>/(L + λ) і інтегруючи, отримуємо</p>
+        <div class="formula-block" data-tex="L^2 + 2\lambda L = 2aD_W\,t,\qquad L(t) = -\lambda + \sqrt{\lambda^2 + \frac{2D_W t}{c(1-c)}}"><span class="formula-fallback">L² + 2λL = 2aD_W t,  L = −λ + √(λ² + 2D_W t / c(1 − c))</span></div>
+        <p>Два граничні режими видно одразу:</p>
+        <ul class="bullet-list">
+          <li><b>L ≪ λ, реакційний контроль.</b> L ≈ aκt, ріст лінійний, показник n = 1. Дифузія крізь тонкий шар швидка, гальмує лише реакція на межах.</li>
+          <li><b>L ≫ λ, дифузійний контроль.</b> L² ≈ 2D<sub>W</sub>t/(c(1 − c)), ріст параболічний, n = ½. Для фази AB з c = ½ це L² = 8D<sub>W</sub>t — вираз, яким користуються для визначення D<sub>W</sub> з товщини шару.</li>
+        </ul>
+        <p>Перехід між ними плавний, без зламу. Диференціюючи точний розв'язок, дістаємо показник у замкненому вигляді:</p>
+        <div class="formula-block" data-tex="n = \frac{d\ln L}{d\ln t} = \frac{L+2\lambda}{2(L+\lambda)}"><span class="formula-fallback">n = (L + 2λ) / (2(L + λ))</span></div>
+        <p>Отже, λ — не точка зламу, а товщина, за якої дифузійний і реакційний опори рівні: там n = ¾, рівно посередині між 1 і ½. Половина шляху від лінійного до параболічного режиму проходиться саме на L = λ, а решта розтягнута на порядок товщин у кожен бік.</p>
+        
+        <p>Рівняння з тією самою структурою x² + Ax = B(t + τ) Діл і Гроув вивели 1965 року для термічного окиснення кремнію. Там роль λ відіграє відношення коефіцієнта дифузії окисника в SiO₂ до константи реакції на межі SiO₂/Si.</p>
+      </section>
+
+      <section id="sec-many">
+        <h2><span class="roman">v.</span>Кілька фаз: конкуренція</h2>
+        <p>Коли бар'єрів немає (κ = ∞), система з масивними A і B має самоподібний розв'язок: усі межі рухаються як √t, а товщини L<sub>i</sub> = k<sub>i</sub>√t. Підстановка в рівняння для dL<sub>i</sub>/dt дає для кожної фази квадратне рівняння:</p>
+        <div class="formula-block" data-tex="\frac{k_i^2}{2} + S_i\,k_i - a_iD_i = 0,\qquad S_i = \frac{D_{i+1}}{k_{i+1}(c_{i+1}-c_i)} + \frac{D_{i-1}}{k_{i-1}(c_i-c_{i-1})}"><span class="formula-fallback">k_i²/2 + S_i k_i − a_i D_i = 0</span></div>
+        <p>У нього завжди є єдиний додатний корінь, тож у дифузійному режимі <em class="acc">ростуть усі фази одночасно</em>. Фаза з малим D<sub>W</sub> не може зникнути: як тільки вона тоншає, потік D<sub>W</sub>/L крізь неї зростає і відновлює її. Це висновок, до якого прийшов Кідсон 1961 року, а слідом за ним Гьозеле й Ту для «масивного випадку».</p>
+        <p>Проте фаза може бути настільки тонкою, що її не видно в мікроскоп. У сценарії «Три фази · дуже тонка середня» D<sub>W</sub> середньої фази в 20 разів менший за сусідні, і її константа k = 0.136 проти 2.79 у сусідів: при товщині крайніх шарів 10 мкм середня мала б близько 0.5 мкм. Кідсон назвав це умовою, за якої фаза не виростає до помітної ширини.</p>
+        <div class="callout">Для двох фаз у сценарії «Дві фази · дифузійний контроль» ітераційний розв'язок дає k<sub>β</sub> = 2.7697 і k<sub>γ</sub> = 0.9597. Інтегратор, що не знає про самоподібність і стартує з нульових товщин, відтворює обидва числа до дев'ятого знака.</div>
+        <p>Гусак і Гуров ще 1982 року сформулювали ідею <em class="acc">кінетичного пригнічення</em>: сусідні шари можуть не дати фазі вирости вже на стадії зародження, якщо вони забирають атоми швидше, ніж зародок встигає їх перетворити. У цій моделі такий механізм реалізується через скінченну швидкість реакції κ, про що наступний розділ.</p>
+      </section>
+
+      <section id="sec-crit">
+        <h2><span class="roman">vi.</span>Бар'єри і критична товщина</h2>
+        <p>З бар'єром на межах потік крізь фазу нульової товщини вже не нескінченний, а дорівнює κ. Тоді відсутня фаза i може почати рости лише тоді, коли її власний приплив перевищує відтік до сусідів:</p>
+        <div class="formula-block" data-tex="\left.\frac{dL_i}{dt}\right|_{L_i=0} = \kappa_i a_i - \frac{J_{i+1}}{c_{i+1}-c_i} - \frac{J_{i-1}}{c_i-c_{i-1}} > 0"><span class="formula-fallback">κ_i a_i − J_{i+1}/(c_{i+1}−c_i) − J_{i−1}/(c_i−c_{i−1}) > 0</span></div>
+        <p>Сусідні потоки спадають, коли сусіди товщають. Отже, пригнічена фаза з'являється, коли сусід перевищить критичну товщину. Для двох фаз, коли першою росте β, а γ чекає:</p>
+        <div class="formula-block" data-tex="L_\beta^{*} = D_\beta\left[\frac{1-c_\gamma}{\kappa_\gamma(1-c_\beta)} - \frac{1}{\kappa_\beta}\right]"><span class="formula-fallback">L*_β = D_β [ (1 − c_γ) / (κ_γ(1 − c_β)) − 1/κ_β ]</span></div>
+        <p>Якщо вираз у дужках від'ємний, γ росте з самого початку. У сценарії «Дві фази · послідовна поява» L* = 3.55; у програмі γ з'являється при L<sub>β</sub> = 3.5500 в момент t = 1.558, що збігається з законом Діла–Гроува для β.</p>
+        <p>Звідси головний висновок Гьозеле й Ту. У <b>тонких плівках</b> дифузійна зона може так і не досягти критичної товщини, і частина рівноважних фаз буде відсутня. У <b>масивних парах</b> вплив бар'єрів з товщанням слабшає, і рано чи пізно з'являються всі фази з діаграми стану.</p>
+        <p>Для трьох фаз без бар'єрів у крайніх і з бар'єром у середній час появи середньої фази знаходиться аналітично. Крайні фази до того ростуть параболічно з константами k<sub>1</sub>, k<sub>3</sub> власної двофазної задачі, і умова появи перетворюється на</p>
+        <div class="formula-block" data-tex="t^{*} = \left[\frac{1}{\kappa_2 a_2}\left(\frac{D_1}{k_1(c_2-c_1)} + \frac{D_3}{k_3(c_3-c_2)}\right)\right]^2"><span class="formula-fallback">t* = [ (D_1/(k_1(c_2−c_1)) + D_3/(k_3(c_3−c_2))) / (κ_2 a_2) ]²</span></div>
+      </section>
+
+      <section id="sec-film">
+        <h2><span class="roman">vii.</span>Тонка плівка на масивній підкладці</h2>
+        <p>Якщо A — плівка товщиною h<sub>A</sub>, то в якийсь момент вона вичерпується. Після цього шар біля вільної поверхні більше не має куди віддавати атоми B: потік крізь нього зникає, і він стає пасивним джерелом атомів A для наступної, багатшої на B фази. Та поглинає його, доки не лишиться сама.</p>
+        <p>Кінцевий стан задається збереженням атомів A: уся плівка стає шаром останньої фази завтовшки</p>
+        <div class="formula-block" data-tex="L^{\text{фін}} = \frac{h_A}{1 - c}"><span class="formula-fallback">L_фін = h_A / (1 − c)</span></div>
+        <p>Так виникає <em class="acc">послідовна</em> поява фаз, характерна для тонкоплівкових реакцій. Поширений приклад — плівка нікелю на кремнії: спершу росте Ni₂Si, а NiSi утворюється після вичерпання Ni за рахунок Ni₂Si. Сценарій «Тонка плівка» відтворює цю послідовність на умовних параметрах: A₂B доростає до h<sub>A</sub>/(1 − 1/3) = 2.25 і в мить вичерпання плівки, t = 0.6625, народжується AB. Далі AB поглинає A₂B до t = 3.1 і завершується шаром товщиною h<sub>A</sub>/(1 − ½) = 3.</p>
+        <p class="muted">Числа тут безрозмірні. Реальні силіциди мають власні D<sub>W</sub> і κ, які залежать від температури та мікроструктури плівки; сценарій ілюструє механізм, а не конкретну систему.</p>
+      </section>
+
+      <section id="sec-add">
+        <h2><span class="roman">viii.</span>Правило адитивності Вагнерових коефіцієнтів</h2>
+        <p>Гусак і Сторожук показали, що для всієї дифузійної зони виконується просте правило: середній квадрат глибини взаємопроникнення, зважений за концентрацією, пропорційний сумі коефіцієнтів Вагнера всіх фаз:</p>
+        <div class="formula-block" data-tex="\langle x^2\rangle \equiv \int_0^1 \bigl(X(c) - X_M\bigr)^2 dc = 2\Bigl(\sum_i D_{W,i}\Bigr)\,t"><span class="formula-fallback">⟨x²⟩ = ∫ (X(c) − X_M)² dc = 2 (Σ D_W,i) t</span></div>
+        <p>Для сходинкового профілю інтеграл стає сумою по межах: ⟨x²⟩ = Σ Δc<sub>k</sub> X<sub>k</sub><sup>2</sup>. У цій моделі правило легко отримати напряму. Диференціюючи і підставляючи баланс потоків, маємо</p>
+        <div class="formula-block" data-tex="\frac{d}{dt}\sum_k \Delta c_k X_k^2 = 2\sum_k X_k (J_k - J_{k+1}) = 2\sum_i J_i L_i"><span class="formula-fallback">d/dt Σ Δc_k X_k² = 2 Σ J_i L_i</span></div>
+        <p>При дифузійному контролі J<sub>i</sub>L<sub>i</sub> = D<sub>W,i</sub> точно, тож правило виконується в будь-який момент, а не лише асимптотично. З бар'єрами J<sub>i</sub>L<sub>i</sub> = D<sub>W,i</sub>L<sub>i</sub>/(L<sub>i</sub> + λ<sub>i</sub>) &lt; D<sub>W,i</sub>, і відношення ⟨x²⟩/2ΣD<sub>W</sub>t менше одиниці, прямуючи до неї, коли шари товщають. Цю величину показує панель iii.</p>
+      </section>
+
+      <section id="sec-impl">
+        <h2><span class="roman">ix.</span>Як це пораховано</h2>
+        <p>Стан системи — позиція лівої межі X<sub>0</sub> і товщини фаз L<sub>i</sub>; фаза з L = 0 вважається відсутньою. Рівняння розділу iii інтегруються методом Рунге–Кутти четвертого порядку з адаптивним кроком:</p>
+        <ul class="bullet-list">
+          <li>відносна зміна товщини шару за крок не більше 3 %, для шару, що зменшується, — не більше 30 % залишку;</li>
+          <li>обмеження стійкості явної схеми dt ≤ (L + λ)²/(aD<sub>W</sub>) — це час релаксації тонкого шару, без нього тонка фаза з малим D<sub>W</sub> «розгойдується»;</li>
+          <li>не більше t<sub>max</sub>/1500, щоб криві були гладкими на лінійній шкалі.</li>
+        </ul>
+        <p>Між кроками обробляються три типи подій:</p>
+        <ul class="bullet-list">
+          <li><b>Народження.</b> Для кожної відсутньої фази рахується dL/dt при L = 0 у проміжку між сусідами, у який вона потрапляє за складом. Якщо швидкість додатна, фаза з'являється з товщиною 10⁻⁹. Момент перетину порогу уточнюється методом січних, тому критична товщина відтворюється до п'яти знаків.</li>
+          <li><b>Зникнення.</b> Шар, що зменшився до 10⁻⁷ від товщини зони і далі тоншає, видаляється. Якщо крізь шар іде потік, а бар'єру немає (κ = ∞), зникнути він не може: при L → 0 потік D<sub>W</sub>/L прямує до нескінченності й відновлює шар, тож правило до нього не застосовується. Виняток — шар біля вільної поверхні після вичерпання плівки A: його потік дорівнює нулю, і сусід поглинає його повністю.</li>
+          <li><b>Вичерпання плівки A.</b> Крок підбирається так, щоб точно потрапити в момент, коли A закінчується; після цього потік крізь шар біля поверхні дорівнює нулю.</li>
+        </ul>
+        <p>Важлива деталь реалізації: інтегрується не товщина, а змінна w<sub>i</sub> = L<sub>i</sub>² + 2λ<sub>i</sub>L<sub>i</sub>. Тоді dw<sub>i</sub>/dt = 2a<sub>i</sub>D<sub>i</sub> − 2(L<sub>i</sub> + λ<sub>i</sub>)S<sub>i</sub>, де S<sub>i</sub> — сумарний відтік до сусідів. У правій частині немає 1/L, тож рівняння не стає жорстким для як завгодно тонкого шару, а для одного шару воно точно відтворює Діла–Гроува: dw/dt = 2aD<sub>W</sub>.</p>
+        <p>Для дуже тонкої фази, час релаксації якої на порядки менший за крок, застосовується квазістаціонарне наближення: її товщина миттєво підлаштовується під баланс a<sub>i</sub>D<sub>i</sub> = (L<sub>i</sub> + λ<sub>i</sub>)S<sub>i</sub>, а зміна товщини компенсується зсувом межі шару A, щоб баланс речовини зберігся. У самоподібному розв'язку це означає нехтування членом k<sub>i</sub>²/2, який для такої фази на чотири-п'ять порядків менший за a<sub>i</sub>D<sub>i</sub>. Без цього явний інтегратор на найжорсткіших наборах параметрів вичерпував ліміт кроків; ціна — точність близько 10⁻³ замість 10⁻¹⁰ саме в таких випадках. Якщо ліміт усе ж вичерпано, під панеллю керування з'являється відповідне попередження, а шкала часу обмежується фактично порахованим моментом.</p>
+        <p>Теорія для панелі vi рахується окремо від інтегратора: самоподібні константи k<sub>i</sub> — ітераціями Гаусса–Зейделя по квадратних рівняннях розділу v, решта — у замкненому вигляді.</p>
+      </section>
+
+      <section id="sec-exp">
+        <h2><span class="roman">x.</span>Досліди</h2>
+        <ul class="bullet-list">
+          <li><b>Лінійний чи параболічний.</b> Сценарій «Один шар · бар'єр на межі». На панелі v крива плавно повертає з нахилу 1 на нахил ½; у точці перетину лінії λ показник дорівнює рівно ¾, а не ½. Перевірте це на панелі vi й подивіться, як зсувається вся перехідна ділянка, коли змінюєте κ.</li>
+          <li><b>Параболічна константа як вимірювання D<sub>W</sub>.</b> Сценарій «Один шар · дифузійний контроль»: виміряйте L при кількох t і побудуйте L² від t. Нахил 8D<sub>W</sub> дає коефіцієнт Вагнера.</li>
+          <li><b>Тонка, але присутня.</b> «Три фази · дуже тонка середня»: зменшуйте D<sub>W</sub> середньої фази до 0.01. Вона тоншає, але показник росту лишається ½.</li>
+          <li><b>Показник одразу після народження.</b> Злет кривої на панелі vi праворуч від вертикальної позначки народження — не похибка розрахунку, і його форма залежить від того, як фаза народилася. При <b>плавному перетині порогу</b> (сценарії «Дві фази · послідовна поява», «Три фази · запізніла середня») швидкість росту в сам момент t* дорівнює нулю, тож L ∝ (t − t*)² і n ≈ 2t/(t − t*). При <b>стрибку умов</b>, наприклад у мить вичерпання плівки A, швидкість одразу скінченна, тож L ∝ (t − t*) і n ≈ t/(t − t*). Порівняйте сценарії «Дві фази · послідовна поява» і «Тонка плівка» — коефіцієнт при розбіжності відрізняється вдвічі.</li>
+          <li><b>Відсутня фаза.</b> «Дві фази · послідовна поява»: зменшуйте κ фази γ і стежте, як зростає критична товщина на панелі iv.</li>
+          <li><b>Плівка проти масивної пари.</b> У тому самому сценарії поставте h<sub>A</sub> = 1.5, а потім 5. У першому випадку AB з'являється лише після вичерпання A, у другому — ще до нього, при L<sub>β</sub> = 3.55.</li>
+          <li><b>Правило адитивності.</b> Будь-який сценарій без бар'єрів: панель iii показує ⟨x²⟩/2ΣD<sub>W</sub>t = 1 вже на ранніх стадіях. На найперших кроках відношення відхилене: шари ще порівнянні з числовим зародком, з якого стартує розрахунок. Увімкніть бар'єр на одній з фаз і подивіться, як відношення падає і повільно повертається до одиниці.</li>
+        </ul>
+      </section>
+
+      <section id="sec-params">
+        <h2><span class="roman">xi.</span>Параметри</h2>
+        <p>Усі величини безрозмірні: довжина в умовних одиницях ℓ, час у τ. Тоді D<sub>W</sub> вимірюється в ℓ²/τ, κ — у ℓ/τ, λ = D<sub>W</sub>/κ — у ℓ.</p>
+        <table class="params">
+          <thead><tr><th>параметр</th><th>діапазон</th><th>зміст</th></tr></thead>
+          <tbody>
+            <tr><td>n</td><td>1 – 3</td><td>Кількість проміжних фаз на діаграмі стану.</td></tr>
+            <tr><td>c</td><td>0.05 – 0.95</td><td>Частка B у фазі. Фази впорядковані за зростанням c, мінімальний зазор 0.02.</td></tr>
+            <tr><td>D<sub>W</sub></td><td>0.01 – 10</td><td>Інтегральний коефіцієнт дифузії Вагнера фази.</td></tr>
+            <tr><td>κ</td><td>0.01 – 100, ∞</td><td>Швидкість реакції на межах фази. ∞ — чистий дифузійний контроль.</td></tr>
+            <tr><td>h<sub>A</sub></td><td>0.32 – 50, ∞</td><td>Товщина шару A; ∞ — масивний A.</td></tr>
+            <tr><td>t<sub>max</sub></td><td>1 – 1000</td><td>Тривалість відпалу.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="sec-limits">
+        <h2><span class="roman">xii.</span>Обмеження</h2>
+        <ul class="bullet-list">
+          <li><b>Немає бар'єру зародження.</b> Фаза з'являється, щойно здатна рости. Насправді нова фаза спершу мусить зародитися, і різкий градієнт концентрації в тонкій зоні може зробити зародження неможливим — це окремий механізм пригнічення, розвинутий у працях А. М. Гусака зі співавторами. Стохастичні моделі зародження на сайті — теми 08.</li>
+          <li><b>Лінійні сполуки.</b> Фаза з широкою областю гомогенності має всередині шару градієнт, і сталий потік — лише наближення.</li>
+          <li><b>Без ефекту Кіркендала.</b> Модель оперує лише взаємною дифузією і не розділяє власні коефіцієнти A і B, тому рух ґратки й зсув маркерів не обчислюються. Сталий об'єм сам по собі ефекту Кіркендала не усуває — це окреме додаткове спрощення, через яке площини Матано і Кіркендала тут збігаються. Пороутворення — тема 10.</li>
+          <li><b>Однаковий об'єм на атом в усіх фазах.</b> Саме з цього припущення випливає L<sup>фін</sup> = h<sub>A</sub>/(1 − c) і загалом можливість рахувати баланс у довжинах, а не в кількостях речовини.</li>
+          <li><b>Показник n — це форма кривої, а не механізм.</b> Значення n залежить ще й від конкуренції сусідів та моменту появи фази, тому n ≈ 1 у багатофазній системі не означає реакційного контролю. Механізм у панелі iii визначається окремо, за відношенням L/λ.</li>
+          <li><b>κ — ефективний параметр.</b> Він описує сумарний реакційний опір шару; в оригінальному підході Гьозеле–Ту цей опір складається з внесків обох меж фази.</li>
+          <li><b>Фази задані, а не обчислені.</b> Склади, стабільність фаз і значення D<sub>W</sub> — вхідні припущення. Модель не рахує діаграму стану, енергії Гіббса, бар'єри зародження чи температурні залежності.</li>
+          <li><b>Нульова взаємна розчинність A і B.</b> Шари твердих розчинів на краях зони не утворюються.</li>
+          <li><b>Одновимірність.</b> Межі плоскі, дифузія межами зерен і латеральний ріст зерен фаз не враховуються, хоча в реальних плівках вони часто головні.</li>
+          <li><b>Сталі D<sub>W</sub> і κ.</b> У реальних шарах вони залежать від розміру зерна, напружень і домішок, а отже й від часу.</li>
+        </ul>
+      </section>
+
+      <section id="sec-refs">
+        <h2><span class="roman">xiii.</span>Джерела</h2>
+        <ol class="ref-list">
+          <li>G. V. Kidson, <em>Some aspects of the growth of diffusion layers in binary systems</em>, J. Nucl. Mater. <b>3</b>, 21 (1961). <a href="https://doi.org/10.1016/0022-3115(61)90175-1" target="_blank" rel="noopener">doi:10.1016/0022-3115(61)90175-1</a>
+            <span class="why">Класичний аналіз багатофазного росту з першого закону Фіка; умови, за яких фаза не виростає до помітної ширини.</span></li>
+          <li>C. Wagner, <em>The evaluation of data obtained with diffusion couples of binary single-phase and multiphase systems</em>, Acta Metall. <b>17</b>, 99 (1969). <a href="https://doi.org/10.1016/0001-6160(69)90131-X" target="_blank" rel="noopener">doi:10.1016/0001-6160(69)90131-X</a>
+            <span class="why">Уведення інтегрального коефіцієнта дифузії для фаз з вузькою областю гомогенності.</span></li>
+          <li>B. E. Deal, A. S. Grove, <em>General relationship for the thermal oxidation of silicon</em>, J. Appl. Phys. <b>36</b>, 3770 (1965). <a href="https://doi.org/10.1063/1.1713945" target="_blank" rel="noopener">doi:10.1063/1.1713945</a>
+            <span class="why">Лінійно-параболічний закон росту шару з послідовними реакційним і дифузійним опорами.</span></li>
+          <li>U. Gösele, K. N. Tu, <em>Growth kinetics of planar binary diffusion couples: “thin-film case” versus “bulk cases”</em>, J. Appl. Phys. <b>53</b>, 3252 (1982). <a href="https://doi.org/10.1063/1.331028" target="_blank" rel="noopener">doi:10.1063/1.331028</a>
+            <span class="why">Бар'єри на межах як причина відсутніх фаз у тонких плівках; критична товщина і послідовний ріст.</span></li>
+          <li>A. M. Gusak, K. P. Gurov, <em>Kinetics of phase formation in the diffusion zone during interdiffusion: general theory</em>, Fiz. Met. Metalloved. <b>53</b>, № 5, 842 (1982), рос.
+            <span class="why">Ідея кінетичного пригнічення фаз сусідніми шарами.</span></li>
+          <li>F. J. J. van Loo, <em>Multiphase diffusion in binary and ternary solid-state systems</em>, Prog. Solid State Chem. <b>20</b>, 47 (1990). <a href="https://doi.org/10.1016/0079-6786(90)90007-3" target="_blank" rel="noopener">doi:10.1016/0079-6786(90)90007-3</a>
+            <span class="why">Великий огляд багатофазної дифузії, експериментальні методики та коефіцієнти Вагнера.</span></li>
+          <li>A. M. Gusak, T. V. Zaporozhets, Yu. O. Lyashenko, S. V. Kornienko, M. O. Pasichnyy, A. S. Shirinyan, <em>Diffusion-Controlled Solid State Reactions: in Alloys, Thin Films, and Nanosystems</em> (Wiley-VCH, 2010). <a href="https://doi.org/10.1002/9783527631025" target="_blank" rel="noopener">doi:10.1002/9783527631025</a>
+            <span class="why">Монографія черкаської школи: конкуренція фаз, зародження в градієнті, реакції в тонких плівках.</span></li>
+          <li>K. N. Tu, A. M. Gusak, <em>Kinetics in Nanoscale Materials</em> (Wiley, 2014). <a href="https://doi.org/10.1002/9781118743140" target="_blank" rel="noopener">doi:10.1002/9781118743140</a>
+            <span class="why">Реакції в тонких плівках і наносистемах, зокрема силіциди.</span></li>
+          <li>A. M. Gusak, N. Storozhuk, <em>Two remarks on Wagner integrated diffusion coefficient</em>, Metallofiz. Noveishie Tekhnol. <b>41</b>, 583 (2019). <a href="https://doi.org/10.15407/mfint.41.05.0583" target="_blank" rel="noopener">doi:10.15407/mfint.41.05.0583</a>
+            <span class="why">Правило адитивності ⟨x²⟩ = 2ΣD<sub>W</sub>t, яке перевіряє панель iii.</span></li>
+          <li>A. M. Gusak, O. Yu. Lyashenko, F. Hodaj, <em>The competition of intermediate phases in the diffusion zone</em>, Inorg. Mater. Appl. Res. <b>10</b>, 517 (2019). <a href="https://doi.org/10.1134/S2075113319030109" target="_blank" rel="noopener">doi:10.1134/S2075113319030109</a>
+            <span class="why">Кінетичне і термодинамічне пригнічення фаз: огляд ідей, започаткованих з К. П. Гуровим.</span></li>
+          <li>A. Gusak, T. Zaporozhets, N. Storozhuk, <em>Phase competition in solid-state reactive diffusion revisited — stochastic kinetic mean-field approach</em>, J. Chem. Phys. <b>150</b>, № 17 (2019). <a href="https://doi.org/10.1063/1.5086046" target="_blank" rel="noopener">doi:10.1063/1.5086046</a>
+            <span class="why">Та сама конкуренція фаз, змодельована на атомному рівні методом SKMF.</span></li>
+          <li>A. M. Gusak, N. V. Storozhuk, <em>Modelling of phase formation in solid–solid and solid–liquid interactions: new developments</em>, Prog. Phys. Met. <b>22</b>, 481 (2021). <a href="https://doi.org/10.15407/ufm.22.04.481" target="_blank" rel="noopener">doi:10.15407/ufm.22.04.481</a>
+            <span class="why">Відкритий огляд сучасних методів моделювання реакційної дифузії.</span></li>
+          <li>V. I. Dybkov, <em>Reaction Diffusion and Solid State Chemical Kinetics</em> (IPMS Publications, Kyiv, 2002).
+            <span class="why">Фізико-хімічний погляд із реакціями на межах; аргументи на користь послідовної появи шарів.</span></li>
+        </ol>
+      </section>
+    </article>
+  </div>
+</div>
+
+</div>
+
+<script src="../js/models/model-7_1-reaction-diffusion.js"></script>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Впорядкування бінарних сплавів · лабораторія</title>
+<!-- meta:start -->
+<meta name="description" content="Як атоми двох металів упорядковуються в ґратці за різних температур і складу: теорія поруч із симуляцією для ланцюжка, площини та об’ємних кристалів.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Впорядкування бінарних сплавів · лабораторія">
+<meta property="og:description" content="Як атоми двох металів упорядковуються в ґратці за різних температур і складу: теорія поруч із симуляцією для ланцюжка, площини та об’ємних кристалів.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/models/model-9_1-ordering.html">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/models/model-9_1-ordering.css">
+</head>
+<body>
+<div class="app">
+
+<nav class="top-nav">
+  <a class="home-link" href="../index.html" aria-label="Повернутися на головну сторінку">← На головну</a>
+  <div class="top-nav-tabs" aria-label="Перемикання сторінок моделі">
+    <button id="tab-sim" class="active" data-page="sim"><span class="nav-title">Симуляція</span></button>
+    <button id="tab-docs" data-page="docs"><span class="nav-title">Документація</span></button>
+  </div>
+</nav>
+
+<div class="page active" id="page-sim">
+
+<header>
+  <div class="title-block">
+    <h1>Впорядкування <em>бінарних сплавів</em></h1>
+    <p class="subtitle">ІНТЕРАКТИВНА ЛАБОРАТОРІЯ · МОНТЕ-КАРЛО З ОБМІННИМ МЕХАНІЗМОМ · НАБЛИЖЕННЯ БРЕГГА–ВІЛЬЯМСА · СІМ ҐРАТОК · ДРУГА КООРДИНАЦІЙНА СФЕРА · АНТИФАЗНІ ДОМЕНИ</p>
+  </div>
+  <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusLabel">PAUSE</span></div>
+</header>
+
+<div class="panels">
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">i.</span>ґратка <span class="sub" id="latSub">· Монте-Карло</span></div>
+        <div class="panel-header-right">
+          <button class="icon-btn" id="pngLatBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="lat-canvas" id="latCanvas"></canvas>
+      <div class="viewbar" id="viewBar">
+        <div class="vb-row" id="vbDim">
+          <span class="vb-label">Вигляд</span>
+          <div class="view-toggle" id="dimToggle">
+            <button data-view="3d" title="Увесь кристал у перспективі — можна обертати"><span class="vb-ico">◈</span>Об'єм</button>
+            <button data-view="layer" title="Один атомний шар куба — гортається повзунком"><span class="vb-ico">▤</span>Переріз</button>
+          </div>
+          <button class="icon-btn vb-reset" id="reset3dBtn" title="Повернути початковий ракурс">↺ ракурс</button>
+        </div>
+        <div class="vb-row" id="vbLayer">
+          <span class="vb-label">Шар</span>
+          <input type="range" id="layer_slider" min="0" max="1" step="1" value="0">
+          <span class="gauge-val" id="layer_val">1 / 1</span>
+        </div>
+        <div class="vb-row">
+          <span class="vb-label">Колір</span>
+          <div class="view-toggle" id="viewToggle">
+            <button data-view="atoms" title="Кожен вузол забарвлено за сортом атома: A або B"><span class="vb-sws"><span class="vb-dot" style="background:#0066cc"></span><span class="vb-dot" style="background:#d5dbe4"></span></span>Сорт атомів</button>
+            <button data-view="dom" title="Кожен вузол забарвлено за тим, до якого антифазного домену належить його окіл"><span class="vb-sws"><span class="vb-dot" style="background:#0066cc"></span><span class="vb-dot" style="background:#c2410c"></span><span class="vb-dot" style="background:#1d8348"></span></span>Домени</button>
+          </div>
+        </div>
+        <div class="vb-row" id="vbShow">
+          <span class="vb-label">Показати</span>
+          <div class="view-toggle" id="showToggle">
+            <button data-view="edge" title="Лише вузли на антифазних межах і в невпорядкованих ділянках — сама доменна структура">Межі доменів</button>
+            <button data-view="minor" title="Лише атоми меншості — видно надструктуру й острівці">Атоми меншості</button>
+            <button data-view="all" title="Усі вузли кристала, напівпрозоро">Усі вузли</button>
+          </div>
+        </div>
+        <div class="vb-legend" id="latLegend"></div>
+      </div>
+      <div class="caption" id="latCaption"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">ii.</span>фазова діаграма Брегга–Вільямса <span class="sub">· клік обирає c і T — і під час прогону</span></div>
+        <div class="panel-header-right"><button class="icon-btn" id="pngPhaseBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="graph-canvas" id="phaseGraph" style="height:470px;cursor:crosshair;"></canvas>
+      <div class="caption">
+        <div class="legend" style="margin-bottom:6px;">
+          <span><span class="sw" style="background:#f5f5f7;border:1px solid #d2d2d7"></span>невпорядкована</span>
+          <span><span class="sw" style="background:#bcd6f0"></span><span id="legOrd">впорядкована</span></span>
+          <span id="legL10" style="display:none"><span class="sw" style="background:#cfc2eb"></span>L1₀</span>
+          <span><span class="sw" style="background:#f3d9b3"></span>двофазна</span>
+          <span><span class="sw" style="background:#e6a978"></span>двофазна, g″ &lt; 0</span>
+          <span data-info="leg_T0"><span class="ln" style="border-color:#1d1d1f"></span>T₀(c)</span>
+          <span data-info="leg_Ts"><span class="ln" style="border-color:#c2410c;border-top-style:dashed"></span>T*(c)</span>
+          <span data-info="leg_MC"><span class="ln" style="border-color:#7c5fb8;border-top-width:3px"></span>T<sub>peak</sub> МК</span>
+        </div>
+        <span id="phaseCaption"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iii.</span>керування</div></div>
+      <div class="panel-body">
+        <div class="button-row">
+          <button class="primary" id="startBtn">▶ Старт</button>
+          <button id="pauseBtn">‖ Пауза</button>
+          <button class="danger" id="resetBtn">↻ Скинути</button>
+          <button id="csvBtn">↓ CSV</button>
+        </div>
+        <div class="select-group scen-group"><label>Сценарій</label><div id="scenMount"></div></div>
+
+        <div class="ctrl-section">
+          <div class="ctrl-head">Параметри <span>· після «Старт» змінюються лише c і T — повзунками або кліком на фазовій діаграмі</span></div>
+          <div class="select-stack">
+            <div class="select-group"><label>Ґратка</label><div id="structMount"></div></div>
+            <div class="select-group"><label>Динаміка</label><div id="dynMount"></div></div>
+            <div class="select-group"><label>Початок</label><div id="initMount"></div></div>
+          </div>
+          <div class="controls-grid">
+            <div>
+              <div class="slider-block" id="blk_c">
+                <div class="slider-label"><span class="name" data-info="c"><span class="greek">c</span> · частка атомів A</span><span class="value" id="c_val">0.500</span></div>
+                <input type="range" id="c_slider" min="0.02" max="0.98" step="0.005" value="0.5">
+              </div>
+              <div class="stoich-row" id="stoichRow"></div>
+              <div class="slider-block" id="blk_L">
+                <div class="slider-label"><span class="name" data-info="L">L · розмір ґратки</span><span class="value" id="L_val">—</span></div>
+                <input type="range" id="L_slider" min="0" max="4" step="1" value="2">
+              </div>
+              <div class="slider-block off" id="blk_kappa">
+                <div class="slider-label"><span class="name" data-info="kappa"><span class="greek">κ</span> · зв'язок у площині (ГЩП)</span><span class="value" id="kappa_val">1.00</span></div>
+                <input type="range" id="kappa_slider" min="0" max="1.5" step="0.05" value="1" disabled>
+              </div>
+            </div>
+            <div>
+              <div class="slider-block" id="blk_T">
+                <div class="slider-label"><span class="name" data-info="T"><span class="greek">T</span> · температура, |E<sub>I</sub>|/k<sub>B</sub></span><span class="value" id="T_val">3.00</span></div>
+                <input type="range" id="T_slider" min="0.01" max="5" step="0.01" value="3">
+              </div>
+              <div class="slider-block" id="blk_E2">
+                <div class="slider-label"><span class="name" data-info="E2">E<sub>II</sub> / |E<sub>I</sub>| · друга сфера</span><span class="value" id="E2_val">0.00</span></div>
+                <input type="range" id="E2_slider" min="-1" max="2" step="0.05" value="0">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="time-controls">
+          <div class="slider-block" id="blk_speed">
+            <div class="slider-label"><span class="name" data-info="speed">швидкість часу</span><span class="value" id="speed_val">1×</span></div>
+            <input type="range" id="speed_slider" min="0" max="6" step="1" value="3">
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="side-stack">
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title"><span class="num">iv.</span>спостереження</div></div>
+        <div class="panel-body">
+          <div class="stat-grid">
+            <div class="stat accent"><div class="label"><span class="sym">t</span>час, MCS</div><div class="value" id="st_t">0</div></div>
+            <div class="stat accent"><div class="label"><span class="sym">η</span>Монте-Карло</div><div class="value" id="st_eta">—</div></div>
+            <div class="stat exact"><div class="label"><span class="sym">η</span>Брегг–Вільямс</div><div class="value" id="st_etaBW">—</div></div>
+            <div class="stat"><div class="label"><span class="sym">e</span>МК / БВ, на атом</div><div class="value sm" id="st_e">—</div></div>
+            <div class="stat"><div class="label"><span class="sym">α</span><sub>1</sub> ближній порядок</div><div class="value sm" id="st_sro">—</div></div>
+            <div class="stat"><div class="label"><span class="sym">T</span><sub>0</sub> БВ · рід</div><div class="value sm" id="st_T0">—</div></div>
+            <div class="stat"><div class="label">прийнято обмінів</div><div class="value sm" id="st_acc">—</div></div>
+            <div class="stat"><div class="label"><span class="sym">N</span>вузлів</div><div class="value sm" id="st_N">—</div></div>
+          </div>
+          <div class="extra" id="st_extra">—</div>
+        </div>
+      </div>
+      <div class="panel scan-panel">
+        <div class="panel-header">
+          <div class="panel-title">сканування за температурою <span class="sub">· η(T), e(T), c<sub>V</sub>(T) — окремий прогін замість «Старт»</span></div>
+        </div>
+        <div class="panel-body">
+          <div class="scan-row">
+            <button id="scanHeatBtn" title="Старт з ідеального порядку при 0.12 T₀ і крок за кроком угору до 1.12 T₀">↗ Нагрівання з порядку</button>
+            <button id="scanCoolBtn" title="Старт з хаосу при 1.12 T₀ і крок за кроком униз до 0.12 T₀">↘ Охолодження з хаосу</button>
+          </div>
+          <div class="scan-row">
+            <span class="vb-label">Точність</span>
+            <div class="view-toggle" id="precToggle">
+              <button data-view="0">швидко</button>
+              <button data-view="1" class="active">звичайно</button>
+              <button data-view="2">довго</button>
+            </div>
+            <span class="prec-hint" id="precHint"></span>
+          </div>
+          <div class="progress-line" id="progressLine">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">v.</span>параметр порядку <span class="sub">· η(T): теорія і Монте-Карло</span></div>
+        <div class="panel-header-right"><button class="icon-btn" id="pngEtaBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="graph-canvas" id="etaGraph" style="height:320px;"></canvas>
+      <div class="caption" id="etaCaption"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">vi.</span>термодинаміка <span class="sub">· при фіксованому c</span></div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="thToggle">
+            <button data-view="cv" class="active">c<sub>V</sub>(T)</button>
+            <button data-view="e">e(T)</button>
+          </div>
+          <button class="icon-btn" id="pngThBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="thGraph" style="height:320px;"></canvas>
+      <div class="caption" id="thCaption"></div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">vii.</span>кінетика <span class="sub">· поточний прогін</span></div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="kinToggle">
+            <button data-view="eta" class="active">η(t)</button>
+            <button data-view="e">e(t)</button>
+            <button data-view="sro">α₁(t)</button>
+          </div>
+          <button class="icon-btn" id="pngKinBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="kinGraph"></canvas>
+      <div class="caption" id="kinCaption"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">viii.</span>теорія Брегга–Вільямса</div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="gToggle">
+            <button data-view="f" class="active">f(η)</button>
+            <button data-view="g">g(c)</button>
+            <button data-view="eta">η(c)</button>
+            <button data-view="g2">g″(c)</button>
+          </div>
+          <button class="icon-btn" id="pngGBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="gGraph"></canvas>
+      <div class="caption" id="gCaption"></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="page" id="page-docs">
+  <div class="docs-layout">
+    <aside class="docs-toc">
+      <div class="docs-toc-title">Зміст</div>
+      <ul class="docs-toc-list" id="docsTocList">
+        <li><a href="#sec-intro"><span class="roman">i.</span>Що таке впорядкування</a></li>
+        <li><a href="#sec-eta"><span class="roman">ii.</span>Параметр дальнього порядку</a></li>
+        <li><a href="#sec-f"><span class="roman">iii.</span>Брегг–Вільямс: вільна енергія</a></li>
+        <li><a href="#sec-eq"><span class="roman">iv.</span>Рівновага і T₀</a></li>
+        <li><a href="#sec-mc"><span class="roman">v.</span>Монте-Карло: обмінний механізм</a></li>
+        <li><a href="#sec-lat"><span class="roman">vi.</span>Сім ґраток</a></li>
+        <li><a href="#sec-meas"><span class="roman">vii.</span>Що вимірюється</a></li>
+        <li><a href="#sec-ii"><span class="roman">viii.</span>Друга сфера</a></li>
+        <li><a href="#sec-pd"><span class="roman">ix.</span>Фазова діаграма</a></li>
+        <li><a href="#sec-exp"><span class="roman">x.</span>Досліди</a></li>
+        <li><a href="#sec-params"><span class="roman">xi.</span>Параметри</a></li>
+        <li><a href="#sec-limits"><span class="roman">xii.</span>Обмеження</a></li>
+        <li><a href="#sec-refs"><span class="roman">xiii.</span>Джерела</a></li>
+      </ul>
+    </aside>
+
+    <article class="docs-content">
+      <h1>Впорядкування <em>бінарних сплавів</em></h1>
+      <p class="lede">Якщо зв'язок між різнорідними атомами вигідніший за зв'язки між однаковими, то при охолодженні випадковий твердий розчин перестає бути випадковим: атоми розходяться по різних підґратках і виникає надструктура. Ступінь такого впорядкування описує параметр дальнього порядку, який при температурі переходу обертається на нуль. Модель рахує це двома способами одночасно: феноменологічно — через вільну енергію в наближенні середнього поля, де кореляціями знехтувано, і мікроскопічно — прямим Монте-Карло з обміном пар атомів, на семи ґратках від ланцюжка до щільних упаковок. Обидва результати лягають на одні графіки, тож видно, де середнє поле справджується, а де воно завищує температуру переходу й не помічає ближнього порядку, що зберігається й вище неї.</p>
+
+      <section id="sec-intro">
+        <h2><span class="roman">i.</span>Що таке впорядкування</h2>
+        <p>Розглянемо сплав заміщення A–B, у якому всі вузли ґратки однакові, а атоми розміщуються по них випадково. У такому <em class="acc">невпорядкованому</em> стані ймовірність знайти атом A в будь-якому вузлі дорівнює його концентрації c. Частина сплавів (β-латунь CuZn, Cu₃Au, CuAu, Fe₃Al) при охолодженні переходить у стан, де вузли розпадаються на дві (або більше) підґратки: на одній переважно сидять атоми A, на іншій — B. Ґратка вузлів лишається тією самою, але симетрія розподілу атомів знижується. Таку структуру називають <em class="acc">надструктурою</em>.</p>
+        <p>Рушійна сила — енергія пар. Якщо позначити енергії пар сусідів V<sub>AA</sub>, V<sub>BB</sub>, V<sub>AB</sub>, то від розміщення атомів залежить лише одна комбінація — <em class="acc">енергія змішування</em>:</p>
+        <div class="formula-block" data-tex="E_{\text{mix}} = V_{AB} - \frac{V_{AA}+V_{BB}}{2}"><span class="formula-fallback">E_mix = V_AB − (V_AA + V_BB)/2</span></div>
+        <p>При E<sub>mix</sub> &lt; 0 вигідні різнойменні сусіди, і сплав упорядковується. При E<sub>mix</sub> &gt; 0 вигідні однойменні сусіди, і сплав схильний до розпаду (тема 08, а також моделі 4.2 і 4.3). Смирнов користується <em class="acc">енергією впорядкування</em> w = 2v<sub>AB</sub> − v<sub>AA</sub> − v<sub>BB</sub>, де v = −V — енергії з оберненим знаком. Отже,</p>
+        <div class="formula-block" data-tex="w = -2E_{\text{mix}},\qquad w>0\;\Longleftrightarrow\;E_{\text{mix}}<0"><span class="formula-fallback">w = −2E_mix</span></div>
+        <p>У моделі енергія першої координаційної сфери завжди від'ємна, E<sub>I</sub> = −1, і саме |E<sub>I</sub>| є одиницею енергії й температури (k<sub>B</sub> = 1).</p>
+      </section>
+
+      <section id="sec-eta">
+        <h2><span class="roman">ii.</span>Параметр дальнього порядку</h2>
+        <p>Нехай частка вузлів першої підґратки (законних для A) дорівнює ν, другої — 1 − ν. Для β-латуні ν = ½, для AuCu₃ ν = ¼. Позначимо p₁ і p₂ ймовірності знайти атом A на вузлі першої і другої підґраток (апріорні ймовірності). Збереження кількості атомів дає νp₁ + (1 − ν)p₂ = c, і Смирнов (ф. 23.5–23.6) вводить один параметр:</p>
+        <div class="formula-block" data-tex="\eta = \frac{p_1 - c}{1-\nu},\qquad p_1 = c + (1-\nu)\,\eta,\qquad p_2 = c - \nu\,\eta"><span class="formula-fallback">η = (p₁ − c)/(1 − ν); p₁ = c + (1 − ν)η; p₂ = c − νη</span></div>
+        <p>У невпорядкованому стані p₁ = p₂ = c, тобто η = 0. У сплаві стехіометричного складу c = ν повний порядок означає p₁ = 1, p₂ = 0, тобто η = 1. Поза стехіометрією ідеальне чергування неможливе, і максимальне значення менше за одиницю (Смирнов, ф. 23.7–23.8, рис. 55):</p>
+        <div class="formula-block" data-tex="\eta_{\max} = \frac{c}{\nu}\;\;(c\le\nu),\qquad \eta_{\max} = \frac{1-c}{1-\nu}\;\;(c\ge\nu)"><span class="formula-fallback">η_max = c/ν при c ≤ ν; (1 − c)/(1 − ν) при c ≥ ν</span></div>
+        <p>У спостереженнях показано і саме η, і відношення η/η<sub>max</sub> (параметр η<sub>*</sub> за Смирновим, ф. 23.9–23.11): воно показує, наскільки порядок близький до максимально можливого саме для цього складу.</p>
+        <p class="muted">Для ν ≠ ½ параметр може бути й від'ємним: тоді атоми A займають підґратку більшості. Для ГЦК із ν = ¼ це означає перехід від структури AB₃ (c ≈ ¼) до A₃B (c ≈ ¾). Модель шукає мінімум по всьому допустимому інтервалу η, тому обидві структури виходять з однієї формули.</p>
+      </section>
+
+      <section id="sec-f">
+        <h2><span class="roman">iii.</span>Брегг–Вільямс: вільна енергія без кореляцій</h2>
+        <p>Наближення Брегга–Вільямса (у вітчизняній літературі — Горського–Брегга–Вільямса) нехтує кореляціями: імовірність того, що два сусідні вузли зайняті певними атомами, дорівнює добутку апріорних імовірностей. Тоді енергія — це сума по групах зв'язків b (перша сфера, друга сфера) з їхніми енергіями змішування E<sub>b</sub>:</p>
+        <div class="formula-block" data-tex="e = \sum_b E_b\cdot\frac12\sum_{L,L'=1}^{2}\nu_L\,z^{(b)}_{LL'}\Bigl[p_L(1-p_{L'}) + p_{L'}(1-p_L)\Bigr]"><span class="formula-fallback">e = Σ_b E_b · ½ Σ_{L,L'} ν_L z_{LL'} [p_L(1 − p_L') + p_L'(1 − p_L)]</span></div>
+        <p>Тут ν₁ = ν, ν₂ = 1 − ν, а z<sup>(b)</sup><sub>LL'</sub> — скільки сусідів підґратки L' має вузол підґратки L у групі b. Вираз у дужках — імовірність, що пара різнойменна. Доданки, лінійні за p, від розміщення атомів не залежать і відкинуті. Ентропія — логарифм числа перестановок атомів по вузлах кожної підґратки (Смирнов, ф. 26.3) за формулою Стірлінга:</p>
+        <div class="formula-block" data-tex="s = -\Bigl[\nu\,\varphi(p_1) + (1-\nu)\,\varphi(p_2)\Bigr],\qquad \varphi(p) = p\ln p + (1-p)\ln(1-p)"><span class="formula-fallback">s = −[νφ(p₁) + (1 − ν)φ(p₂)], φ(p) = p ln p + (1 − p) ln(1 − p)</span></div>
+        <div class="formula-block" data-tex="f(T,c,\eta) = e(c,\eta) - T\,s(c,\eta)"><span class="formula-fallback">f = e − T s</span></div>
+        <h3><span class="num">1.</span>Приклад: ОЦК-ґратка типу β-латуні</h3>
+        <p>Кожен вузол має 8 найближчих сусідів, усі з іншої підґратки: z₁₂ = z₂₁ = 8, ν = ½. Підстановка дає</p>
+        <div class="formula-block" data-tex="f = 8E_{\rm I}\,c(1-c) + 2E_{\rm I}\,\eta^2 + \frac{T}{2}\Bigl[\bigl(c+\tfrac{\eta}{2}\bigr)\ln\bigl(c+\tfrac{\eta}{2}\bigr) + \bigl(c-\tfrac{\eta}{2}\bigr)\ln\bigl(c-\tfrac{\eta}{2}\bigr) + (c\to 1-c)\Bigr]"><span class="formula-fallback">f = 8E_I c(1 − c) + 2E_I η² + (T/2)[Σ (c ± η/2) ln(c ± η/2) + ті самі для 1 − c]</span></div>
+        <p>Це точно формула Смирнова (26.4) з z = 8 і w = −2E<sub>I</sub>: доданок −(z/8)wη² дорівнює 2E<sub>I</sub>η². Панель ii будує саме f(η) − f(0) за різних температур, як рис. 57 і 62 у Смирнова.</p>
+      </section>
+
+      <section id="sec-eq">
+        <h2><span class="roman">iv.</span>Рівновага і температура переходу</h2>
+        <p>Рівноважний η при заданих T і c — це глобальний мінімум f по η. Для ґраток із двома еквівалентними підґратками (ν = ½) умова ∂f/∂η = 0 дає рівняння Смирнова (26.6):</p>
+        <div class="formula-block" data-tex="\ln\frac{\bigl(c_A+\frac{\eta}{2}\bigr)\bigl(c_B+\frac{\eta}{2}\bigr)}{\bigl(c_A-\frac{\eta}{2}\bigr)\bigl(c_B-\frac{\eta}{2}\bigr)} = \frac{z\,w}{k_BT}\,\eta"><span class="formula-fallback">ln[(c_A + η/2)(c_B + η/2) / ((c_A − η/2)(c_B − η/2))] = z w η / k_BT</span></div>
+        <p>Розклад лівої частини при малих η дає температуру, нижче якої з'являється розв'язок η ≠ 0 (ф. 26.8):</p>
+        <div class="formula-block" data-tex="k_BT_0 = z\,w\,c_A c_B = 2z\,|E_{\rm I}|\,c(1-c),\qquad k_BT_0\bigl(\tfrac12\bigr) = \frac{z\,|E_{\rm I}|}{2}"><span class="formula-fallback">k_BT₀ = z w c_A c_B = 2z|E_I| c(1 − c)</span></div>
+        <p>У загальному випадку модель рахує межу стійкості невпорядкованого стану T* з коефіцієнта при η² у розкладі f:</p>
+        <div class="formula-block" data-tex="f = f_0 + \Bigl[a_E + \frac{\nu(1-\nu)}{2\,c(1-c)}\,T\Bigr]\eta^2 + \dots\quad\Longrightarrow\quad T^{*} = -\frac{2\,a_E\,c(1-c)}{\nu(1-\nu)}"><span class="formula-fallback">T* = −2 a_E c(1 − c)/(ν(1 − ν)), a_E — коефіцієнт при η² в енергії</span></div>
+        <p>Якщо в розкладі є кубічний член (він з'являється, коли ν ≠ ½, бо заміна η → −η вже не є перейменуванням підґраток), перехід стає переходом <em class="acc">першого роду</em>: другий мінімум f виникає при скінченному η ще до того, як η = 0 втрачає стійкість, тож T₀ &gt; T*. Тому модель визначає T₀(c) не формулою, а прямо: як найвищу температуру, за якої глобальний мінімум f лежить при η ≠ 0. Для переходу другого роду T₀ = T*, для першого роду T₀ &gt; T*, і обидві криві показано на фазовій діаграмі.</p>
+        <h3><span class="num">1.</span>Поведінка біля T₀</h3>
+        <ul class="bullet-list">
+          <li><b>Другий рід</b> (ОЦК, квадратна, проста кубічна): η ~ √(T₀ − T) (ф. 24.8, 26.20), теплоти переходу немає, а теплоємність стрибає. При c = ½ стрибок не залежить від z: Δc<sub>V</sub> = 3/2·k<sub>B</sub> на атом (ф. 26.17).</li>
+          <li><b>Перший рід</b> (ГЦК L1₂): η стрибає від 0 до η₀, енергія — на величину теплоти переходу. Для AB₃ Смирнов отримує kT₀ = 0.82w, η₀ = 0.46, ΔE = 0.098·NkT₀ (ф. 27.7–27.8).</li>
+        </ul>
+      </section>
+
+            <section id="sec-mc">
+        <h2><span class="roman">v.</span>Монте-Карло: обмінний механізм</h2>
+        <p>Мікроскопічна модель використовує ту саму енергію, що й Брегг–Вільямс, але без жодних наближень щодо кореляцій. Кожен вузол зайнятий конкретним атомом: s<sub>i</sub> = 1 (A) або 0 (B). Енергія конфігурації — сума по групах зв'язків (перша сфера, друга сфера, для ГЩП окремо зв'язки в площині):</p>
+        <div class="formula-block" data-tex="E = \sum_b E_b\,N^{(b)}_{AB},\qquad N^{(b)}_{AB} = \sum_{\langle ij\rangle_b}\bigl[s_i(1-s_j)+s_j(1-s_i)\bigr]"><span class="formula-fallback">E = Σ_b E_b · N_AB^(b)</span></div>
+        <p>Тут N<sup>(b)</sup><sub>AB</sub> — число різнойменних пар у групі b. Оскільки ця енергія збігається з енергією Брегга–Вільямса, коли кореляцій немає, енергії МК і середнього поля можна порівнювати напряму: для ідеально впорядкованих станів вони збігаються точно (розділ xi).</p>
+        <h3><span class="num">1.</span>Алгоритм</h3>
+        <ol class="ref-list" style="list-style:decimal;">
+          <li>Обирається випадковий вузол i і випадковий найближчий сусід j (для ГЩП — з усіх 12, у площині й між площинами).</li>
+          <li>Якщо атоми однакові, нічого не відбувається. Інакше пропонується обмін A ↔ B і рахується зміна енергії ΔE: різниця локальних енергій вузлів i та j після і до обміну. Зв'язок i–j лишається різнойменним і в ΔE не входить.</li>
+          <li>Обмін приймається з імовірністю Метрополіса W = min(1, e<sup>−ΔE/k<sub>B</sub>T</sup>).</li>
+          <li>N таких спроб утворюють один крок Монте-Карло (MCS), який є одиницею часу.</li>
+        </ol>
+        <div class="formula-block" data-tex="W(i\leftrightarrow j) = \min\Bigl(1,\;e^{-\Delta E/k_BT}\Bigr),\qquad \Delta E = \bigl[\varepsilon_i+\varepsilon_j\bigr]_{\text{після}} - \bigl[\varepsilon_i+\varepsilon_j\bigr]_{\text{до}},\quad \varepsilon_i = \sum_b E_b\sum_{k\in b(i)}\bigl(s_i\oplus s_k\bigr)"><span class="formula-fallback">W = min(1, e^(−ΔE/k_BT)); ΔE — зміна локальних енергій вузлів i, j</span></div>
+        <p>Склад зберігається точно: атоми лише міняються місцями (динаміка Кавасакі). Як і в монографії (§ 6.3.2), імовірність обміну визначається тільки енергіями до і після обміну, тому результат залежить лише від енергій змішування, а не від окремих V<sub>AA</sub>, V<sub>BB</sub> (немає параметра асиметрії, як у KMF і SKMF).</p>
+        <h3><span class="num">2.</span>Дві динаміки</h3>
+        <ul class="bullet-list">
+          <li><b>Обмін сусідів</b> — фізична кінетика: атом може перейти лише на сусідній вузол. Саме так видно ріст антифазних доменів, рух їхніх меж і концентраційні хвилі. Механізм — прямий обмін, без вакансій (вакансійний механізм, алгоритм RTA і ефект Кіркендала, обговорені в § 6.3 монографії, тут не моделюються).</li>
+          <li><b>Обмін будь-яких A–B</b> — нелокальний обмін двох випадкових атомів. Він задовольняє той самий детальний баланс, тому дає <em class="acc">ту саму рівновагу</em>, але не потребує дифузії і встановлює її в десятки разів швидше. Сканування за температурою чергує цей обмін з обміном сусідів (див. нижче): нелокальний швидко вирівнює склад, локальний рухає межі доменів. Обидва механізми мають ту саму рівновагу, тож чергування її не змінює; що воно прискорює врівноваження на всіх ґратках, окремо не доведено — перевірено на 1D (без нього c<sub>V</sub> при T &lt; 0.4 був занижений) і на квадратній ґратці (T<sub>peak</sub> = 1.136 проти точної 1.135).</li>
+        </ul>
+        <h3><span class="num">3.</span>Сканування за температурою</h3>
+        <p>Кнопки «Нагрівання з порядку» і «Охолодження з хаосу» проходять температури від 0.12 до 1.12 T₀<sup>БВ</sup> (для рівноваги кроки МК чергують обмін будь-яких A–B, який швидко вирівнює склад ділянок, і обмін сусідів, який рухає межі доменів: у 1D лише нелокальний обмін майже не народжує пар меж при низьких T і занижує c<sub>V</sub>) одним монотонним проходом, без повернень назад. Базовий крок — 1/23 інтервалу; якщо енергія між двома сусідніми точками змінилась сильно (велика c<sub>V</sub>, тобто біля переходу), наступний крок зменшується пропорційно, аж до ¼ базового, а врівноваження подвоюється. Після піку крок плавно повертається до базового. Тому точки самі густішають там, де відбувається перехід, а кінетика лишається неперервною історією одного нагрівання чи охолодження. При кожній температурі спершу виконується врівноваження (120, 300 або 800 MCS залежно від режиму; біля переходу — удвічі більше), потім вимірювання (240, 600 або 1600 MCS), розбите на 5 блоків. Розкид блокових середніх дає похибку ±1σ для η і e. Теплоємність c<sub>V</sub> = N·Var(e)/T² рахується з <b>усієї</b> вибірки при цій T: Var = середня дисперсія всередині блоків + дисперсія блокових середніх (якщо брати лише першу частину, біля переходу губиться до 30–40 % флуктуацій). Похибку c<sub>V</sub> оцінює блоковий jackknife. Пік T<sub>peak</sub> шукається після гаусового згладжування з шириною, рівною найменшому кроку сітки. Це груба оцінка: час автокореляції окремо не рахується, і біля переходу, де він різко зростає, похибки занижені. Нагрівання стартує з ідеальної надструктури, тому в системі один домен, і глобальне η має той самий зміст, що в теорії. Охолодження з хаосу проходить через утворення антифазних доменів, і нижче переходу їхні внески в глобальне η частково компенсуються. Тому різниця між нагріванням і охолодженням складається з двох частин: метастабільності біля переходу першого роду (справжній гістерезис) і повільного укрупнення доменів (кінетичний ефект). За однією парою кривих їх не розділити. Зберігаються до чотирьох сканувань — нагрівання й охолодження при різних L.</p>
+      </section>
+
+      <section id="sec-lat">
+        <h2><span class="roman">vi.</span>Сім ґраток зі списку теми</h2>
+        <p>Усі структури описуються двома підґратками, відрізняються лише числом ν і матрицями z. Значення T₀ нижче — для стехіометричного складу і лише першої сфери. Останній стовпчик — положення піку теплоємності в скануваннях цієї сторінки (ґратки за замовчуванням, нагрівання з порядку, «звичайна» точність). Для скінченних ґраток пік зсунутий відносно T<sub>c</sub> нескінченної системи на кілька відсотків.</p>
+        <h3><span class="num">1.</span>Як побудовано ґратки</h3>
+        <p>Кубічні ґратки задано базисом у комірці a³: ПК — 1 вузол, ОЦК — 2 (вершина і центр), ГЦК — 4 (вершина і три центри граней). Перша сфера: 6, 8 і 12 сусідів, друга: 12 (діагоналі граней), 6 і 6 (±a уздовж осей). У ГЩП друга сфера — 6 вузлів на відстані a√2 (по три в кожній сусідній базисній площині). Трикутна ґратка задана в косокутних координатах, ГЩП — як L трикутних шарів з укладанням ABAB. Усі межі періодичні. Підґратки для параметра порядку: парність вузла (ланцюжок, квадратна, ПК), базис (ОЦК, ГЦК), (x + 2y) mod 3 (трикутна), парність шару (ГЩП). Перевірено, що кожна друга сфера складається лише з вузлів тієї самої підґратки, а кожна перша (крім площини ГЩП) — лише з вузлів інших.</p>
+        <table class="params">
+          <thead><tr><th>ґратка, c</th><th>ν</th><th>z перша сфера: (z₁₁ z₁₂ | z₂₁ z₂₂)</th><th>T₀ БВ, |E<sub>I</sub>|/k<sub>B</sub></th><th>рід (БВ)</th><th>точно / література</th><th>МК тут (пік c<sub>V</sub>)</th></tr></thead>
+          <tbody>
+            <tr><td>1D ланцюжок, ½</td><td>½</td><td>(0 2 | 2 0)</td><td>1</td><td>II</td><td><b>переходу немає</b> (Ізінг 1D)</td><td>η → 0</td></tr>
+            <tr><td>2D квадратна, ½</td><td>½</td><td>(0 4 | 4 0)</td><td>2</td><td>II</td><td>1.135 (Онзагер)</td><td>1.14–1.16</td></tr>
+            <tr><td>2D трикутна, ⅓ або ⅔</td><td>⅓</td><td>(0 6 | 3 3)</td><td>1.363</td><td>I</td><td>неперервний, клас Поттса q = 3</td><td>≈ 0.70</td></tr>
+            <tr><td>проста кубічна, ½</td><td>½</td><td>(0 6 | 6 0)</td><td>3</td><td>II</td><td>≈ 2.256</td><td>≈ 2.2</td></tr>
+            <tr><td>ОЦК (B2), ½</td><td>½</td><td>(0 8 | 8 0)</td><td>4</td><td>II</td><td>≈ 3.177</td><td>≈ 2.9–3.0</td></tr>
+            <tr><td>ГЦК (L1₂), ¼ і ¾</td><td>¼</td><td>(0 12 | 4 8)</td><td>1.640</td><td>I</td><td>I рід</td><td>≈ 0.93–0.99, I рід</td></tr>
+            <tr><td>ГЦК (L1₀), ½</td><td>½</td><td>(4 8 | 8 4)</td><td>2</td><td>II (хибно)</td><td>I рід</td><td>≈ 0.93, I рід</td></tr>
+            <tr><td>ГЩП, ½</td><td>½</td><td>шари: (0 6 | 6 0) між площинами + κ·(6 0 | 0 6) у площині + E<sub>II</sub>·(0 6 | 6 0); ряди: (2 4 | 4 2) + κ·(2 4 | 4 2) + E<sub>II</sub>·(6 0 | 0 6)</td><td>шари 3(1 − κ − E<sub>II</sub>), ряди 1 + κ + 3E<sub>II</sub></td><td>II</td><td>—</td><td>ряди ≈ 0.9 (κ = 1); шари ≈ 1.4 (κ = ¼)</td></tr>
+          </tbody>
+        </table>
+        <p class="muted">Стовпчик «точно» для ґраток із двома підґратками при c = ½ отримано з відображення на модель Ізінга: A ↔ s = +1, B ↔ s = −1, обмінна стала J = |E<sub>I</sub>|/2. Тоді k<sub>B</sub>T<sub>c</sub> = 2.269 J для квадратної ґратки (Онзагер), ≈ 4.5115 J для простої кубічної і ≈ 6.354 J для ОЦК (моделі 1.2 і 1.4). Брегг–Вільямс у цих одиницях дає k<sub>B</sub>T₀ = zJ, тобто завищує T₀ на 76 % у 2D і на 25–33 % у 3D.</p>
+        <h3><span class="num">1.</span>Коментарі до окремих ґраток</h3>
+        <ul class="bullet-list">
+          <li><b>1D ланцюжок.</b> Середнє поле передбачає перехід при T₀ = |E<sub>I</sub>|, але насправді в одновимірній системі з короткодійною взаємодією дальнього порядку при T &gt; 0 немає: одна антифазна межа коштує скінченної енергії, а виграє ентропію ~ln N. Брегг–Вільямс цього не бачить, бо нехтує кореляціями. Монте-Карло це підтверджує: при T = 0.5 Брегг–Вільямс дає η = 0.96, а МК на ланцюжку з 2048 вузлів — η ≈ 0.04, і з ростом довжини воно прямує до нуля.</li>
+          <li><b>Трикутна ґратка.</b> При c = ½ і лише першій сфері ґратка фрустрована: на трикутнику неможливо зробити всі три зв'язки різнойменними. Тому розглядається c = ⅓ (або ⅔) зі структурою √3×√3: атоми меншості займають одну з трьох підґраток. Модель об'єднує дві інші підґратки в одну (ν = ⅓), що є точним припущенням для такої структури.</li>
+          <li><b>ГЦК.</b> Ґратка теж фрустрована (кожен вузол входить до трикутників сусідів). На ній конкурують дві надструктури: L1₂ біля c = ¼ і ¾ та L1₀ біля c = ½. Тому модель рахує обидві й у кожній точці (c, T) бере ту, що має меншу вільну енергію. Так у наближенні Брегга–Вільямса будують фазову діаграму системи Cu–Au. Перевірка показала, що без цього кроку анзац L1₂ «впорядковувався» б і при c = ½, де насправді вигідніша L1₀: при c = 0.45, T = 1 f(L1₂) = −3.810, а f(L1₀) = −3.946. Між областями L1₂ і L1₀ виходять двофазні смуги, наприклад 0.349–0.416 при T = 1. Для AuCu наближення без кореляцій дає перехід другого роду, що суперечить і досліду, і теорії Ландау–Ліфшиця: Смирнов прямо пише, що тут «статистична теорія, яка не враховує кореляцію, приводить до якісно неправильного результату» (§ 27).</li>
+          <li><b>ГЩП.</b> Розглядаються два типи порядку AB. <em>Шари</em> (Смирнов § 28): площини A і B чергуються вздовж осі c; кожен вузол має 6 сусідів у сусідніх площинах (інша підґратка) і 6 у своїй (та сама). Якщо обидві групи зв'язків однакові (κ = 1), такий порядок за Смирновим неможливий: T₀ = 6(w − w′)c(1 − c) = 0. Але це не означає, що на ГЩП-ґратці немає порядку взагалі. <em>Ряди</em> A і B у базисній площині (орторомбічна надструктура, три орієнтації) дають кожному вузлу 4 «чужих» сусіди з 6 і в площині, і між площинами. Енергія такого стану −4 на атом проти −3 у шаруватого (перевірено прямим підрахунком; помилку з твердженням «порядку немає» знайшов рецензент). Тому модель для ГЩП, як і для ГЦК, порівнює обидві надструктури. Параметр κ = E<sub>в площині</sub>/E<sub>між площинами</sub> (обидва — перша сфера) дає T₀<sup>шари</sup> = 3(1 − κ) і T₀<sup>ряди</sup> = 1 + κ при c = ½, тож при κ &gt; ½ вигідніші ряди, при κ &lt; ½ — шари. Друга координаційна сфера для ГЩП у моделі є і задається окремо через E<sub>II</sub> (розділ viii); κ стосується лише першої сфери і її не замінює.</li>
+        </ul>
+      </section>
+
+            <section id="sec-meas">
+        <h2><span class="roman">vii.</span>Що вимірюється в Монте-Карло</h2>
+        <h3><span class="num">1.</span>Дальній порядок</h3>
+        <p>Рахуються частки атомів A на підґратках p<sub>k</sub> і з них — η у тих самих означеннях, що в теорії. Для двох підґраток (ланцюжок, квадратна, ПК, ОЦК, ГЩП) η = |p₁ − p₂|. Для трикутної ґратки η = max<sub>k</sub>|p<sub>k</sub> − c|/(⅔). Для ГЦК чотири підґратки (вершини куба і три типи центрів граней) складаються в три компоненти хвилі концентрації:</p>
+        <div class="formula-block" data-tex="\psi_z = \tfrac14(p_0+p_1-p_2-p_3),\quad \psi_y = \tfrac14(p_0+p_2-p_1-p_3),\quad \psi_x = \tfrac14(p_0+p_3-p_1-p_2)"><span class="formula-fallback">ψ_z, ψ_y, ψ_x — комбінації часток на чотирьох підґратках</span></div>
+        <p>У структурі L1₀ ненульова одна компонента (η<sub>L1₀</sub> = 2 max|ψ|), у L1₂ — усі три однакові за модулем (η<sub>L1₂</sub> = (4/3)Σ|ψ|). Обидва показники рахуються завжди і показуються в спостереженнях. Для графіків і сканування береться той, що відповідає надструктурі Брегга–Вільямса для цього складу. Цей вибір фіксований, тому показник не «перескакує» між двома формулами через флуктуації. Підпис картини ставиться лише тоді, коли вона однозначна: відношення другої за величиною |ψ| до першої &gt; 0.75 — L1₂, &lt; 0.35 — L1₀, проміжне — «невизначена» (кілька доменів або змішаний стан), max|ψ| &lt; 0.1 — безлад.</p>
+        <p>Для ГЩП рахуються два типи порядку: шари (η = |p<sub>парні шари</sub> − p<sub>непарні</sub>|) і ряди в базисній площині (той самий вираз для трьох розбиттів вузлів за парністю x + z, y + z і x + y, береться найбільше).</p>
+        <h3><span class="num">2.</span>Ближній порядок</h3>
+        <p>Параметр Каулі для найближчих сусідів (у Смирнова — ф. 23.28):</p>
+        <div class="formula-block" data-tex="\alpha_1 = 1 - \frac{P_{AB}}{2c(1-c)}"><span class="formula-fallback">α₁ = 1 − P_AB/(2c(1 − c))</span></div>
+        <p>Тут P<sub>AB</sub> — частка різнойменних пар. У хаосі α₁ = 0, при впорядкуванні α₁ &lt; 0. На відміну від η, α₁ не чутливий до антифазних доменів і лишається ненульовим вище T<sub>c</sub>. Це той ближній порядок, який Брегг–Вільямс відкидає.</p>
+        <h3><span class="num">3.</span>Локальний параметр порядку і домени</h3>
+        <p>Вигляд «Домени» розфарбовує кожен вузол за складом його околу (сам вузол і перша сфера) — та сама ідея, що «локальний дальній параметр порядку» в § 6.3.1 монографії. Для двох підґраток η(i) = s<sub>i</sub> − ⟨s⟩<sub>сусідів</sub> зі знаком підґратки (ф. 6.3.3): два кольори — два антифазні домени, світлі лінії між ними — антифазні межі. Для трикутної ґратки колір показує, котра з трьох підґраток зайнята атомами меншості. Для ГЦК L1₂ — котра з чотирьох, для L1₀ — вісь чергування шарів.</p>
+        <p>Для 3D-ґраток є два вигляди. «Переріз» — один шар куба, який гортається повзунком. «Об'єм» — уся ґратка кульками, яку можна обертати. Щоб у кубі з тисяч вузлів було що роздивитися, в об'ємі показується не все, а на вибір (рядок «Показати»): <em class="acc">«Межі доменів»</em> — вузли зі слабким локальним порядком (менше 0.4) або з сусідом іншого домену; так видно саму доменну структуру й антифазні межі в об'ємі. <em class="acc">«Атоми меншості»</em> — лише атоми меншості, тобто надструктура й острівці. <em class="acc">«Усі вузли»</em> — усі вузли напівпрозоро. Рядок «Колір» незалежно від цього вибирає, чим забарвлено вузли: сортом атома чи доменом, а легенда під ґраткою пояснює кольори. Кульки малюються від дальніх до ближніх, дальні трохи бліднуть.</p>
+        <h3><span class="num">4.</span>Теплоємність</h3>
+        <p>Теплоємність у МК рахується з флуктуацій енергії (e — енергія на атом):</p>
+        <div class="formula-block" data-tex="c_V = \frac{N}{k_BT^2}\Bigl(\langle e^2\rangle - \langle e\rangle^2\Bigr)"><span class="formula-fallback">c_V = N(⟨e²⟩ − ⟨e⟩²)/(k_BT²)</span></div>
+        <p>Положення її піку T<sub>peak</sub> — це лише <em class="acc">оцінка</em> температури переходу для скінченної ґратки, а не сама T<sub>c</sub>. Пік теплоємності є в будь-якій системі, зокрема й там, де фазового переходу немає: в 1D-ланцюжку c<sub>V</sub>(T) має плавний максимум (близько T ≈ 0.5 при N = 512), хоча дальнього порядку при T &gt; 0 немає. Перехід підтверджує не сам пік, а його поведінка зі зростанням L: при справжньому переході пік вищає і загострюється, а його положення прямує до T<sub>c</sub>. Тому сторінка називає цю величину T<sub>peak</sub>, для 1D прямо пише, що переходу немає, і зберігає сканування при різних L для порівняння. На фазовій діаграмі T<sub>peak</sub> показано фіолетовою рискою (для 1D — не показується).</p>
+        <h3><span class="num">5.</span>Точний розв'язок для 1D (зелені криві п. 3.1)</h3>
+        <p>Для ланцюжка при c = ½ і E<sub>II</sub> = 0 є точний розв'язок, з яким порівнюються МК і Брегг–Вільямс. Це не формула з матеріалів курсу, а класична одновимірна модель Ізінга, розв'язана методом трансфер-матриці. Відображення сплаву на модель Ізінга: A ↔ s = +1, B ↔ s = −1. При E<sub>I</sub> &lt; 0 вигідні різнойменні сусіди — це антиферомагнетик з J = |E<sub>I</sub>|/2. Заміна s<sub>i</sub> → (−1)<sup>i</sup>s<sub>i</sub> робить його феромагнетиком, а параметр порядку η = p₁ − p₂ стає намагніченістю. Трансфер-матриця має власні значення 2 ch K і 2 sh K, K = J/k<sub>B</sub>T, звідки для кільця з L вузлів:</p>
+        <div class="formula-block" data-tex="\langle s_0 s_r\rangle = \frac{t^{r} + t^{L-r}}{1 + t^{L}},\qquad t = \operatorname{th}\frac{|E_{\rm I}|}{2k_BT},\qquad \xi = -\frac{1}{\ln t}"><span class="formula-fallback">⟨s₀s_r⟩ = (t^r + t^(L−r))/(1 + t^L), t = th(|E_I|/2k_BT), ξ = −1/ln t</span></div>
+        <p>Для нескінченного ланцюжка (суцільні зелені криві) енергія на атом і теплоємність:</p>
+        <div class="formula-block" data-tex="e = -\frac{1+t}{2}\,|E_{\rm I}|,\qquad c_V = \frac{x^2}{\operatorname{ch}^2 x}\,k_B,\quad x = \frac{|E_{\rm I}|}{2k_BT}"><span class="formula-fallback">e = −(1 + t)/2, c_V = x²/ch²x, x = |E_I|/2k_BT</span></div>
+        <p>Максимум c<sub>V</sub> — з умови x·th x = 1: x ≈ 1.200, T ≈ 0.417|E<sub>I</sub>|/k<sub>B</sub>, c<sub>V</sub> ≈ 0.439 k<sub>B</sub>. Це плавний горб, а не перехід: дальнього порядку при T &gt; 0 немає, η = 0. Зелений пунктир на η(T) — середній квадрат параметра порядку скінченного кільця, сума кореляцій:</p>
+        <div class="formula-block" data-tex="\langle\eta^2\rangle = \frac{1}{L}\sum_{r=0}^{L-1}\langle s_0 s_r\rangle = \frac{1}{L}\,\frac{1+t}{1-t}\,\frac{1-t^{L}}{1+t^{L}}"><span class="formula-fallback">⟨η²⟩ = (1/L)·(1 + t)/(1 − t)·(1 − t^L)/(1 + t^L)</span></div>
+        <p class="muted">Обмеження: формула описує кільце без фіксованого складу (великий канонічний ансамбль), а МК тримає склад точно; для малих L це помітно (L = 8, T = 1: √⟨η²⟩ = 0.58 проти 0.66 при фіксованому c = ½), з ростом L різниця зменшується. МК-точки показують ⟨|η|⟩, яке менше за √⟨η²⟩ (для гаусового розподілу ≈ 0.8·√⟨η²⟩). У коді 1 − t і t<sup>L</sup> рахуються через expm1/log1p, щоб не втрачати точність при великих L і низьких T.</p>
+      </section>
+
+      <section id="sec-ii">
+        <h2><span class="roman">viii.</span>Друга координаційна сфера: модель Абакумова–Гусака</h2>
+        <p>Друга сфера додає групу зв'язків з енергією E<sub>II</sub>. Для всіх ґраток моделі, крім шаруватого порядку ГЩП, усі другі сусіди лежать на тій самій підґратці: 2 у ланцюжку, 4 у квадратній, 6 у трикутній, 12 у простій кубічній, 6 в ОЦК і в обох ГЦК-структурах, 6 у рядах ГЩП. У ГЩП друга сфера — 6 вузлів на відстані a√2 у сусідніх базисних площинах; для шаруватого порядку вони всі на чужій підґратці, тож E<sub>II</sub> &gt; 0 шари послаблює (T₀ шарів = 3(1 − κ − E<sub>II</sub>)), а ряди підсилює: T₀ рядів = 1 + κ + 3E<sub>II</sub>. Тому додатна E<sub>II</sub> &gt; 0 робить однойменні пари на «своїй» підґратці вигідними і одночасно <em class="acc">підсилює порядок і схильність до розпаду</em>. Для ОЦК (Li, Abakumov, Gusak et al., 2026, ф. 10):</p>
+        <div class="formula-block" data-tex="\frac{g}{E_{\rm mix}^{\rm II}} = 4c_Ac_B\Bigl(2\frac{E^{\rm I}_{\rm mix}}{E^{\rm II}_{\rm mix}} + \frac32\Bigr) + \eta^2\Bigl(2\frac{E^{\rm I}_{\rm mix}}{E^{\rm II}_{\rm mix}} - \frac32\Bigr) + \frac{kT}{2E^{\rm II}_{\rm mix}}\sum_{\pm}\Bigl[\bigl(c_A\pm\tfrac{\eta}{2}\bigr)\ln\bigl(c_A\pm\tfrac{\eta}{2}\bigr) + \bigl(c_B\pm\tfrac{\eta}{2}\bigr)\ln\bigl(c_B\pm\tfrac{\eta}{2}\bigr)\Bigr]"><span class="formula-fallback">g/E_II = 4c_A c_B(2E_I/E_II + 3/2) + η²(2E_I/E_II − 3/2) + (kT/2E_II)Σ[(c ± η/2) ln(c ± η/2)]</span></div>
+        <p>Загальна формула розділу iii з z<sub>11</sub> = z<sub>22</sub> = 6 для другої сфери дає рівно цей вираз. Коефіцієнт при η² тепер 2E<sub>I</sub> − (3/2)E<sub>II</sub>, тобто порядок сильніший. А ефективна енергія змішування невпорядкованого сплаву 8E<sub>I</sub> + 6E<sub>II</sub> може стати додатною. Автори показують, що при (−E<sub>I</sub>)/E<sub>II</sub> &lt; 3/4 B2-фаза поза стехіометрією спінодально розпадається на впорядковану B2 і невпорядковану A2. Саме так вони пояснюють ОЦК-виділення в B2-матриці сплаву AlCoCrFeNiTi₀.₂.</p>
+        <p>Сценарій «Абакумов–Гусак» відтворює двовимірну версію статті (ф. 11): квадратна ґратка з 4 + 4 сусідами, E<sub>II</sub>/|E<sub>I</sub>| = 1.5, тобто (−E<sub>I</sub>)/E<sub>II</sub> = ⅔, c = 0.35, T = 1.5. У статті ця версія симулювалася методом SKMF, тут — Монте-Карло. Для тривимірного аналізу статті (ф. 10, рис. 11, 14) оберіть ОЦК і поставте E<sub>II</sub> = 1.5. Тоді температури статті T₁ = 16/3, T₂ = 8/3, T₃ = 4/3, T₄ = 2/3 (в одиницях E<sub>II</sub>/k<sub>B</sub>) у прийнятих тут одиницях |E<sub>I</sub>|/k<sub>B</sub> дорівнюють 8, 4, 2 і 1.</p>
+      </section>
+
+      <section id="sec-pd">
+        <h2><span class="roman">ix.</span>Фазова діаграма Брегга–Вільямса і спільна дотична</h2>
+        <p>Крива T₀(c) показує, коли впорядковується <em>однорідний</em> сплав заданого складу. Але сплав може знизити вільну енергію ще й розшаруванням на дві фази різного складу. Тому повна діаграма будується так, як у монографії Гусака та ін. (2021, рис. 6.3.4):</p>
+        <ol class="ref-list" style="list-style:decimal;">
+          <li>Для кожної температури рахуємо g(c) = min<sub>η</sub> f(T, c, η) на сітці складів.</li>
+          <li>Будуємо нижню опуклу оболонку g(c). Там, де оболонка йде відрізком прямої над кількома вузлами сітки, діє правило спільної дотичної: сплав такого складу розпадається на дві фази з кінцевих точок відрізка. Це двофазна область.</li>
+          <li>Поза двофазними областями стан однофазний, впорядкований (η ≠ 0) або невпорядкований.</li>
+          <li>Усередині двофазної області окремо позначено, де g″(c) &lt; 0. Там однорідний сплав абсолютно нестійкий і розпадається спінодально, без зародження (як на рис. 11c і 14 статті Li et al.).</li>
+        </ol>
+        <p>Енергії і параметри порядку Брегга–Вільямса на графіках η(T), e(T) рахуються для <em>однорідного</em> сплаву. Коли поточна точка лежить у двофазній області, рівноважна енергія — це суміш двох фаз зі спільної дотичної за правилом важеля, e = (1 − w)e₁ + w e₂, w = (c − c₁)/(c₂ − c₁). Саме її показано в спостереженнях (із зірочкою) і пунктиром на панелі кінетики.</p>
+        <p>Для B2 лише з першою сферою двофазних областей немає: перехід другого роду, і T₀(c) — парабола (рис. 60 Смирнова, крива a). Для L1₂ з'являються вузькі двофазні області «невпорядкована + L1₂» по обидва боки від c = ¼ і c = ¾, як і має бути при переході першого роду. Для E<sub>II</sub> &gt; 0 з'являється широка область B2 + A2.</p>
+      </section>
+
+      <section id="sec-exp">
+        <h2><span class="roman">x.</span>Досліди</h2>
+        <ul class="bullet-list">
+          <li><b>П. 1 — феноменологія.</b> Будь-яка ґратка, панель viii: f(η) за різних T (два мінімуми для першого роду), g(c) зі спільними дотичними, η(c). Пунктирні криві на панелях v і vi — η(T), e(T) і c<sub>V</sub>(T) Брегга–Вільямса.</li>
+          <li><b>П. 2 — кінетика.</b> «Обмін сусідів», старт «Хаос», T нижче переходу. На панелі i ростуть антифазні домени (колір «Домени»), на панелі vii η(t) росте повільно, а α₁(t) і e(t) встановлюються швидко: локальний порядок з'являється одразу, дальній — лише коли зникають антифазні межі.</li>
+          <li><b>Мандрівка фазовою діаграмою.</b> Сценарій «β-латунь · ОЦК», «Старт». Не зупиняючи прогону, клікніть на панелі ii вище кривої T₀(c): домени розсмоктуються, η(t) на панелі vii падає до нуля. Клікніть знову нижче кривої — порядок відновлюється вже з нових зародків. Потім зсуньте точку вбік від стехіометрії, наприклад до c = 0.72 при T ≈ 1: сплав лишається впорядкованим, але η зменшується — надлишкові атоми A змушені сідати на чужу підґратку, тож η ≤ 2(1 − c) = 0.56 (МК дає ≈ 0.54, Брегг–Вільямс — 0.56). Для розшарування оберіть сценарій «Абакумов–Гусак», запустіть прогін і, коли з'являться острівці, клікніть при c = ½: за Бреггом–Вільямсом сплав стає однофазним B2 (двофазна смуга при T = 1.5 — приблизно від 0.02 до 0.49), і острівці поступово заповнюються впорядкованою фазою.</li>
+          <li><b>П. 3.1 — ланцюжок.</b> Сценарій «1D · чи є перехід?», потім «Нагрівання з порядку». Точки МК падають до нуля там, де Брегг–Вільямс ще дає майже повний порядок. Збільшіть L: «хвіст» при малих T зменшується. Те саме при c = 0.4.</li>
+          <li><b>П. 3.2 — квадратна.</b> Сценарій «2D · Онзагер», нагрівання: точки МК лягають на точну криву, пік c<sub>V</sub> ≈ 1.14.</li>
+          <li><b>П. 3.3 — трикутна, c = ⅓ і ⅔.</b> Кнопки точного складу під повзунком. Три типи доменів √3×√3. Пік c<sub>V</sub> у МК ≈ 0.70, середнє поле дає T₀ = 1.36 і стрибок η; у МК η змінюється плавніше (для нескінченної ґратки перехід неперервний, клас Поттса q = 3).</li>
+          <li><b>П. 3.4–3.5 — ПК і ОЦК.</b> Нагрівання: пік c<sub>V</sub> ≈ 2.2 і ≈ 3.0 (L = 12 і 10) проти 3 і 4 у Брегга–Вільямса; для нескінченних ґраток T<sub>c</sub> ≈ 2.256 і 3.177. Повторіть сканування при більшому L: пік зсувається до цих значень і загострюється. У 3D середнє поле помиляється менше, ніж у 2D.</li>
+          <li><b>П. 3.6 — ГЦК, c = ¼, ½, ¾.</b> Сценарії «AuCu₃ · L1₂» і «AuCu · L1₀», потім кнопка ¾. У МК η біля піку c<sub>V</sub> (≈ 0.93–0.99) змінюється стрибкоподібно і майже вдвічі нижче за T₀ середнього поля. Нагрівання й охолодження дають різні криві. Частина різниці — метастабільність, характерна для переходу першого роду, частина — повільне укрупнення доменів після охолодження. Для впевненого висновку про рід переходу потрібні більші L і довші прогони. <b>Виродження при c = ¼, ¾.</b> Якщо взаємодіють лише найближчі сусіди (E<sub>II</sub> = 0), антифазна межа L1₂ по площині {100} нічого не коштує: L1₂, D0₂₂ і довгоперіодні укладки мають однакову енергію e = −3. Тому охолодження в МК закінчується при e = −3, але з η<sub>L1₂</sub> = ⅔ або ½ (перевірено: L = 8, повільне охолодження з обміном будь-яких A–B, два запуски). Це наслідок фрустрації ГЦК: і при c = ½ основний стан з одними найближчими сусідами макроскопічно вироджений — число основних станів росте експоненційно з L. Мале E<sub>II</sub> &gt; 0 (однойменні пари в другій сфері вигідні) знімає виродження: при E<sub>II</sub> = 0.2 обидва запуски дали η<sub>L1₂</sub> ≈ 1.</li>
+          <li><b>П. 3.7 — ГЩП.</b> Сценарій «ГЩП» (κ = 1): шаруватого порядку немає ні в теорії, ні в МК, але з'являються ряди в базисній площині (у перерізі шару — смуги). Пік c<sub>V</sub> ≈ 0.9 проти T₀ = 2 у Брегга–Вільямса. При κ = ¼ вигідніші шари: пік ≈ 1.4 проти 2.25. <b>Виродження рядів (κ &gt; ½).</b> Повільне охолодження з чергуванням обмінів (L = 12, κ = 0.8 / 1 / 1.5, по 2–3 запуски) щоразу доходить до енергії ідеальних рядів e = −2(1 + κ), але з η<sub>ряди</sub> від ⅙ до ⅔: отже, існує багато впорядкувань з тією самою енергією — найімовірніше, базисні площини можуть по-різному обирати орієнтацію чи зсув рядів (аналог безкоштовних антифазних меж ГЦК при c = ¼). Тому для ГЩП охолодження з хаосу і нагрівання з порядку розходяться найсильніше з усіх ґраток, а сильна фрустрація трикутних площин дає найбільший розрив між T<sub>peak</sub> МК (≈ 0.9) і T₀ = 2 середнього поля. <b>κ = ½ — точка виродження</b>: шари і ряди мають однакову енергію основного стану (e = −3) і однакову T₀ = 1.5. МК при L = 12 розупорядковується вже при T ≈ 0.5–0.6, а охолодження з хаосу дає суміш доменів обох типів, у якій обидва глобальні η ≈ 0, хоча Брегг–Вільямс показує η ≈ 1. Це не помилка програми, а наслідок виродження; модель про нього попереджає. На графіку η(T) для ГЦК і ГЩП є два ряди МК-точок: фіолетові — та сама надструктура, що в теорії, охристі — конкуруюча.</li>
+          <li><b>П. 4 — друга сфера.</b> Сценарій «Абакумов–Гусак» (2D, E<sub>II</sub> = 1.5|E<sub>I</sub>|, c = 0.35, T = 1.5): спершу шахове B2-впорядкування, потім острівці невпорядкованої фази, збідненої на A (колір «Сорт атомів»), які укрупнюються. Для 3D-варіанта статті поставте ОЦК з тими самими E<sub>II</sub> і c. На панелі viii (g″) видно, в якому інтервалі складів середнє поле передбачає спінодаль.</li>
+        </ul>
+      </section>
+
+      <section id="sec-params">
+        <h2><span class="roman">xi.</span>Параметри</h2>
+        <p>Енергії — в одиницях |E<sub>I</sub>|, температура — |E<sub>I</sub>|/k<sub>B</sub>, час — у кроках Монте-Карло (MCS, N спроб обміну). Після «Старт» або початку сканування параметри досліду заблоковано до «Скинути» (пауза їх не розблоковує); склад і температура лишаються доступними й під час прогону.</p>
+        <table class="params">
+          <thead><tr><th>параметр</th><th>діапазон</th><th>зміст</th></tr></thead>
+          <tbody>
+            <tr><td>c</td><td>0.02 – 0.98</td><td>Частка атомів A; кнопки під повзунком дають точну стехіометрію. <b>Змінюється й під час прогону</b> — повзунком або кліком на фазовій діаграмі: тоді випадково вибрані атоми одного сорту замінюються атомами іншого (миттєве «легування»), а домени і час зберігаються. Під час сканування заблоковано.</td></tr>
+            <tr><td>T</td><td>0 – 1.15·max T₀</td><td>Температура. <b>Змінюється й під час прогону</b> (гарт, відпал) — повзунком або кліком на фазовій діаграмі. Під час сканування її задає саме сканування.</td></tr>
+            <tr><td>ґратка</td><td>сім варіантів</td><td>1D, квадратна, трикутна, ПК, ОЦК, ГЦК, ГЩП. Лише до «Старт».</td></tr>
+            <tr><td>динаміка</td><td>сусіди / будь-які A–B</td><td>Обмін найближчих сусідів (кінетика) або будь-яких атомів (швидка рівновага). Лише до «Старт».</td></tr>
+            <tr><td>початок</td><td>хаос / порядок</td><td>Випадковий розклад атомів або ідеальна надструктура. Лише до «Старт».</td></tr>
+            <tr><td>L</td><td>п'ять розмірів для кожної ґратки</td><td>Ребро ґратки в елементарних комірках, періодичні межі. Лише до «Старт».</td></tr>
+            <tr><td>E<sub>II</sub>/|E<sub>I</sub>|</td><td>−1 – 2</td><td>Енергія змішування другої координаційної сфери. Лише до «Старт».</td></tr>
+            <tr><td>κ</td><td>0 – 1.5</td><td>Лише для ГЩП: відношення зв'язку в базисній площині до міжплощинного. Лише до «Старт».</td></tr>
+            <tr><td>швидкість часу</td><td>0.15× – 8×</td><td>Скільки MCS виконується між кадрами (1× = 5 MCS). Доступна завжди, на фізику не впливає.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="sec-limits">
+        <h2><span class="roman">xii.</span>Обмеження</h2>
+        <ul class="bullet-list">
+          <li><b>Брегг–Вільямс без кореляцій.</b> Ближній порядок ігнорується, тому T₀ завищена, вище T₀ немає ближнього порядку, а для фрустрованих ґраток (ГЦК, трикутна) рід переходу може бути хибним. Кількісно точніші метод Кірквуда, квазіхімічний метод (§ 31–32 Смирнова) і метод кластерних варіацій Кікучі.</li>
+          <li><b>Дві підґратки.</b> Структури з більшим числом незалежних параметрів порядку (Fe₃Al, § 29; повна √3×√3 з трьома різними підґратками) зведено до двох підґраток.</li>
+          <li><b>Скінченні ґратки МК.</b> 3D-ґратки містять 2–7 тисяч вузлів, тому T<sub>peak</sub> зсунута відносно T<sub>c</sub> на кілька відсотків, а вище T<sub>c</sub> лишається залишкове η ~ 1/√N. Для кількісних оцінок збільшуйте L і точність.</li>
+          <li><b>Прямий обмін.</b> Вакансійного механізму немає, тому час у MCS не перераховується на реальний, а кінетика (рухливість меж, швидкість хвиль) відрізняється від вакансійної. Послідовні обміни при цьому скорельовані через взаємодію: атом, що щойно перестрибнув у вигідне оточення, найімовірніше там і лишиться.</li>
+          <li><b>Похибки сканування.</b> Похибки за 5 блоками не враховують часу автокореляції, тому біля переходу занижені. Рід переходу не визначається автоматично, а висновки про гістерезис потребують повторних прогонів.</li>
+          <li><b>Парна взаємодія на жорсткій ґратці.</b> Не враховано зміну параметра ґратки при впорядкуванні, тиск (§ 34), коливальну ентропію, пружність.</li>
+                  <li><b>Визначення надструктури в МК.</b> Програма бачить лише середні заселеності підґраток (для ГЦК — три компоненти концентраційної хвилі ψ). З них не видно просторового періоду, тому D0₂₂, довгоперіодні укладки чи суміш доменів за ними не розрізнити; при одній домінантній ψ далеко від c = ½ модель пише «структура не визначається». Показники η<sub>L1₂</sub> і η<sub>L1₀</sub> не є частками фаз. Мале глобальне η сумісне з доменами, нерівноважністю, виродженням або іншою структурою — розрізнити допомагають α₁, енергія і 3D-вигляд доменів, але не саме η.</li>
+          <li><b>ГЩП.</b> Розглянуто два варіанти: шари вздовж осі c (як у Смирнова, § 28) і ряди в базисній площині — додатковий варіант, виведений з того самого парного гамільтоніана. Повноти фазової діаграми ГЩП це не доводить. Друга сфера (п. 4) для ГЩП є, як і для інших ґраток; κ — додаткова анізотропія першої сфери, якої в завданні немає (κ = 1 — звичайна ізотропна перша сфера). Карта доменів ГЩП використовує одну орієнтацію рядів, вибрану за глобальним порядком; у суміші доменів різних орієнтацій межі можуть показуватись неточно.</li>
+          <li><b>Кінетика розпаду B2 (п. 4)</b> — аналог, а не відтворення статті Li et al.: там SKMF з імовірностями заповнення вузлів, тут МК з дискретними атомами. Термодинаміка (формули 10–11) збігається, часові масштаби й покрокові картини — ні.</li>
+          <li><b>Показник Q<sub>E</sub>.</b> Q<sub>E</sub> = (e<sub>хаос</sub> − e)/(e<sub>хаос</sub> − e<sub>ідеал</sub>) — нормована енергія, а не частка впорядкованої фази: для однорідного B2-сплаву Брегга–Вільямса Q<sub>E</sub> = η², хоча весь зразок однаково впорядкований. Модель використовує його лише як підказку, що мале глобальне η може приховувати локальний порядок.</li>
+          <li><b>Криві η(T) теорії для ГЦК і ГЩП</b> — мінімум f у кожному з двох сімейств надструктур. Локальні (метастабільні) мінімуми окремо не шукаються, тож, наприклад, упорядкований мінімум L1₂ трохи вище T₀ (η ≈ 0.42 при T = 1.65, c = ¼) на графіку не показано.</li>
+          <li><b>Виродження</b> модель називає лише при точній рівності енергій ідеальних надструктур (ГЩП при κ = ½); різницю до 3 % вона позначає як «близькі енергії конкурентних станів».</li>
+        </ul>
+      </section>
+
+      <section id="sec-refs">
+        <h2><span class="roman">xiii.</span>Джерела</h2>
+        <p class="muted">Джерела 1, 2 і 5–7 — з відкритим доступом: повні тексти доступні у PDF. Джерела 3 і 4 відкритого доступу не мають; вони лишаються в списку, бо модель прямо використовує їхні формули й рисунки.</p>
+        <ol class="ref-list">
+          <li>А. М. Гусак, Т. В. Запорожець, Н. В. Сторожук, <em>Фізика матеріалів — базові моделі</em>: навч. посібник для магістрантів спеціальності «Фізика та астрономія». Черкаси: ЧНУ ім. Б. Хмельницького, 2021. 157 с. <a href="https://eprints.cdu.edu.ua/4279/1/%2Bgoos.pdf" target="_blank" rel="noopener">PDF</a> · <a href="https://eprints.cdu.edu.ua/4279/" target="_blank" rel="noopener">eprints.cdu.edu.ua/4279</a>
+            <span class="why">Розділ 3 «Упорядкування сплавів» (с. 84–96): § 3.1 — загальні закономірності, параметр дальнього порядку і два роди переходу (с. 84–88); § 3.2 — бета-латунь, вільна енергія без кореляцій, рівноважне η(T) і T₀, перехід другого роду, рис. 3.2 (с. 88–90, ф. 3.1–3.12); § 3.3 — Au₁Cu₃ (L1₂), перехід першого роду з двома мінімумами f(η), ф. 3.13–3.27, рис. 3.3 (с. 90–94). § 1.2 — рівновага фаз і правило спільних дотичних (с. 8–13). → розділи i–iv, ix.</span></li>
+          <li>А. Гусак, Т. Запорожець, Ю. Ляшенко, В. Пасічна, М. Пасічний, Н. Сторожук, <em>Моделі твердофазних реакцій — нові результати</em>: монографія, за ред. А. Гусака. Харків: Новий курс, 2021. 392 с. <a href="https://eprints.cdu.edu.ua/4361/1/solid%20sta%20al.pdf" target="_blank" rel="noopener">PDF</a> · <a href="https://eprints.cdu.edu.ua/4361/" target="_blank" rel="noopener">eprints.cdu.edu.ua/4361</a>
+            <span class="why">§ 6.3 (с. 293–317) — Монте-Карло з прямим обміном атомів і алгоритмом Метрополіса для впорядкування. § 6.3.1 — «локальний дальній параметр порядку» для B2, L1₀ і L1₂ (с. 296–300). § 6.3.2 — взаємодія у другій координаційній сфері, від'ємна енергія змішування в першій і додатна в другій, ГЦК і ОЦК (с. 301–308). → розділи v, vii, viii.</span></li>
+          <li>А. А. Смирнов, <em>Молекулярно-кінетична теорія металів</em> (рос.). Москва: Наука, 1966. <i>Без відкритого доступу.</i>
+            <span class="why">Гл. V «Упорядкування сплавів», § 23–29: параметри порядку, вільна енергія без кореляцій для ОЦК, ГЦК і ГЩП (шари, § 28), формули T₀ і η(T), теплота й рід переходу для AB₃ (ф. 27.7–27.9), рис. 55, 57, 60, 62. → розділи ii–iv, vi, ix.</span></li>
+          <li>R. Li, S. Abakumov, A. Gusak, Z. Luo, M. Wang, G. Wilde, Y. Zhang, S. Divinski, <em>Coarsening of BCC precipitates following spinodal-like decomposition in the B2 phase of AlCoCrFeNiTi₀.₂ compositionally complex alloy</em>, Mater. Sci. Eng. A <b>965</b>, 150286 (2026). <a href="https://doi.org/10.1016/j.msea.2026.150286" target="_blank" rel="noopener">doi:10.1016/j.msea.2026.150286</a>. <i>Без відкритого доступу.</i>
+            <span class="why">Теоретична частина про двосферну модель B2 (с. 10–13): вільна енергія ОЦК з E<sub>II</sub> (ф. 10) і її двовимірний варіант (ф. 11); умова спінодального розпаду B2 при (−E<sub>I</sub>)/E<sub>II</sub> &lt; ¾; g(c), η(c) і g″(c) при T₁…T₄ (рис. 11); кінетика при c = 0.35 (рис. 12–13); фазові діаграми T–c (рис. 14). → розділи viii, ix, x.</span></li>
+          <li>D. Tong, <em>Statistical Physics</em>, конспект лекцій (University of Cambridge, Part II Mathematical Tripos), розділ 5 «Phase Transitions». <a href="https://davidtong.org/pdfs/teaching/statistical-physics/statphys5.pdf" target="_blank" rel="noopener">statphys5.pdf</a> · <a href="https://www.damtp.cam.ac.uk/user/tong/statphys.html" target="_blank" rel="noopener">сторінка курсу</a>
+            <span class="why">Модель Ізінга як ґратковий газ (с. 148) — та сама заміна A ↔ s = +1, B ↔ s = −1, що й у моделі. Теорія середнього поля і k<sub>B</sub>T<sub>c</sub> = qJ (§ 5.2.1, с. 149–151, ф. 5.19) — відповідник наближення Брегга–Вільямса. Одновимірний ланцюжок: трансфер-матриця і відсутність переходу при T &gt; 0 (§ 5.3.1, с. 156), оцінка з краплинами Пайєрлса (с. 160–162). Точна T<sub>c</sub> = 2J/ln(1 + √2) ≈ 2.269J для квадратної ґратки (§ 5.3.4, с. 166). → розділи iv, vi (п. 3.1, 3.2), x.</span></li>
+          <li>S. Redner, <em>Spin Dynamics</em>, розділ 7 чернетки кн.: P. L. Krapivsky, S. Redner, E. Ben-Naim, <em>A Kinetic View of Statistical Physics</em> (Cambridge University Press, 2010). <a href="https://physics.bu.edu/~redner/542/book/spin.pdf" target="_blank" rel="noopener">physics.bu.edu/~redner/542/book/spin.pdf</a>
+            <span class="why">Детальний баланс і швидкості переходів (§ 7.2, с. 121–123, ф. 7.26–7.27). Динаміка Кавасакі — обмін сусідів зі збереженням складу, той самий механізм, що в моделі (§ 7.4, с. 131–134, ф. 7.58–7.60). Укрупнення доменів при обмінній динаміці, ℓ ~ t<sup>1/3</sup> (ф. 7.66), і «заморожування» при низькій T (с. 132–133). У чернетці це розділ 7, у друкованому виданні — розділ 8. → розділи v, x (п. 2).</span></li>
+          <li>R. Stübel, W. Janke, <em>Finite-size scaling of Monte Carlo simulations for the fcc Ising antiferromagnet: Effects of the low-temperature phase degeneracy</em>, Phys. Rev. B <b>98</b>, 174413 (2018). <a href="https://arxiv.org/pdf/1810.05006" target="_blank" rel="noopener">arXiv:1810.05006</a>
+            <span class="why">ГЦК-ґратка з найближчими сусідами при c = ½ — це антиферомагнетик Ізінга, що описує порядок типу L1₀ (розд. I). Основний стан макроскопічно вироджений: укладки антиферомагнітних площин, g₀ = 3·2<sup>2L</sup> − 6 (розд. II.A, ф. 2). Перехід першого роду при T₀ = 1.735J (табл. I) — в одиницях моделі (J = |E<sub>I</sub>|/2) це ≈ 0.87 проти T₀ = 2 у Брегга–Вільямса. → розділи vi (п. 3.6), x, xii.</span></li>
+        </ol>
+      </section>
+    </article>
+  </div>
+</div>
+
+</div>
+<script src="../js/models/model-9_1-ordering.js"></script>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

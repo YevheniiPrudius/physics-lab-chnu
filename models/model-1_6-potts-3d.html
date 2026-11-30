@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Модель Поттса 3D · лабораторія</title>
+<!-- meta:start -->
+<meta name="description" content="Ріст зерен у тривимірному полікристалі: нормальний і аномальний ріст, закріплення частинками, двофазна структура.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Модель Поттса 3D · лабораторія">
+<meta property="og:description" content="Ріст зерен у тривимірному полікристалі: нормальний і аномальний ріст, закріплення частинками, двофазна структура.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/models/model-1_6-potts-3d.html">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/models/model-1_6-potts-3d.css">
+</head>
+<body>
+<div class="app">
+
+<!-- TOP-NAV -->
+<nav class="top-nav">
+  <a class="home-link" href="../index.html" aria-label="Повернутися на головну сторінку">← На головну</a>
+  <div class="top-nav-tabs" aria-label="Перемикання сторінок моделі">
+    <button id="tab-sim" class="active" data-page="sim"><span class="nav-title">Симуляція</span></button>
+    <button id="tab-docs" data-page="docs"><span class="nav-title">Документація</span></button>
+  </div>
+</nav>
+
+<!-- ====================================================== СИМУЛЯЦІЯ -->
+<div class="page active" id="page-sim">
+
+<header>
+  <div class="title-block">
+    <h1>Модель Поттса <em>у трьох вимірах</em></h1>
+    <p class="subtitle">ІНТЕРАКТИВНА ЛАБОРАТОРІЯ · МОНТЕ-КАРЛО НА ВІДЕОКАРТІ · КУБІЧНА ҐРАТКА · ПЕРІОДИЧНІ МЕЖІ</p>
+  </div>
+  <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusLabel">PAUSE</span></div>
+</header>
+
+<div class="panels">
+
+  <div class="done-strip" id="doneStrip" role="status" hidden></div>
+
+  <!-- i. МІКРОСТРУКТУРА -->
+  <div class="panel lattice-panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">i.</span>мікроструктура</div>
+      <div class="panel-header-right">
+        <div class="view-toggle" id="showToggle">
+          <button data-show="0" class="active">Суцільний</button>
+          <button data-show="1">Прозорий</button>
+        </div>
+        <button class="icon-btn" id="viewResetBtn">↺ вигляд</button>
+        <button class="icon-btn" id="pngViewBtn">↓ PNG</button>
+      </div>
+    </div>
+    <canvas id="viewCanvas" class="view3d" width="640" height="520"></canvas>
+    <div class="view-row">
+      <div class="slider-block view-cut">
+        <div class="slider-label">
+          <span class="name" data-info="cut">виріз кута</span>
+          <span class="value" id="cut_val">0 %</span>
+        </div>
+        <input type="range" id="cut_slider" min="0" max="85" step="1" value="0" data-lo="0 %" data-hi="85 %">
+      </div>
+    </div>
+    <div class="scrubber" id="scrubberEl">
+      <span class="scrubber-label">час</span>
+      <div class="scrubber-track" id="scrubberTrack">
+        <div class="scrubber-rail"></div>
+        <div class="scrubber-fill" id="scrubberFill"></div>
+        <div class="scrubber-thumb" id="scrubberThumb"></div>
+      </div>
+      <span class="scrubber-time" id="scrubberTime"><span class="live">live</span></span>
+      <button class="scrubber-back-btn" id="scrubberBackBtn" hidden>↻ live</button>
+    </div>
+  </div>
+
+  <!-- ii/iii -->
+  <div class="row-two">
+
+    <!-- ii. КЕРУВАННЯ -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">ii.</span>керування</div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="backendToggle">
+            <button data-backend="auto" class="active">Авто</button>
+            <button data-backend="gpu">GPU</button>
+            <button data-backend="cpu">CPU</button>
+          </div>
+          <span class="backend-badge" id="backendBadge">—</span>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="button-row">
+          <button class="primary" id="startBtn">▶ Старт</button>
+          <button id="pauseBtn">‖ Пауза</button>
+          <button class="danger" id="resetBtn">↻ Скинути</button>
+          <button id="csvBtn">↓ CSV</button>
+        </div>
+        <div class="select-group" style="margin-top:14px;">
+          <label>Сценарій</label>
+          <div id="scenMount"></div>
+        </div>
+        <div class="select-group">
+          <label>Тип досліду</label>
+          <div id="modeMount"></div>
+        </div>
+        <div class="select-group">
+          <label>Сусіди</label>
+          <div id="neighMount"></div>
+        </div>
+
+        <div class="controls-grid" style="margin-top:18px;">
+          <div>
+            <div class="slider-block" id="blk_L">
+              <div class="slider-label">
+                <span class="name" data-info="L">L · розмір куба</span>
+                <span class="value" id="L_val">96</span>
+              </div>
+              <input type="range" id="L_slider" min="32" max="128" step="8" value="96">
+            </div>
+            <div class="slider-block" id="blk_Q">
+              <div class="slider-label">
+                <span class="name" data-info="Q"><span class="greek">Q</span> · орієнтацій</span>
+                <span class="value" id="Q_val">200</span>
+              </div>
+              <input type="range" id="Q_slider" min="2" max="240" step="2" value="200">
+            </div>
+            <div class="slider-block" id="blk_T">
+              <div class="slider-label">
+                <span class="name" data-info="T"><span class="greek">T</span> · температура, J/k<sub>B</sub></span>
+                <span class="value" id="T_val">1.00</span>
+              </div>
+              <input type="range" id="T_slider" min="0" max="3" step="0.05" value="1">
+            </div>
+            <div class="slider-block">
+              <div class="slider-label">
+                <span class="name" data-info="speed">швидкість часу</span>
+                <span class="value" id="speed_val">1×</span>
+              </div>
+              <input type="range" id="speed_slider" min="0" max="6" step="1" value="2">
+            </div>
+          </div>
+          <div>
+            <div class="slider-block" id="blk_mu">
+              <div class="slider-label">
+                <span class="name" data-info="mu"><span class="greek">μ</span> · рухливість звичайних меж</span>
+                <span class="value" id="mu_val">0.05</span>
+              </div>
+              <input type="range" id="mu_slider" min="0.01" max="1" step="0.01" value="0.05">
+            </div>
+            <div class="slider-block" id="blk_fp">
+              <div class="slider-label">
+                <span class="name" data-info="fp"><span class="greek">f</span> · частка частинок</span>
+                <span class="value" id="fp_val">6 %</span>
+              </div>
+              <input type="range" id="fp_slider" min="0" max="12" step="1" value="6" data-lo="0 %" data-hi="12 %">
+            </div>
+            <div class="slider-block" id="blk_c">
+              <div class="slider-label">
+                <span class="name" data-info="c"><span class="greek">c</span> · склад, фаза A</span>
+                <span class="value" id="c_val">50 %</span>
+              </div>
+              <input type="range" id="c_slider" min="10" max="50" step="5" value="50" data-lo="10 %" data-hi="50 %">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- iii. СПОСТЕРЕЖЕННЯ -->
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iii.</span>спостереження</div></div>
+      <div class="panel-body">
+        <div class="stat-grid">
+          <div class="stat accent">
+            <div class="label" data-info="st_t"><span class="sym">t</span>час, MCS</div>
+            <div class="value" id="stat_t">0.0</div>
+          </div>
+          <div class="stat">
+            <div class="label" data-info="st_ell"><span class="sym">ℓ</span> середня хорда</div>
+            <div class="value" id="stat_ell">0.00<span class="small">кл</span></div>
+          </div>
+          <div class="stat">
+            <div class="label" data-info="st_B"><span class="sym">B</span> густина меж</div>
+            <div class="value" id="stat_B">0.0000</div>
+          </div>
+          <div class="stat">
+            <div class="label" data-info="st_x" id="stat_x_label"><span class="sym">L</span>/ℓ зерен на ребро</div>
+            <div class="value" id="stat_x">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /row-two -->
+
+  <!-- iv/v -->
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">iv.</span>розмір зерна <span class="title-note">· ℓ(t)</span></div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="ellToggle">
+            <button data-ev="ell" class="active">ℓ</button>
+            <button data-ev="pow">ℓ² − ℓ₀²</button>
+          </div>
+          <div class="legend">
+            <span class="legend-item" data-info="st_ell"><span class="legend-swatch" style="background:var(--c-L);"></span><span class="legend-name">ℓ</span></span>
+          </div>
+          <button class="icon-btn" id="pngEllBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="ellGraph"></canvas>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">v.</span>густина меж <span class="title-note">· B(t)</span></div>
+        <div class="panel-header-right">
+          <div class="legend">
+            <span class="legend-item" data-info="st_B"><span class="legend-swatch" style="background:var(--c-B);"></span><span class="legend-name">B</span></span>
+            <span class="legend-item" data-info="st_x" id="legendSpecial" hidden><span class="legend-swatch" style="background:var(--c-E);"></span><span class="legend-name">f</span><sub>ос</sub></span>
+          </div>
+          <button class="icon-btn" id="pngBBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="bGraph"></canvas>
+    </div>
+  </div>
+
+  <!-- vi/vii -->
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">vi.</span>розподіл хорд <span class="title-note">· l / ℓ</span></div>
+        <div class="panel-header-right">
+          <div class="legend">
+            <span class="legend-item" data-info="chord_now"><span class="legend-swatch" style="background:var(--c-L);opacity:.55;"></span><span class="legend-name">зараз</span></span>
+            <span class="legend-item" data-info="chord_old"><span class="legend-swatch" style="background:var(--text-dim);height:2px;"></span><span class="legend-name" id="chordOldName">t/4</span></span>
+            <span class="legend-item legend-note" data-info="chord_over" id="chordOver">понад 4: 0.0 %</span>
+          </div>
+          <button class="icon-btn" id="pngChordBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="chordGraph"></canvas>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">vii.</span>кінетика <span class="title-note">· log ℓ від log t</span></div>
+        <div class="panel-header-right">
+          <div class="legend">
+            <span class="legend-item" data-info="kin_data"><span class="legend-swatch" style="background:var(--c-L);"></span><span class="legend-name">ℓ(t)</span></span>
+            <span class="legend-item" data-info="kin_fit"><span class="legend-swatch" style="height:2px;border-top:1px dashed var(--c-S);background:transparent"></span><span class="legend-name">фіт n</span></span>
+          </div>
+          <button class="icon-btn" id="pngKinBtn">↓ PNG</button>
+        </div>
+      </div>
+      <div class="panel-body" style="padding:14px 18px;">
+        <div class="kin-summary" id="kinSummary">
+          <div class="kin-fit-block">
+            <div class="kin-fit-label">n показник степеня</div>
+            <div class="kin-fit-value" id="kin_n">—</div>
+            <div class="kin-fit-status" id="kin_status">мало точок для фіту</div>
+          </div>
+          <div class="kin-meta">
+            <div><span class="kin-meta-key">очікуване n</span><span class="kin-meta-val" id="kin_ref">1/2</span></div>
+            <div><span class="kin-meta-key">A·t<sup>n</sup></span><span class="kin-meta-val" id="kin_A">—</span></div>
+            <div><span class="kin-meta-key">R²</span><span class="kin-meta-val" id="kin_r2">—</span></div>
+            <div><span class="kin-meta-key">точок</span><span class="kin-meta-val" id="kin_pts">0</span></div>
+            <div><span class="kin-meta-key" id="kin_K_key">K у ℓ² = C + K·t</span><span class="kin-meta-val" id="kin_K">—</span></div>
+            <div><span class="kin-meta-key" id="kin_C_key">C, кл²</span><span class="kin-meta-val" id="kin_C">—</span></div>
+            <div><span class="kin-meta-key" id="kin_r2p_key">R² для ℓ²</span><span class="kin-meta-val" id="kin_r2p">—</span></div>
+          </div>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="kinGraph"></canvas>
+    </div>
+  </div>
+
+</div><!-- /panels -->
+</div><!-- /page-sim -->
+
+<!-- ====================================================== ДОКУМЕНТАЦІЯ -->
+<div class="page" id="page-docs">
+  <div class="docs-layout">
+    <aside class="docs-toc">
+      <div class="docs-toc-title">Зміст</div>
+      <ul class="docs-toc-list" id="docsTocList">
+        <li><a href="#sec-idea"><span class="roman">i.</span>Ідея моделі</a></li>
+        <li><a href="#sec-energy"><span class="roman">ii.</span>Енергія і сусіди</a></li>
+        <li><a href="#sec-mc"><span class="roman">iii.</span>Монте-Карло на відеокарті</a></li>
+        <li><a href="#sec-normal"><span class="roman">iv.</span>Нормальний ріст</a></li>
+        <li><a href="#sec-abnormal"><span class="roman">v.</span>Аномальний ріст</a></li>
+        <li><a href="#sec-pinned"><span class="roman">vi.</span>Частинки</a></li>
+        <li><a href="#sec-two"><span class="roman">vii.</span>Двофазна структура</a></li>
+        <li><a href="#sec-observables"><span class="roman">viii.</span>Що вимірює модель</a></li>
+        <li><a href="#sec-exp"><span class="roman">ix.</span>Досліди</a></li>
+        <li><a href="#sec-params"><span class="roman">x.</span>Параметри</a></li>
+        <li><a href="#sec-limits"><span class="roman">xi.</span>Обмеження</a></li>
+        <li><a href="#sec-refs"><span class="roman">xii.</span>Джерела</a></li>
+      </ul>
+    </aside>
+
+    <article class="docs-content">
+      <h1>Модель Поттса <em>у трьох вимірах</em></h1>
+      <p class="lede">Полікристал складається із зерен — областей з однаковою орієнтацією кристалічної ґратки. Межа між двома зернами має надлишкову енергію, пропорційну своїй площі, тому при відпалі система скорочує площу меж: викривлена межа рухається до свого центра кривини, дрібні зерна зникають, великі ростуть. Модель ділить куб на комірки, приписує кожній один із Q станів (орієнтацію) і рахує енергію як кількість пар сусідніх комірок із різними станами; метод Монте-Карло крок за кроком зменшує цю енергію. У трьох вимірах зерна — багатогранники, а не плоскі фігури, і видно те, чого не показує плоский зріз: як зерно зникає в об'ємі, як кілька зерен переростають решту, як нерухомі частинки гальмують межі і як дві фази утворюють взаємопроникну структуру. Куб містить до двох мільйонів комірок, тому кроки Монте-Карло розраховано на відеокарту; без неї модель рахує на процесорі.</p>
+
+      <section id="sec-idea">
+        <h2><span class="roman">i.</span>Ідея моделі</h2>
+        <p>Кожна комірка кубічної ґратки L × L × L має стан</p>
+        <div class="formula-block" data-tex="\sigma_i \in \{1, 2, \ldots, Q\}"><span class="formula-fallback">σᵢ ∈ {1, 2, …, Q}</span></div>
+        <p>У досліді з частинками є ще стан 0 — комірка частинки: він задається на початку і більше не змінюється.</p>
+        <p>Стан — це <em class="acc">орієнтація зерна</em>, а не номер зерна: зв'язна область комірок з однаковим станом і є зерном, а пара сусідів із різними станами — ділянка <em class="acc">межі зерна</em>. Межі куба періодичні: комірка на одній грані є сусідом комірки на протилежній.</p>
+        <p>Модель має чотири типи досліду. Три з них — ріст зерен: звичайний, з особливими зернами, межі яких рухаються швидше, і з нерухомими частинками. Четвертий — двофазна структура, де станів лише два і кількість кожного зберігається.</p>
+      </section>
+
+      <section id="sec-energy">
+        <h2><span class="roman">ii.</span>Енергія і сусіди</h2>
+        <div class="formula-block" data-tex="E = J \sum_{\langle i,j\rangle} \bigl(1 - \delta_{\sigma_i,\,\sigma_j}\bigr)"><span class="formula-fallback">E = J · Σ⟨i,j⟩ (1 − δ(σᵢ,σⱼ))</span></div>
+        <p>Сума береться за парами сусідів; кожна пара з різними станами додає J, з однаковими — нічого. Енергія вимірюється в одиницях J, температура — в J/k<sub>B</sub>.</p>
+        <h3><span class="num">1.</span>26 сусідів</h3>
+        <p>Сусідами вважаються всі комірки, що торкаються даної гранню, ребром або вершиною. Енергія межі тоді слабко залежить від її напрямку відносно осей куба, і межі виходять гладкими. Зовсім ця залежність не зникає: ґратка лишається кубічною, і невелика анізотропія зберігається й із 26 сусідами. Це типовий вибір для росту зерен у трьох вимірах.</p>
+        <h3><span class="num">2.</span>6 сусідів</h3>
+        <p>Сусіди — лише комірки зі спільною гранню (проста кубічна ґратка). Межам вигідно лягати вздовж граней куба, тому при низькій температурі вони закріплюються на ґратці. Двофазна структура завжди рахується з 6 сусідами.</p>
+      </section>
+
+      <section id="sec-mc">
+        <h2><span class="roman">iii.</span>Монте-Карло на відеокарті</h2>
+        <h3><span class="num">1.</span>Крок росту зерен</h3>
+        <p>Комірка обирає випадкового сусіда — одного з усіх 26 або 6, з рівною ймовірністю — і пробує перейняти його стан. Якщо сусід має той самий стан або є частинкою, спроба нічого не змінює. Зміна енергії дорівнює різниці між числом сусідів зі старим станом і числом сусідів із новим:</p>
+        <div class="formula-block" data-tex="\Delta E = J\,\bigl(n_{\text{стар}} - n_{\text{нов}}\bigr), \qquad P = \mu \cdot \min\!\Bigl(1,\;e^{-\Delta E / T}\Bigr)"><span class="formula-fallback">ΔE = J·(n_стар − n_нов) ,   P = μ · min(1, e^(−ΔE / T))</span></div>
+        <p>Множник μ — рухливість межі; він дорівнює 1 всюди, крім типу «Аномальний ріст» (розділ v). Комірка всередині зерна має лише сусідів свого стану, тож змінюються тільки комірки на межах. Нові орієнтації не виникають — це кінетична модель руху меж, а не рівноважна модель Поттса з фазовим переходом (вона — в моделі 1.5).</p>
+        <h3><span class="num">2.</span>Шахові підґратки</h3>
+        <p>На процесорі комірки оновлюють по одній. Відеокарта обробляє всі комірки одночасно, а дві сусідні комірки не можна змінювати водночас: кожна рахувала б ΔE за старим станом іншої. Тому ґратку ділять на підґратки так, щоб комірки однієї підґратки не були сусідами, і оновлюють підґратки по черзі.</p>
+        <table class="params">
+          <thead><tr><th>сусіди</th><th>підґраток</th><th>правило поділу</th></tr></thead>
+          <tbody>
+            <tr><td>6</td><td>2</td><td>парність суми x + y + z («шахівниця»)</td></tr>
+            <tr><td>26</td><td>8</td><td>парність кожної з координат x, y, z окремо</td></tr>
+          </tbody>
+        </table>
+        <p>Один <em class="acc">MCS</em> — це прохід по всіх підґратках у випадковому порядку, тобто одна спроба на кожну комірку. На відеокарті випадкові числа комірка отримує з хеш-функції від свого номера, номера проходу і ключа досліду, тому окремого генератора на комірку не потрібно.</p>
+        <div class="callout"><strong>Відмінності від моделі 1.5.</strong> Там комірки для спроби обираються випадково по всій ґратці, а новий стан береться лише від сусідів з <em>іншим</em> станом. Тут кожна комірка отримує рівно одну спробу за MCS, а сусід обирається серед усіх, тож частина спроб на межі порожня. Асимптотичний закон росту для обох варіантів очікується той самий, але числове значення часу в MCS між моделями прямо не порівнюється.</div>
+        <h3><span class="num">3.</span>Крок обміну для двофазної структури</h3>
+        <p>Щоб кількість кожної фази зберігалась, стан змінюється лише обміном двох сусідніх комірок. Одночасно обмінюватися можуть тільки пари, які не мають спільних сусідів-учасників, тому один прохід бере пари вздовж однієї осі з кроком 4 уздовж неї та кроком 2 упоперек. За 48 проходів (3 осі × 4 зсуви × 4 парності) кожна пара сусідів отримує одну спробу — це один MCS двофазної структури. Пар сусідів 3N, тому такий MCS — це 3N спроб обміну. У літературі за один MCS часто беруть N спроб (так і в джерелі 5): один MCS цієї моделі відповідає трьом таким. Обидві комірки пари рахують ту саму ΔE і беруть те саме випадкове число, тож обмін або відбувається в обох, або в жодній.</p>
+      
+
+        <h3><span class="num">4.</span>Відеокарта чи процесор</h3>
+        <p>Перемикач «Авто / GPU / CPU» на панелі керування вибирає, де виконуються кроки Монте-Карло; позначка поруч показує, чим модель рахує зараз. «Авто» робить короткий замір одного MCS на відеокарті й на процесорі та лишає швидший варіант; результат заміру видно в підказці до позначки. Замір робиться на початковому, повністю невпорядкованому полі, де процесор працює найповільніше. Правила на процесорі ті самі — ті самі підґратки, ті самі ймовірності. Наскільки відеокарта швидша, залежить від комп'ютера: на вбудованій або програмній графіці процесор може виявитися швидшим, тому число тут не наведено. Для процесора варто брати куб 32–64. Випадкові числа на процесорі дає інший генератор, тож два прогони не збігаються комірка в комірку, а статистично поводяться однаково.</p>
+        <p>Якщо WebGL2 немає зовсім, процесор і рахує, і малює: куб показано трьома видимими гранями з межами зерен і вирізом кута, а «Прозорий» вигляд недоступний. Так само модель діє, коли відеокарта відмовила під час роботи — браузер скинув контекст WebGL і не відновив його або не вдалося створити текстури для куба: розрахунок переходить на процесор, про що з'являється коротке повідомлення.</p>
+      </section>
+
+      <section id="sec-normal">
+        <h2><span class="roman">iv.</span>Нормальний ріст зерен</h2>
+        <p>Якщо всі межі мають однакову енергію і рухливість, швидкість межі пропорційна її кривині. Розмір зерна — єдиний масштаб довжини в такій структурі, тому кривина меж обернено пропорційна розміру, і</p>
+        <div class="formula-block" data-tex="\frac{d\ell}{dt} \propto \frac{1}{\ell} \quad\Longrightarrow\quad \ell^2 - \ell_0^2 = k\,t, \qquad \ell \sim t^{1/2}\ \text{при}\ \ell \gg \ell_0"><span class="formula-fallback">dℓ/dt ∝ 1/ℓ  ⟹  ℓ² − ℓ₀² = k·t ,   ℓ ~ t^(1/2) при ℓ ≫ ℓ₀</span></div>
+        <p>Для такого росту очікується <em class="acc">автомодельність</em>: зерна стають більшими, а форма розподілу їхніх розмірів, поділених на середнє, не змінюється. Панель «Розподіл хорд» дає це перевірити: якщо розподіли в показаний момент і приблизно вчетверо раніше накладаються, це ознака динамічного скейлінгу. Один прогін його не доводить. Перемикач «ℓ² − ℓ₀²» на панелі розміру зерна показує ту саму залежність у координатах, де закон вище дає пряму.</p>
+        <div class="callout">Через доданок ℓ₀² залежність у подвійних логарифмічних координатах на ранніх часах має нахил, менший за 1/2. У перевірних прогонах на кубі 64 фіт давав близько 0.42–0.43; до 1/2 показник має наближатися, коли зерна значно переростають початковий розмір, але куб тоді вже замалий для надійної статистики. Менший за 1/2 показник тут — властивість закону з початковим розміром, а не ознака помилки.</div>
+      </section>
+
+      <section id="sec-abnormal">
+        <h2><span class="roman">v.</span>Аномальний ріст</h2>
+        <p>При аномальному рості кілька зерен ростуть набагато швидше за решту і поглинають дрібнозернисту матрицю. Одна з причин — різна рухливість меж: у реальних матеріалах вона залежить від взаємної орієнтації зерен. Модель бере найпростіший випадок. Три орієнтації з Q (при Q &lt; 12 — менше, не більше чверті; тому Q тут не менше 4) — <em class="acc">особливі</em>; будь-яка межа, до якої причетне особливе зерно, рухається з рухливістю 1, а межа між двома звичайними зернами — з рухливістю μ &lt; 1 (імовірність прийняти крок множиться на μ).</p>
+        <p>Перші 20 MCS — підготовчий відпал: усі межі рухаються однаково, і з випадкового поля формується дрібнозерниста структура. Після цього вмикається різниця рухливостей. Особливі зерна (на картинці темні) при Q = 200 займають близько 1.5 % об'єму, але матриця навколо них майже застигла, тож вони ростуть у неї без конкуренції.</p>
+        <div class="callout">Величина f<sub>ос</sub> — частка об'єму особливих зерен. Якщо особливі зерна пережили підготовчий відпал, вона зростає; чи дійде вона до 1 і як швидко, залежить від прогону. Особливі зерна можуть і зникнути — якщо після підготовчого відпалу виявилися дрібнішими за сусідів; тоді аномального росту не буде. У малому кубі (L = 32), де таких зерен лише кілька, це ймовірніше, але можливо за будь-якого розміру — це випадковість окремого прогону. Ріст ℓ тут не степеневий: середню хорду визначає суміш дрібних звичайних і великих особливих зерен, тому очікуваного показника n немає. При μ = 1 переваги немає, і дослід збігається з нормальним ростом.</div>
+      </section>
+
+      <section id="sec-pinned">
+        <h2><span class="roman">vi.</span>Частинки і закріплення меж</h2>
+        <p>Частинки другої фази або пори моделюються як нерухомі комірки зі станом 0 — кубики 3 × 3 × 3, розкидані випадково, доки частка комірок-частинок не досягне заданої f. Кубики можуть перекриватися і зливатися, тому число частинок і їхня форма точно не задані, а f на панелі спостережень — виміряна частка таких комірок, близька до заданої. Вони не змінюються і вважаються «чужими» для будь-якого зерна. Коли межа проходить через частинку, частина її площі зникає; щоб відірватися, межа має цю площу відновити. Тому частинка притримує межу — це <em class="acc">закріплення Зінера</em>.</p>
+        <p>Рушійна сила росту спадає зі збільшенням зерна, а гальмівна дія частинок від розміру зерна не залежить. Коли вони зрівнюються, ріст зупиняється на граничному розмірі. Оцінка Сміта–Зінера пов'язує його з радіусом частинки r та її об'ємною часткою:</p>
+        <div class="formula-block" data-tex="R_{\text{гр}} = a\,\frac{r}{f^{\,b}}, \qquad a = \tfrac{4}{3},\quad b = 1"><span class="formula-fallback">R_гр = a · r / f^b ,   a = 4/3 , b = 1</span></div>
+        <p>Формула виведена для кулястих частинок радіуса r і стосується радіуса зерна. Частинки моделі — кубики, що можуть зливатися, а ℓ — середня хорда, тому чисельно порівнювати ℓ із цією оцінкою не можна: формула показує напрям залежності — що більше частинок, то менший граничний розмір.</p>
+        <p>У перевірних прогонах на кубі 64 середня хорда з частинками на той самий момент часу була меншою, ніж без них, і різниця зростала з часом та з f (на t ≈ 250 MCS: 11.3 без частинок, 9.4 при f = 4 %, 8.2 при f = 10 %). Вихід кривої ℓ(t) на горизонталь потребує значно довших прогонів і більшого куба; на коротких часах видно лише сповільнення.</p>
+        <div class="callout">Закріплення не абсолютне: теплові флуктуації можуть відірвати межу від частинок, і тоді окреме зерно починає рости далі. Частку частинок на панелі спостережень показано як f. Комірки частинок не входять у довжину хорд, а пари сусідів із частинкою — у B (розділ viii).</div>
+      </section>
+
+      <section id="sec-two">
+        <h2><span class="roman">vii.</span>Двофазна структура</h2>
+        <p>Два стани — фази A і B бінарного сплаву. Енергія та сама: пара сусідів A–B коштує J, тож системі вигідно розділитися на області чистих фаз. Але склад зберігається, і комірка A не може просто стати B — речовину треба перенести. Обмін сусідніх комірок (динаміка Кавасакі) і є таким перенесенням.</p>
+        <p>Розшарування можливе лише нижче критичної температури. Для двох станів і 6 сусідів</p>
+        <div class="formula-block" data-tex="T_c \approx 2.256\ J/k_B"><span class="formula-fallback">T_c ≈ 2.256 J/k_B</span></div>
+        <p>що відповідає відомому значенню 4.51 для моделі Ізінга на простій кубічній ґратці (енергія пари в моделі Поттса вдвічі більша за константу Ізінга). Сценарії беруть T = 1.35 = 0.6 T<sub>c</sub>. Температура нижче T<sub>c</sub> — умова необхідна, але не достатня: склад має лежати всередині області незмішуваності. Що ближче T до T<sub>c</sub>, то ця область вужча, і мала частка фази A просто розчиняється в матриці без розшарування.</p>
+        <p>При складі 50:50 фази утворюють взаємопроникну структуру, при малій частці A — окремі краплі. В обох випадках укрупнення йде дифузією через об'єм, і розмір росте повільніше, ніж у зерен:</p>
+        <div class="formula-block" data-tex="\ell \sim t^{1/3}"><span class="formula-fallback">ℓ ~ t^(1/3)</span></div>
+        <div class="callout">Показник 1/3 — асимптотичний. У перевірних прогонах на кубі 64 (до 1200 MCS) фіт давав близько 0.19 для складу 50:50 і 0.23–0.26 для 10–20 % фази A: на таких часах внесок початкового розміру ще великий. Поодинокі комірки чужої фази всередині доменів (рівноважна розчинність) перед вимірюванням прибирає фільтр шуму (розділ viii). Перемикач «ℓ³ − ℓ₀³» показує залежність у координатах, де закон Ліфшиця–Сльозова дає пряму.</div>
+      </section>
+
+      <section id="sec-observables">
+        <h2><span class="roman">viii.</span>Що вимірює модель</h2>
+        <p>Кілька разів на секунду стан куба зчитується (з відеокарти, якщо рахує вона), і процесор рахує величини нижче.</p>
+        <h3><span class="num">1.</span>Густина меж B</h3>
+        <div class="formula-block" data-tex="B = \frac{N_{\text{різних}}}{N_{\text{пар}}}"><span class="formula-fallback">B = N_різних / N_пар</span></div>
+        <p>Частка пар сусідів через грань із різними станами. Пропорційна площі меж в одиниці об'єму. Пари, до яких входить частинка, не рахуються.</p>
+        <h3><span class="num">2.</span>Середня хорда ℓ</h3>
+        <div class="formula-block" data-tex="\ell = \frac{1}{N_{\text{хорд}}} \sum_{k} l_k"><span class="formula-fallback">ℓ = (Σ lₖ) / N_хорд</span></div>
+        <p><em class="acc">Хорда</em> — відрізок прямої, паралельної ребру куба, між двома сусідніми межами зерен; l<sub>k</sub> — її довжина в комірках. Хорди рахуються прямо, уздовж усіх трьох осей куба, і ℓ — їхня середня довжина. Комірки частинок пропускаються і в довжину не входять: якщо по обидва боки частинки те саме зерно, хорда триває, якщо різні — там межа. Без частинок ℓ практично збігається з 1/B. Так розмір зерна вимірюють і на шліфах (метод січних). Для зерен, близьких до куль однакового розміру, діаметр у півтора раза більший за середню хорду.</p>
+        <p>Для двофазної структури беруться хорди фази A: це розмір її доменів (склад 50:50) або крапель (мала частка A).</p>
+        <h3><span class="num">3.</span>Фільтр шуму для двофазної структури</h3>
+        <p>Нижче T<sub>c</sub> у кожній фазі розчинено трохи іншої — поодинокі комірки, що постійно з'являються і зникають. Це не домени, але кожна така комірка додає межі й обриває хорди. Тому для двофазної структури B, ℓ і розподіл хорд рахуються з копії поля, у якій кожна комірка отримала стан більшості серед себе і шести найближчих сусідів. Саме поле, хід розрахунку і склад c (він береться з поля без фільтра) від цього не змінюються. На самому початку, поки фаз ще немає, фільтр стирає частину випадкової суміші, тому перші кілька MCS показові лише якісно.</p>
+        <h3><span class="num">4.</span>Розподіл хорд</h3>
+        <p>Гістограма довжин хорд уздовж трьох осей, поділених на ℓ. Сіра крива — той самий розподіл у момент, близький до t/4; справжній час цього запису показано в легенді. Напис «понад 4» — частка хорд, довших за 4ℓ: вони входять у нормування, але лежать правіше краю графіка.</p>
+        <h3><span class="num">5.</span>Показник росту n і закон із початковим розміром</h3>
+        <p>n — нахил прямої в координатах log ℓ — log t. У фіт входять точки після перших 10 MCS і до ℓ = L/4: далі зерна сумірні з кубом. Наведена похибка — формальна похибка фіту одного прогону; сусідні точки не є незалежними. У тому самому вікні рахується лінійна залежність ℓ² = C + K·t (для двофазної структури ℓ³ = C + K·t): нахил K, вільний член C і R². Очікуване n наведено лише там, де для нього є теорія: 1/2 для нормального росту і 1/3 для двофазної структури.</p>
+      </section>
+
+      <section id="sec-exp">
+        <h2><span class="roman">ix.</span>Досліди</h2>
+        <p>Кожен дослід — готовий сценарій у списку «Сценарій»; після нього параметри можна змінювати. Куб обертається мишею, «виріз кута» відкриває середину.</p>
+        <ul class="bullet-list">
+          <li><b>Нормальний ріст зерен.</b> ℓ росте, B спадає. Порівняйте розподіл хорд у показаний момент із сірою кривою: чи накладаються вони? Показник n на таких часах менший за 1/2; у вигляді «ℓ² − ℓ₀²» залежність близька до прямої.</li>
+          <li><b>Аномальний ріст · рухливі межі.</b> До 20 MCS — звичайний ріст. Далі темні зерна розростаються, f<sub>ос</sub> зростає. Увімкніть «Прозорий» — видно форму особливих зерен в об'ємі. Повторіть із μ = 0.3 і μ = 1: перевага слабшає і зникає. Якщо особливі зерна зникли ще на початку, натисніть «Скинути» і почніть знову.</li>
+          <li><b>Частинки · закріплення Зінера.</b> Порівняйте ℓ у той самий момент часу з нормальним ростом за того самого L: із частинками вона менша, і різниця росте з часом. Повторіть із f = 4 % — гальмування слабше. Помітним воно стає після сотні-другої MCS; повної зупинки росту на таких часах не видно. «Прозорий» вигляд показує самі частинки.</li>
+          <li><b>Двофазна структура · 50:50.</b> Із перемішаного стану виникає взаємопроникна структура. Частка фази A на панелі спостережень не змінюється — склад зберігається точно.</li>
+          <li><b>Двофазна структура · краплі меншості.</b> У «Прозорому» вигляді видно краплі фази A; дрібні зникають, великі ростуть. Густина меж B спершу зростає — краплі зароджуються, — а далі спадає.</li>
+          <li><b>Роль сусідів.</b> Нормальний ріст із 6 сусідами при T = 0.3: межі стають плоскими гранями вздовж осей куба, і ріст сповільнюється: у перевірному прогоні (куб 48) ℓ на t = 800 MCS була у 2.5 раза меншою, ніж при T = 1. Із 26 сусідами за тієї самої температури такого гальмування не було.</li>
+          <li><b>Зріз проти об'єму.</b> Зерно, яке на грані куба здається малим, може бути великим зерном, зрізаним біля краю. Відкрийте виріз кута і простежте те саме зерно на трьох гранях.</li>
+        </ul>
+      </section>
+
+      <section id="sec-params">
+        <h2><span class="roman">x.</span>Параметри</h2>
+        <table class="params">
+          <thead><tr><th>параметр</th><th>діапазон</th><th>зміст</th></tr></thead>
+          <tbody>
+            <tr><td>L</td><td>32 – 128, крок 8</td><td>Ребро куба в комірках; N = L³.</td></tr>
+            <tr><td>Q</td><td>2 – 240, крок 2</td><td>Кількість орієнтацій зерна. Для аномального росту — не менше 4. Для двофазної структури станів завжди два.</td></tr>
+            <tr><td>T</td><td>0 – 3</td><td>Температура в правилі Метрополіса, J/k<sub>B</sub>.</td></tr>
+            <tr><td>μ</td><td>0.01 – 1</td><td>Рухливість меж між звичайними зернами (аномальний ріст).</td></tr>
+            <tr><td>f</td><td>0 – 12 %</td><td>Об'ємна частка нерухомих частинок 3 × 3 × 3.</td></tr>
+            <tr><td>c</td><td>10 – 50 %</td><td>Частка фази A у двофазній структурі.</td></tr>
+            <tr><td>швидкість часу</td><td>0.25× – 16×</td><td>Темп показу; 1× відповідає одному MCS за кадр. На фізику не впливає.</td></tr>
+            <tr><td>виріз кута</td><td>0 – 85 %</td><td>Частка ребра, вирізана з кута куба. Лише вигляд.</td></tr>
+          </tbody>
+        </table>
+        <p class="muted">Після «Старт» розмір куба, Q, T, μ, f, c, сценарій, тип досліду, сусіди і перемикач «Авто / GPU / CPU» заблоковані; розблоковує їх лише «Скинути». Швидкість часу, обертання куба, виріз і перемикач «Суцільний / Прозорий» доступні завжди. Кадри для повзунка часу зберігаються приблизно рівномірно за модельним часом, із поступовим збільшенням інтервалу запису: спершу кадр пишеться на кожному вимірюванні (їхня частота залежить від швидкості показу й продуктивності браузера), а коли пам'ять заповнюється, лишається кожен другий кадр і нові записуються вдвічі рідше. Так початок і кінець досліду видно приблизно однаково докладно. Разом із кадром зберігаються його величини, тож панель спостережень і розподіл хорд при перегляді історії відповідають саме показаному кадру. Точки графіків проріджуються так само: після 3000 записів лишається кожен другий, а нові додаються вдвічі рідше. Обмеження тривалості немає: дослід іде, доки не натиснуто «Пауза», а сам зупиняється, лише коли в кубі лишилась одна орієнтація (одне зерно). Параметри, що не стосуються обраного типу досліду, затемнені.</p>
+      </section>
+
+      <section id="sec-limits">
+        <h2><span class="roman">xi.</span>Обмеження</h2>
+        <h3><span class="num">1.</span>Однакові межі</h3>
+        <p>Усі межі мають однакову енергію на одну пару сусідів; орієнтація — лише мітка, а не кристалографічний кут. Сама кубічна ґратка при цьому вносить слабку залежність енергії межі від її напрямку (розділ ii). Аномальний ріст через різну енергію меж і текстура не моделюються; різна рухливість задана найпростішим способом — двома значеннями.</p>
+        <h3><span class="num">2.</span>Нерухомі частинки</h3>
+        <p>Частинки не рухаються, не ростуть і не розчиняються. Спікання, при якому пори зменшуються й переміщуються разом із межами, модель не описує.</p>
+        <h3><span class="num">3.</span>Паралельне оновлення</h3>
+        <p>Підґратки оновлюються цілком, а не по одній випадковій комірці. Очікується, що на асимптотичний закон росту це не впливає, але часова шкала відрізняється від послідовного алгоритму, і MCS не має прямого відповідника у фізичному часі.</p>
+        <h3><span class="num">4.</span>Скінченний розмір і один прогін</h3>
+        <p>Коли ℓ перевищує L/4, у кубі лишається мало зерен, і статистика стає ненадійною. Кожен дослід — один прогін; розкид між прогонами модель не оцінює.</p>
+        <h3><span class="num">5.</span>Швидкість без відеокарти</h3>
+        <p>Модель розрахована на WebGL2. На процесорі вона працює, але повільно: куб 96³ із 26 сусідами — це понад двадцять мільйонів звернень до сусідів на один MCS. Модель сама зменшує кількість кроків за кадр, щоб сторінка лишалася керованою.</p>
+      </section>
+
+      <section id="sec-refs">
+        <h2><span class="roman">xii.</span>Джерела</h2>
+        <p class="muted">Джерела 1–6 — з відкритим доступом: повні тексти доступні у PDF або на сторінці сайту. Для джерела 7 у відкритому доступі є вступ статті; повний текст — у журналі.</p>
+        <ol class="ref-list">
+          <li>E. A. Holm, C. C. Battaile, <em>The computer simulation of microstructural evolution</em>, JOM <b>53</b>(9), 20–23 (2001). <a href="https://www.tms.org/pubs/journals/JOM/0109/Holm-0109.html" target="_blank" rel="noopener">tms.org/pubs/journals/JOM/0109/Holm-0109.html</a>
+            <span class="why">Огляд кінетичного Монте-Карло на моделі Поттса. Розд. «The Algorithm» — енергія (ф. 1) та імовірність переходу (ф. 2); розд. «Lattice Pinning» — закріплення меж на ґратці. Рис. 6–7 — тривимірні застосування: аномальний ріст зерен, пористість, двофазна структура; степеневий закон росту з показником 0,5 у 2D і 3D. → розділи i, ii, iv.</span></li>
+          <li>E. E. Ferrero, J. P. De Francesco, N. Wolovick, S. A. Cannas, <em>q-State Potts model metastability study using optimized GPU-based Monte Carlo algorithms</em>, Comput. Phys. Commun. <b>183</b>, 1578–1587 (2012). <a href="https://arxiv.org/pdf/1101.0876" target="_blank" rel="noopener">arXiv:1101.0876</a>
+            <span class="why">Модель Поттса на відеокарті. Розд. 3 — поділ ґратки на «білі» й «чорні» вузли: при взаємодії лише найближчих сусідів вузли одного кольору не залежать один від одного й оновлюються паралельно; розд. 3.3 — реалізація кроку. Стаття розглядає 2D і два кольори; у моделі той самий принцип узагальнено на 3D і вісім підґраток. → розділ iii.2.</span></li>
+          <li>E. Fjeldberg, E. A. Holm, A. D. Rollett, K. Marthinsen, <em>Mobility driven abnormal grain growth in the presence of particles</em>, Sandia National Laboratories, SAND2010-0717C. <a href="https://www.osti.gov/servlets/purl/1124400" target="_blank" rel="noopener">osti.gov/servlets/purl/1124400</a>
+            <span class="why">Тривимірна модель Поттса з 26 сусідами на періодичній кубічній ґратці при k<sub>B</sub>T = 1.0. Імовірність переорієнтації множиться на рухливість межі, яка для частини меж дорівнює 1, а для решти — малій величині; звідси аномальний ріст. Частинки — блоки 3 × 3 × 3 з незмінним індексом. → розділи ii.1, iii.1, v.</span></li>
+          <li>E. A. Holm, T. D. Hoffmann, A. D. Rollett, C. G. Roberts, <em>Particle-assisted abnormal grain growth</em>, Sandia National Laboratories, SAND2010-0716C. <a href="https://www.osti.gov/servlets/purl/1124412" target="_blank" rel="noopener">osti.gov/servlets/purl/1124412</a>
+            <span class="why">Тривимірний ріст зерен з інертними частинками 3 × 3 × 3 до об'ємної частки 10 %: без частинок зерна ростуть до монокристала, з частинками нормальний ріст зупиняється в закріпленому стані з розміром, близьким до оцінки Сміта–Зінера; тепловий відрив межі від частинок. → розділ vi.</span></li>
+          <li>S. Majumder, S. K. Das, <em>Diffusive domain coarsening: early time dynamics and finite-size effects</em>, Phys. Rev. E <b>84</b>, 021110 (2011). <a href="https://arxiv.org/pdf/1101.4524" target="_blank" rel="noopener">arXiv:1101.4524</a>
+            <span class="why">Розшарування в моделі Ізінга з обміном Кавасакі. Розд. II — метод: один MCS — L<sup>d</sup> спроб обміну; тепловий шум прибирається правилом більшості серед вузла і його найближчих сусідів; розмір домену — середня відстань між сусідніми межами вздовж x, y, z. Розд. III.B — три виміри: гартування до 0.6 T<sub>c</sub> при T<sub>c</sub> = 4.51, закон Ліфшиця–Сльозова з показником ≈ 1/3 після врахування початкової довжини і скінченного розміру (рис. 11–12). → розділи iii.3, vii, viii.</span></li>
+          <li><em>app_style potts/pin command</em>, документація коду SPPARKS (Sandia National Laboratories). <a href="https://spparks.github.io/doc/app_potts_pin.html" target="_blank" rel="noopener">spparks.github.io/doc/app_potts_pin.html</a>
+            <span class="why">Означення моделі Поттса із закріплювальними вузлами: вузли з окремим значенням стану не змінюються і гальмують ріст зерен; різниця між динамікою Глаубера (зміна стану одного вузла) і Кавасакі (обмін станів двох сусідніх вузлів). → розділи iii.1, iii.3, vi.</span></li>
+          <li>M. A. Miodownik, E. A. Holm, G. N. Hassold, <em>Highly parallel computer simulations of particle pinning: Zener vindicated</em>, Scripta Mater. <b>42</b>(12), 1173–1177 (2000). <a href="https://digitalcommons.kettering.edu/physics_facultypubs/12" target="_blank" rel="noopener">digitalcommons.kettering.edu/physics_facultypubs/12</a> · <a href="https://doi.org/10.1016/S1359-6462(00)00354-7" target="_blank" rel="noopener">doi:10.1016/S1359-6462(00)00354-7</a>. <i>Повний текст — без відкритого доступу.</i>
+            <span class="why">На сторінці репозитарію відкрито вступ: співвідношення Сміта–Зінера R = a·r / f<sup>b</sup> з a = 4/3 і b = 1 та історія його перевірки тривимірним моделюванням. → розділ vi.</span></li>
+        </ol>
+      </section>
+    </article>
+  </div>
+
+</div><!-- /page-docs -->
+
+</div><!-- /app -->
+
+<script src="../js/models/model-1_6-potts-3d.js"></script>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

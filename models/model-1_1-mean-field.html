@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Середньопольова модель · лабораторія</title>
+<!-- meta:start -->
+<meta name="description" content="Базовий опис пара-феро переходу через параметр порядку та вільну енергію.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Середньопольова модель · лабораторія">
+<meta property="og:description" content="Базовий опис пара-феро переходу через параметр порядку та вільну енергію.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/models/model-1_1-mean-field.html">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/models/model-1_1-mean-field.css">
+</head>
+<body>
+<div class="app">
+
+<!-- TOP-NAV -->
+<nav class="top-nav">
+  <a class="home-link" href="../index.html" aria-label="Повернутися на головну сторінку">← На головну</a>
+  <div class="top-nav-tabs" aria-label="Перемикання сторінок моделі">
+    <button id="tab-sim" class="active" data-page="sim"><span class="nav-title">Симуляція</span></button>
+    <button id="tab-docs" data-page="docs"><span class="nav-title">Документація</span></button>
+  </div>
+</nav>
+
+<!-- ====================================================== СИМУЛЯЦІЯ -->
+<div class="page active" id="page-sim">
+
+<header>
+  <div class="title-block">
+    <h1>Середньопольова <em>модель Кюрі–Вейса</em></h1>
+    <p class="subtitle">ІНТЕРАКТИВНА ЛАБОРАТОРІЯ · ПАРА–ФЕРО ПЕРЕХІД · ПАРАМЕТР ПОРЯДКУ І ВІЛЬНА ЕНЕРГІЯ · ДИНАМІКА ГЛАУБЕРА</p>
+  </div>
+  <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusLabel">PAUSE</span></div>
+</header>
+
+<div class="panels">
+
+  <!-- i. СПІНИ -->
+  <!-- i + iv: симуляція і вільна енергія поруч -->
+  <div class="row-two">
+    <div class="panel spin-panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">i.</span>ансамбль спінів</div>
+        <div class="panel-header-right">
+          <button class="icon-btn" id="pngSpinBtn">↓ PNG</button>
+        </div>
+          <div class="spin-legend">
+            <span class="legend-key"><span class="sw" style="background:#0066cc"></span>s = +1</span>
+            <span class="legend-key"><span class="sw" style="background:#d9e1ea"></span>s = −1</span>
+            <span class="legend-sep">·</span>
+            <span class="gauge-key"><span class="sw-dot"></span><span class="gk-txt"><i>m</i> — ця система</span></span>
+            <span class="gauge-key"><span class="sw-tick"></span><span class="gk-txt"><i>m</i><sub>eq</sub> — рівновага</span></span>
+          </div>
+      </div>
+      <canvas class="spin-canvas" id="spinCanvas"></canvas>
+      <p class="spin-note">розташування довільне: у середньому полі немає геометрії</p>
+      <div class="gauge">
+        <span class="gauge-label">m</span>
+        <canvas id="gaugeCanvas"></canvas>
+        <span class="gauge-val" id="gaugeVal">0.000</span>
+      </div>
+    </div>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><span class="num">iv.</span>вільна енергія <span style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· f(m)</span></div>
+          <div class="panel-header-right">
+            <div class="legend">
+              <span class="legend-item" data-info="obs_fMF"><span class="legend-swatch" style="background:#0066cc;"></span><span class="legend-name">f</span>точна</span>
+              <span class="legend-item" data-info="obs_fL"><span class="legend-swatch" style="background:transparent;border-top:2px dashed #b7791f;height:0;"></span><span class="legend-name">f</span><sub>L</sub> Ландау</span>
+            </div>
+            <button class="icon-btn" id="pngFreeBtn">↓ PNG</button>
+          </div>
+        </div>
+        <canvas class="graph-canvas" id="freeGraph"></canvas>
+      </div>
+  </div>
+
+
+  <!-- ii/iii -->
+  <div class="row-two">
+
+    <!-- ii. КЕРУВАННЯ -->
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">ii.</span>керування</div></div>
+      <div class="panel-body">
+        <div class="button-row">
+          <button class="primary" id="startBtn">▶ Старт</button>
+          <button id="pauseBtn">‖ Пауза</button>
+          <button class="danger" id="resetBtn">↻ Скинути</button>
+          <button id="csvBtn">↓ CSV</button>
+        </div>
+
+        <div class="select-group" style="margin-top:14px;">
+          <label>Режим</label>
+          <div id="modeMount"></div>
+        </div>
+        <div class="select-group">
+          <label>Початок</label>
+          <div id="initMount"></div>
+        </div>
+        <p class="mode-note" id="modeNote"></p>
+
+        <div class="controls-grid" style="margin-top:18px;">
+          <div>
+            <div class="slider-block" id="blk_L">
+              <div class="slider-label">
+                <span class="name" data-info="L">L · спінів L×L</span>
+                <span class="value" id="L_val">48² = 2304</span>
+              </div>
+              <input type="range" id="L_slider" min="8" max="128" step="8" value="48">
+            </div>
+            <div class="slider-block" id="blk_t">
+              <div class="slider-label">
+                <span class="name" data-info="t"><span class="greek">T</span>/T<sub>c</sub> · температура</span>
+                <span class="value" id="t_val">0.80</span>
+              </div>
+              <input type="range" id="t_slider" min="0.05" max="2" step="0.01" value="0.8">
+            </div>
+            <div class="slider-block" id="blk_h">
+              <div class="slider-label">
+                <span class="name" data-info="h"><span class="greek">h</span> · зовнішнє поле</span>
+                <span class="value" id="h_val">0.000</span>
+              </div>
+              <input type="range" id="h_slider" min="-0.6" max="0.6" step="0.005" value="0">
+            </div>
+            <div class="slider-block" id="blk_mcs">
+              <div class="slider-label">
+                <span class="name" data-info="mcs">швидкість часу</span>
+                <span class="value" id="mcs_val">1×</span>
+              </div>
+              <input type="range" id="mcs_slider" min="0" max="8" step="1" value="3">
+            </div>
+          </div>
+          <div>
+            <div class="slider-block" id="blk_tStart">
+              <div class="slider-label">
+                <span class="name" data-info="tStart"><span class="greek">T</span><sub>поч</sub>/T<sub>c</sub></span>
+                <span class="value" id="tStart_val">1.50</span>
+              </div>
+              <input type="range" id="tStart_slider" min="0.05" max="2" step="0.01" value="1.5">
+            </div>
+            <div class="slider-block" id="blk_tEnd">
+              <div class="slider-label">
+                <span class="name" data-info="tEnd"><span class="greek">T</span><sub>кін</sub>/T<sub>c</sub></span>
+                <span class="value" id="tEnd_val">0.30</span>
+              </div>
+              <input type="range" id="tEnd_slider" min="0.05" max="2" step="0.01" value="0.3">
+            </div>
+            <div class="slider-block" id="blk_tau">
+              <div class="slider-label">
+                <span class="name" data-info="tau"><span class="greek">τ</span> · тривалість рампи, MCS</span>
+                <span class="value" id="tau_val">400</span>
+              </div>
+              <input type="range" id="tau_slider" min="10" max="3000" step="10" value="400">
+            </div>
+            <div class="slider-block" id="blk_h0">
+              <div class="slider-label">
+                <span class="name" data-info="h0"><span class="greek">h</span><sub>0</sub> · амплітуда поля</span>
+                <span class="value" id="h0_val">0.350</span>
+              </div>
+              <input type="range" id="h0_slider" min="0.02" max="0.6" step="0.005" value="0.35">
+            </div>
+            <div class="slider-block" id="blk_period">
+              <div class="slider-label">
+                <span class="name" data-info="period"><span class="greek">P</span> · період поля, MCS</span>
+                <span class="value" id="period_val">600</span>
+              </div>
+              <input type="range" id="period_slider" min="20" max="4000" step="10" value="600">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- iii. СПОСТЕРЕЖЕННЯ -->
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iii.</span>спостереження</div></div>
+      <div class="panel-body">
+        <div class="stat-grid">
+          <div class="stat accent">
+            <div class="label"><span class="sym">t</span>час, MCS</div>
+            <div class="value" id="stat_time">0.0</div>
+          </div>
+          <div class="stat">
+            <div class="label"><span class="sym">T</span>/T<sub>c</sub> зараз</div>
+            <div class="value" id="stat_T">0.000</div>
+          </div>
+          <div class="stat">
+            <div class="label"><span class="sym">h</span> поле зараз</div>
+            <div class="value" id="stat_h">0.000</div>
+          </div>
+          <div class="stat accent">
+            <div class="label"><span class="sym">m</span> намагніченість (N)</div>
+            <div class="value" id="stat_m">0.0000</div>
+          </div>
+          <div class="stat">
+            <div class="label"><span class="sym">m</span><sub>∞</sub> граничне N → ∞</div>
+            <div class="value" id="stat_mInf">0.0000</div>
+          </div>
+          <div class="stat">
+            <div class="label"><span class="sym">m</span><sub>eq</sub> рівноважне</div>
+            <div class="value" id="stat_mEq">0.0000</div>
+          </div>
+          <div class="stat">
+            <div class="label"><span class="sym">f</span>/k<sub>B</sub>T<sub>c</sub> вільна енергія</div>
+            <div class="value" id="stat_f">0.0000</div>
+          </div>
+          <div class="stat">
+            <div class="label"><span class="sym">s</span>/ln 2 ентропія</div>
+            <div class="value" id="stat_s">0.0000</div>
+          </div>
+          <div class="stat">
+            <div class="label"><span class="sym">χ</span><sub>eq</sub> теорія</div>
+            <div class="value" id="stat_chi">—</div>
+          </div>
+          <div class="stat">
+            <div class="label"><span class="sym">χ</span><sub>fl</sub> з флуктуацій</div>
+            <div class="value" id="stat_chiFl">—</div>
+            <div class="hint" id="stat_chiFl_hint" style="color:var(--text-dim);font-size:10px;margin-top:2px;">лише в режимі «Сталі T і h»</div>
+          </div>
+        </div>
+        <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--text-mute);line-height:1.7;">
+          <span style="color:var(--accent)">●</span> фаза <span id="stat_phase" style="color:var(--text);">—</span>
+          <span style="color:var(--text-dim);margin:0 8px;">|</span>
+          N = <span id="stat_N" style="color:var(--text);font-variant-numeric:tabular-nums;">0</span>
+          <span style="color:var(--text-dim);margin:0 8px;">|</span>
+          переворотів <span id="stat_flips" style="color:var(--text);font-variant-numeric:tabular-nums;">0</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /row-two -->
+
+  <!-- iv/v -->
+  <!-- v -->
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">v.</span>самоузгодження <span style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· m = tanh((m+h)/T)</span></div>
+      <div class="panel-header-right">
+        <div class="legend">
+          <span class="legend-item" data-info="obs_sc"><span class="legend-swatch" style="background:#0066cc;"></span><span class="legend-name">tanh</span></span>
+          <span class="legend-item" data-info="obs_sc"><span class="legend-swatch" style="background:#86868b;"></span><span class="legend-name">y = m</span></span>
+        </div>
+        <button class="icon-btn" id="pngScBtn">↓ PNG</button>
+      </div>
+    </div>
+    <canvas class="graph-canvas" id="scGraph"></canvas>
+  </div>
+
+  <!-- vi / vii -->
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">vi.</span>еволюція <span style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· m(t)</span></div>
+        <div class="panel-header-right">
+          <div class="legend">
+            <span class="legend-item" data-info="obs_m"><span class="legend-swatch" style="background:#0066cc;"></span><span class="legend-name">m</span></span>
+            <span class="legend-item" data-info="obs_mInf"><span class="legend-swatch" style="background:#1d1d1f;"></span><span class="legend-name">m</span><sub>∞</sub></span>
+            <span class="legend-item" data-info="obs_mEq"><span class="legend-swatch" style="background:#1d8348;"></span><span class="legend-name">m</span><sub>eq</sub></span>
+          </div>
+          <button class="icon-btn" id="pngTimeBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="timeGraph"></canvas>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">vii.</span>протокол <span style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· T(t), h(t)</span></div>
+        <div class="panel-header-right">
+          <div class="legend">
+            <span class="legend-item" data-info="obs_T"><span class="legend-swatch" style="background:#b7791f;"></span><span class="legend-name">T</span>/T<sub>c</sub></span>
+            <span class="legend-item" data-info="obs_h"><span class="legend-swatch" style="background:#7c5fb8;"></span><span class="legend-name">h</span></span>
+          </div>
+          <button class="icon-btn" id="pngProtoBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="protoGraph"></canvas>
+    </div>
+  </div>
+
+  <!-- viii. РІВНОВАЖНІ КРИВІ -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">viii.</span>рівноважні криві і траєкторія</div>
+      <div class="panel-header-right">
+        <div class="view-toggle" id="eqToggle">
+          <button data-view="mT" class="active">m(T)</button>
+          <button data-view="mh">m(h)</button>
+          <button data-view="chi">χ і c</button>
+        </div>
+        <button class="icon-btn" id="pngEqBtn">↓ PNG</button>
+      </div>
+    </div>
+    <canvas class="graph-canvas" id="eqGraph" style="height:340px;"></canvas>
+    <div class="panel-body" style="padding:10px 18px 14px;font-size:11.5px;color:var(--text-mute);line-height:1.6;" id="eqCaption"></div>
+  </div>
+
+</div><!-- /panels -->
+</div><!-- /page-sim -->
+
+<!-- ====================================================== ДОКУМЕНТАЦІЯ -->
+<div class="page" id="page-docs">
+  <div class="docs-layout">
+    <aside class="docs-toc">
+      <div class="docs-toc-title">Зміст</div>
+      <ul class="docs-toc-list" id="docsTocList">
+        <li><a href="#sec-idea"><span class="roman">i.</span>Ідея середнього поля</a></li>
+        <li><a href="#sec-model"><span class="roman">ii.</span>Модель Кюрі–Вейса</a></li>
+        <li><a href="#sec-sc"><span class="roman">iii.</span>Самоузгодження</a></li>
+        <li><a href="#sec-free"><span class="roman">iv.</span>Вільна енергія</a></li>
+        <li><a href="#sec-crit"><span class="roman">v.</span>Критична поведінка</a></li>
+        <li><a href="#sec-hyst"><span class="roman">vi.</span>Гістерезис</a></li>
+        <li><a href="#sec-kin"><span class="roman">vii.</span>Кінетика</a></li>
+        <li><a href="#sec-sim"><span class="roman">viii.</span>Алгоритм</a></li>
+        <li><a href="#sec-modes"><span class="roman">ix.</span>Режими і старти</a></li>
+        <li><a href="#sec-obs"><span class="roman">x.</span>Спостережувані</a></li>
+        <li><a href="#sec-params"><span class="roman">xi.</span>Параметри</a></li>
+        <li><a href="#sec-limits"><span class="roman">xii.</span>Обмеження</a></li>
+        <li><a href="#sec-refs"><span class="roman">xiii.</span>Джерела</a></li>
+      </ul>
+    </aside>
+
+    <article class="docs-content">
+      <h1>Середньопольова <em>модель Кюрі–Вейса</em></h1>
+      <p class="lede">Найпростіший опис переходу парамагнетик → феромагнетик. Вплив усіх інших спінів на кожен окремий замінено одним усередненим полем, пропорційним намагніченості, — і задача про N спінів зводиться до одного рівняння. З нього випливають температура Кюрі, вигляд вільної енергії, метастабільні стани й петля гістерезису; симуляція рахує поруч нескінченну систему і скінченний ансамбль, який флуктуює.</p>
+
+      <section id="sec-idea">
+        <h2><span class="roman">i.</span>Ідея середнього поля</h2>
+        <p>У моделі Ізінга кожен спін <em class="acc">sᵢ = ±1</em> взаємодіє з сусідами, тому стан одного спіна залежить від станів інших, і точно розв'язати задачу вдається лише в окремих випадках. П. Вейс (1907) запропонував наближення: вважати, що кожен спін відчуває не миттєві значення сусідів, а їхнє <em class="acc">середнє</em> значення. Тоді всі сусіди діють як одне ефективне («молекулярне») поле:</p>
+        <div class="formula-block" data-tex="H_{\text{eff}} = zJ_{nn}\,m + H,\qquad m = \langle s_i\rangle"><span class="formula-fallback">H_eff = z·J_nn·m + H,  m = ⟨sᵢ⟩</span></div>
+        <p>де <em class="acc">z</em> — координаційне число ґратки, <em class="acc">J<sub>nn</sub></em> — обмінна енергія пари сусідів, <em class="acc">H</em> — зовнішнє поле в енергетичних одиницях. Задача про N взаємодіючих спінів зводиться до задачі про <em>один</em> спін у полі, яке саме залежить від відповіді, тобто до умови самоузгодження.</p>
+        <p class="muted">Найважливіше, що нехтується: кореляції. Середнє поле ігнорує той факт, що сусіди спіна, спрямованого вгору, частіше теж спрямовані вгору. Саме тому воно якісно правильно передбачає перехід, але кількісно помиляється поблизу T<sub>c</sub> (див. розділ xii).</p>
+      </section>
+
+      <section id="sec-model">
+        <h2><span class="roman">ii.</span>Модель Кюрі–Вейса</h2>
+        <p>Існує модель, для якої середнє поле не наближення, а <em class="acc">точний</em> результат при N → ∞: кожен спін взаємодіє з кожним з однаковою силою J/N.</p>
+        <div class="formula-block" data-tex="E = -\frac{J}{2N}\sum_{i\neq j} s_i s_j - H\sum_i s_i = -\frac{J}{2N}\bigl(M^2 - N\bigr) - H M,\qquad M=\sum_i s_i"><span class="formula-fallback">E = −(J/2N) Σᵢ≠ⱼ sᵢsⱼ − H Σ sᵢ = −(J/2N)(M² − N) − H·M</span></div>
+        <p>Енергія залежить лише від повної намагніченості <em class="acc">M = Nm</em>. Множник 1/N робить енергію екстенсивною. Поле, що діє на спін i, дорівнює</p>
+        <div class="formula-block" data-tex="b_i = \frac{J}{N}\,(M - s_i) + H \;\xrightarrow{N\to\infty}\; J\,m + H"><span class="formula-fallback">bᵢ = (J/N)(M − sᵢ) + H → J·m + H</span></div>
+        <p>тобто збігається з вейсівським молекулярним полем, якщо ототожнити <em class="acc">J ↔ zJ<sub>nn</sub></em>. Звідси критична температура середнього поля для ґраткової моделі Ізінга <em class="acc">k<sub>B</sub>T<sub>c</sub><sup>MF</sup> = zJ<sub>nn</sub></em>. Порівняння з точними або високоточними значеннями показує, що середнє поле завищує T<sub>c</sub>, і тим сильніше, чим нижча розмірність:</p>
+        <table class="params">
+          <thead><tr><th>ґратка</th><th>z</th><th>k<sub>B</sub>T<sub>c</sub>/J<sub>nn</sub>: середнє поле → точне</th></tr></thead>
+          <tbody>
+            <tr><td class="plain">ланцюжок 1D</td><td>2</td><td>2 → 0 (переходу немає)</td></tr>
+            <tr><td class="plain">квадратна 2D</td><td>4</td><td>4 → 2.269 (Онсагер)</td></tr>
+            <tr><td class="plain">трикутна 2D</td><td>6</td><td>6 → 3.641</td></tr>
+            <tr><td class="plain">проста кубічна 3D</td><td>6</td><td>6 → 4.511</td></tr>
+            <tr><td class="plain">ОЦК 3D</td><td>8</td><td>8 → 6.355</td></tr>
+          </tbody>
+        </table>
+        <p>У симуляції використано безрозмірні одиниці <em class="acc">J = k<sub>B</sub>T<sub>c</sub> = 1</em>:</p>
+        <div class="formula-block" data-tex="T^{*} = \frac{k_B T}{J} = \frac{T}{T_c},\qquad h = \frac{H}{J}"><span class="formula-fallback">T* = k_B·T / J = T / T_c,   h = H / J</span></div>
+        <p>Повзунок «T/T<sub>c</sub>» задає T*, повзунок «h» — зведене поле. Енергії подано в одиницях k<sub>B</sub>T<sub>c</sub>.</p>
+      </section>
+
+      <section id="sec-sc">
+        <h2><span class="roman">iii.</span>Рівняння самоузгодження</h2>
+        <p>Незалежний спін у полі b має ⟨s⟩ = tanh(b/k<sub>B</sub>T). Підставляючи молекулярне поле, отримуємо рівняння Кюрі–Вейса:</p>
+        <div class="formula-block" data-tex="m = \tanh\!\left(\frac{J m + H}{k_B T}\right)\quad\Longleftrightarrow\quad m = \tanh\!\left(\frac{m + h}{T^{*}}\right)"><span class="formula-fallback">m = tanh((J·m + H)/k_BT)  ⇔  m = tanh((m + h)/T*)</span></div>
+        <p><em class="acc">Графічний розв'язок</em> (панель v) — перетин прямої y = m з кривою y = tanh((m + h)/T*). При h = 0 нахил кривої в нулі дорівнює 1/T*:</p>
+        <ul class="bullet-list">
+          <li><b>T* &gt; 1</b> — нахил менший за 1, єдиний перетин m = 0: парамагнітна фаза.</li>
+          <li><b>T* &lt; 1</b> — нахил більший за 1, з'являються ще два корені ±m₀. Корінь m = 0 стає нестійким (максимум f), а ±m₀ — двома рівноцінними мінімумами: феромагнітна фаза.</li>
+          <li><b>T* = 1</b> — точка біфуркації, T = T<sub>c</sub>.</li>
+        </ul>
+        <p>Поле h зсуває криву вздовж осі m. При T* &lt; 1 і малому |h| три корені зберігаються: один стійкий (за полем), один метастабільний (проти поля) і один нестійкий. Це основа гістерезису (розділ vi).</p>
+      </section>
+
+      <section id="sec-free">
+        <h2><span class="roman">iv.</span>Вільна енергія і розклад Ландау</h2>
+        <h3><span class="num">1.</span>Точна вільна енергія на спін</h3>
+        <p>Кількість конфігурацій з заданою намагніченістю M дорівнює біноміальному коефіцієнту C(N, (N+M)/2). За формулою Стірлінга ентропія на спін</p>
+        <div class="formula-block" data-tex="s^{*}(m) \equiv \frac{s(m)}{k_B} = \ln 2 - \frac{1+m}{2}\ln(1+m) - \frac{1-m}{2}\ln(1-m)"><span class="formula-fallback">s*(m) ≡ s(m)/k_B = ln 2 − ((1+m)/2)·ln(1+m) − ((1−m)/2)·ln(1−m)</span></div>
+        <p>і вільна енергія Брегга–Вільямса (вона ж точна для моделі Кюрі–Вейса при N → ∞). Далі всюди зведені одиниці розділу ii: енергія в k<sub>B</sub>T<sub>c</sub>, температура T* = T/T<sub>c</sub>, поле h = H/J:</p>
+        <div class="formula-block" data-tex="f(m) = -\tfrac12 m^2 - h\,m - T^{*}s^{*}(m)"><span class="formula-fallback">f(m) = −½·m² − h·m − T*·s*(m)</span></div>
+        <p>Умова мінімуму ∂f/∂m = 0 дає <em class="acc">T*·artanh m = m + h</em>, тобто те саме рівняння самоузгодження. Отже, рівноважна намагніченість — це <em>глобальний мінімум</em> f(m), а інші стійкі корені — локальні (метастабільні) мінімуми. Панель iv показує саме цю функцію, зсунуту на f(0).</p>
+        <h3><span class="num">2.</span>Конкуренція енергії та ентропії</h3>
+        <p>Доданок −½m² виграє від упорядкування, доданок −T*·s*(m) — від безладу, бо s* максимальна при m = 0. При низькій T перемагає енергія (два мінімуми ±m₀), при високій — ентропія (один мінімум у нулі). Температура, де кривизна f у нулі змінює знак, і є T<sub>c</sub>.</p>
+        <h3><span class="num">3.</span>Розклад Ландау</h3>
+        <p>Поблизу T<sub>c</sub> намагніченість мала, і f(m) можна розкласти в ряд:</p>
+        <div class="formula-block" data-tex="f_L(m) \approx -T^{*}\ln 2 + \tfrac12\,(T^{*} - 1)\,m^2 + \frac{T^{*}}{12}\,m^4 - h\,m"><span class="formula-fallback">f_L(m) ≈ −T*·ln 2 + ½·(T* − 1)·m² + (T*/12)·m⁴ − h·m</span></div>
+        <p>Це конкретна реалізація загального функціоналу Ландау f = f₀ + a(T* − 1)m² + bm⁴ − hm з a = 1/2, b = T*/12. Функціонал симетричний щодо m → −m при h = 0; зміна знака коефіцієнта при m² описує <em class="acc">спонтанне порушення симетрії</em>. На панелі iv розклад Ландау показано пунктиром: він добре збігається з точною кривою поблизу T<sub>c</sub> і малих |m| і розходиться з нею далеко від переходу.</p>
+        <div class="callout">Для скінченного N ймовірність спостерегти намагніченість m пропорційна exp[−N·f(m)/T*] (до передекспоненційних множників). Тому f(m) — це буквально «рельєф», по якому блукає m у симуляції, а його бар'єри ростуть пропорційно N.</div>
+      </section>
+
+      <section id="sec-crit">
+        <h2><span class="roman">v.</span>Критична поведінка</h2>
+        <p>З розкладу Ландау й точного рівняння самоузгодження випливають класичні результати середнього поля (у зведених одиницях):</p>
+        <div class="formula-block" data-tex="m_0 \simeq \sqrt{3}\,\bigl(1 - T^{*}\bigr)^{1/2}\qquad (T^{*}\to 1^{-},\ h = 0)"><span class="formula-fallback">m₀ ≈ √3 · (1 − T*)^(1/2)</span></div>
+        <div class="formula-block" data-tex="\chi = \frac{\partial m}{\partial h} = \frac{1-m^2}{T^{*} - (1-m^2)}\;\Longrightarrow\;\chi = \begin{cases}\dfrac{1}{T^{*}-1}, & T^{*}>1 \\[8pt] \dfrac{1}{2(1-T^{*})}, & T^{*}\to 1^{-}\end{cases}"><span class="formula-fallback">χ = (1 − m²)/(T* − (1 − m²));  χ = 1/(T* − 1) при T* &gt; 1;  χ ≈ 1/(2(1 − T*)) при T* → 1⁻</span></div>
+        <p>Вираз χ = 1/(T* − 1) — це <em class="acc">закон Кюрі–Вейса</em>, що спостерігається в парамагнітній фазі реальних феромагнетиків. Нижче T<sub>c</sub> сприйнятливість удвічі менша, ніж на тій самій відстані вище.</p>
+        <div class="formula-block" data-tex="h \simeq \tfrac13\, m^3\quad (T^{*}=1),\qquad \frac{\Delta c}{k_B} = \frac32\quad\text{стрибок теплоємності при } T_c"><span class="formula-fallback">h ≈ m³/3 при T* = 1;   Δc/k_B = 3/2</span></div>
+        <p>Теплоємність випливає з u = −½m² − hm: нижче T<sub>c</sub> вона скінченна, вище (при h = 0) дорівнює нулю, тож у T<sub>c</sub> — стрибок, а не розбіжність. Вигляд «χ і c» на панелі viii будує ці залежності.</p>
+        <table class="params">
+          <thead><tr><th>показник</th><th>середнє поле</th><th>Ізінг 2D (точно) · 3D (чисельно)</th></tr></thead>
+          <tbody>
+            <tr><td>β</td><td>1/2</td><td>1/8 · 0.326</td></tr>
+            <tr><td>γ</td><td>1</td><td>7/4 · 1.237</td></tr>
+            <tr><td>δ</td><td>3</td><td>15 · 4.79</td></tr>
+            <tr><td>α</td><td>0 (стрибок)</td><td>0 (логарифм) · 0.110</td></tr>
+          </tbody>
+        </table>
+        <p class="muted">Показники середнього поля універсальні (не залежать від ґратки) і стають точними при d &gt; 4; при d = 4 вони лишаються середньопольовими, але з логарифмічними поправками. У d = 2 і 3 флуктуації змінюють їх — це мотивує ґраткові моделі Монте-Карло (моделі 1.2 і 1.4 цієї лабораторії) і ренормгрупу.</p>
+      </section>
+
+      <section id="sec-hyst">
+        <h2><span class="roman">vi.</span>Метастабільність і гістерезис</h2>
+        <p>При T* &lt; 1 рівняння самоузгодження можна записати як h(m) = T*·artanh m − m. Це S-подібна крива (вигляд «m(h)» на панелі viii). Її середня гілка нестійка; межі стійкості — <em class="acc">спінодалі</em>, де ∂²f/∂m² = 0:</p>
+        <div class="formula-block" data-tex="m_s = \pm\sqrt{1 - T^{*}},\qquad h_c(T^{*}) = \sqrt{1-T^{*}} - T^{*}\,\operatorname{artanh}\sqrt{1-T^{*}} \;\simeq\; \tfrac23\,(1-T^{*})^{3/2}"><span class="formula-fallback">m_s = ±√(1 − T*),  h_c = √(1 − T*) − T*·artanh √(1 − T*) ≈ (2/3)(1 − T*)^(3/2)</span></div>
+        <p>У границі N → ∞ система, намагнічена вздовж поля, при повільному розвороті поля залишається в метастабільному мінімумі аж до |h| = h<sub>c</sub>, де мінімум зникає. Отже, квазістатична петля гістерезису має напівширину рівно h<sub>c</sub> (коерцитивне поле середнього поля). Крива m<sub>∞</sub> на панелі viii відтворює саме її. Важливо, що це результат для границі <em class="acc">N → ∞, взятої першою</em>: у скінченній системі, якщо чекати досить довго, термоактивовані переходи переведуть її в глибший мінімум ще до h<sub>c</sub>. Тому ширина петлі залежить від порядку границь N → ∞ і швидкості розгортки → 0, а не лише від h<sub>c</sub>.</p>
+        <p>Для скінченного N картина інша: метастабільний мінімум покидається раніше завдяки <em class="acc">термоактивованому</em> переходу через бар'єр висотою N·Δf. Частота таких подій ∝ exp(−N·Δf/k<sub>B</sub>T), тому петля звужується для малих N і повільної розгортки та наближається до h<sub>c</sub> для великих N. При швидкій розгортці петля навпаки розширюється через запізнення відгуку — <em>динамічний гістерезис</em>.</p>
+        <div class="callout">Реальні магніти мають домени, і перемагнічування відбувається зародженням і рухом доменних стінок, тож їхнє коерцитивне поле зазвичай значно менше за h<sub>c</sub> середнього поля. Модель Кюрі–Вейса доменів не має за побудовою (див. розділ xii).</div>
+      </section>
+
+      <section id="sec-kin">
+        <h2><span class="roman">vii.</span>Кінетика: динаміка Глаубера</h2>
+        <h3><span class="num">1.</span>Мікроскопічне правило</h3>
+        <p>Кожен спін контактує з термостатом і перевертається з імовірністю Глаубера («теплова ванна»), яка задовольняє детальний баланс з розподілом Больцмана:</p>
+        <div class="formula-block" data-tex="w(s_i\to -s_i) = \frac{1}{1+e^{\Delta E_i/k_BT}} = \tfrac12\Bigl[1 - s_i\tanh\frac{b_i}{k_BT}\Bigr],\qquad \Delta E_i = 2 s_i b_i"><span class="formula-fallback">w = 1/(1 + e^(ΔE/k_BT)) = ½·[1 − sᵢ·tanh(bᵢ/k_BT)],  ΔE = 2·sᵢ·bᵢ</span></div>
+        <h3><span class="num">2.</span>Рівняння Судзукі–Кубо</h3>
+        <p>Усереднення за ансамблем при N → ∞ дає замкнене рівняння для намагніченості (час у MCS, тобто в середніх спробах на спін):</p>
+        <div class="formula-block" data-tex="\frac{dm}{dt} = -m + \tanh\!\left(\frac{m + h(t)}{T^{*}(t)}\right)"><span class="formula-fallback">dm/dt = −m + tanh((m + h(t))/T*(t))</span></div>
+        <p>Його нерухомі точки — розв'язки рівняння самоузгодження, а стійкі нерухомі точки — мінімуми f(m). Саме це рівняння інтегрується для кривої <em class="acc">m<sub>∞</sub></em>.</p>
+        <h3><span class="num">3.</span>Критичне сповільнення</h3>
+        <p>Лінеаризація поблизу стійкої точки m* дає час релаксації</p>
+        <div class="formula-block" data-tex="\frac{1}{\tau} = 1 - \frac{1 - m_*^2}{T^{*}}\;\Longrightarrow\;\tau = \frac{T^{*}}{T^{*}-1}\ (T^{*}>1),\qquad \tau \simeq \frac{1}{2(1-T^{*})}\ (T^{*}\to 1^{-})"><span class="formula-fallback">1/τ = 1 − (1 − m*²)/T*;  τ = T*/(T* − 1) вище T_c;  τ ≈ 1/(2(1 − T*)) нижче</span></div>
+        <p>Час релаксації розбігається при T → T<sub>c</sub>. Через це при охолодженні зі скінченною швидкістю m<sub>∞</sub> помітно відстає від m<sub>eq</sub> саме поблизу T<sub>c</sub>. Зменшіть τ рампи, щоб побачити запізнення, і збільшіть — щоб крива лягла на рівноважну.</p>
+      </section>
+
+      <section id="sec-sim">
+        <h2><span class="roman">viii.</span>Алгоритм симуляції</h2>
+        <p>Паралельно розраховуються дві системи з однаковим протоколом T(t), h(t):</p>
+        <ol class="steps">
+          <li><b>Скінченна модель Кюрі–Вейса з N = L² спінів.</b> Зберігається масив sᵢ і сума M. На кожній спробі випадково обирається спін, обчислюється поле bᵢ = (M − sᵢ)/N + h і спін перевертається з імовірністю w Глаубера; M оновлюється за O(1). N спроб — один крок Монте-Карло на спін (MCS).</li>
+          <li><b>Гранична система N → ∞.</b> Рівняння Судзукі–Кубо інтегрується методом Рунге–Кутти 4-го порядку з кроком 0.05 MCS.</li>
+          <li><b>Рівноважний розв'язок.</b> Усі корені рівняння самоузгодження знаходяться сканом і бісекцією у змінній x = artanh m, що усуває проблему різкого зростання поблизу m = ±1. m<sub>eq</sub> — корінь з найменшим f.</li>
+        </ol>
+        <div class="callout">Розташування спінів на малюнку (панель i) нічого не означає: кожен спін однаково взаємодіє з усіма. Тому тут немає доменів і міжфазних меж — лише спільна намагніченість і флуктуації порядку 1/√N. Просторові домени з'являються в ґратковій моделі Монте-Карло 2D (модель 1.2).</div>
+        <p>Для скінченного N при h = 0 і T* &lt; 1 справжнього порушення симетрії немає: система зрідка перестрибує між +m₀ і −m₀. Середній час між перескоками зростає експоненційно з N, тож для N ≳ 10³ він значно перевищує тривалість прогону. Зменште L до 8–12, щоб побачити перескоки.</p>
+      </section>
+
+      <section id="sec-modes">
+        <h2><span class="roman">ix.</span>Режими і початкові стани</h2>
+        <h3><span class="num">1.</span>Сталі T і h</h3>
+        <p>Температура й поле фіксовані; обидва повзунки можна рухати під час прогону. Лише в цьому режимі накопичується статистика для χ<sub>fl</sub>.</p>
+        <h3><span class="num">2.</span>Рампа температури</h3>
+        <div class="formula-block" data-tex="T^{*}(t) = T_{\text{поч}} + \bigl(T_{\text{кін}} - T_{\text{поч}}\bigr)\min\!\left(1, \frac{t}{\tau}\right)"><span class="formula-fallback">T*(t) = T_поч + (T_кін − T_поч)·min(1, t/τ)</span></div>
+        <p>T<sub>поч</sub> &gt; T<sub>кін</sub> — охолодження: спонтанне порушення симетрії при h = 0 (знак m обирають флуктуації). T<sub>поч</sub> &lt; T<sub>кін</sub> — нагрівання: розмагнічування. Поле h у цьому режимі стале.</p>
+        <h3><span class="num">3.</span>Петля гістерезису</h3>
+        <div class="formula-block" data-tex="h(t) = h_0\cdot\operatorname{tri}\!\left(\frac{t}{P}\right),\qquad \operatorname{tri}: +1 \to -1 \to +1\ \text{лінійно за період}"><span class="formula-fallback">h(t) = h₀·tri(t/P): +h₀ → −h₀ → +h₀ лінійно за період P</span></div>
+        <p>Температура стала. Для класичної петлі оберіть T/T<sub>c</sub> ≈ 0.5–0.8, h₀ більше за h<sub>c</sub> і старт «Усі вгору».</p>
+        <h3><span class="num">4.</span>Початкові стани</h3>
+        <ul class="bullet-list">
+          <li><b>Хаотичний</b> — кожен спін ±1 з імовірністю ½, m ≈ 0 ± 1/√N. Відповідає загартуванню з високої температури.</li>
+          <li><b>Усі вгору / вниз</b> — повністю намагнічений зразок, m = ±1. Зручно для гістерезису та перевірки метастабільності.</li>
+        </ul>
+      </section>
+
+      <section id="sec-obs">
+        <h2><span class="roman">x.</span>Спостережувані величини</h2>
+        <ul class="bullet-list">
+          <li><b>m</b> — намагніченість скінченної системи M/N.</li>
+          <li><b>m<sub>∞</sub></b> — розв'язок рівняння Судзукі–Кубо (N → ∞) з того самого початкового m. Показано чорним пунктиром на панелях vi і viii. <em class="acc">При h = 0 і T &lt; T<sub>c</sub> знак m<sub>∞</sub> довільний:</em> рівняння не має шуму, тож зберігає знак початкової флуктуації, тоді як скінченна система обирає яму випадково. Порівнюйте модулі, а не знаки.</li>
+          <li><b>m<sub>eq</sub></b> — глобальний мінімум f(m) при поточних T і h. При h = 0 і T &lt; T<sub>c</sub> два мінімуми рівноцінні, і на шкалі m показано обидва: суцільна зелена риска — той, знак якого збігається з m<sub>∞</sub>, бліда — дзеркальний. На панелі iv обидва позначено зеленими рисками.</li>
+          <li><b>f і s/ln 2</b> — вільна енергія та ентропія на спін, обчислені за поточним m скінченної системи.</li>
+          <li><b>χ<sub>eq</sub></b> — теоретична сприйнятливість на рівноважній гілці (розділ v).</li>
+          <li><b>χ<sub>fl</sub></b> — оцінка з флуктуацій за флуктуаційно-дисипаційною теоремою:</li>
+        </ul>
+        <div class="formula-block" data-tex="\chi_{\text{fl}} = \frac{N}{T^{*}}\Bigl(\langle m^2\rangle - \langle m\rangle^2\Bigr)"><span class="formula-fallback">χ_fl = (N/T*)·(⟨m²⟩ − ⟨m⟩²)</span></div>
+        <p>Усереднення — за останніми 400 вимірюваннями в режимі сталих T і h; після зміни T або h вікно очищується. У парамагнітній фазі χ<sub>fl</sub> має збігатися з χ<sub>eq</sub> = 1/(T* − 1) у межах статистики. Поблизу T<sub>c</sub> збіг гіршає через скінченний розмір і критичне сповільнення, а нижче T<sub>c</sub> при h = 0 рідкісні перескоки ±m₀ різко збільшують дисперсію. Зверніть увагу: у скінченній моделі Кюрі–Вейса флуктуює лише <em class="acc">повна</em> намагніченість. Просторових кореляцій, які дають основний внесок у χ ґраткової моделі Ізінга, тут немає за побудовою.</p>
+      </section>
+
+      <section id="sec-params">
+        <h2><span class="roman">xi.</span>Параметри</h2>
+        <table class="params">
+          <thead><tr><th>параметр</th><th>діапазон</th><th>фізичний зміст</th></tr></thead>
+          <tbody>
+            <tr><td>L</td><td>8 – 128</td><td>N = L² спінів. Зміна N перезапускає розрахунок: система з іншим числом спінів — інша система.</td></tr>
+            <tr><td>T/T<sub>c</sub></td><td>0.05 – 2</td><td>Зведена температура T* у режимах «Сталі T і h» та «Петля гістерезису».</td></tr>
+            <tr><td>h</td><td>−0.6 – 0.6</td><td>Зведене зовнішнє поле H/J у режимах «Сталі T і h» та «Рампа».</td></tr>
+            <tr><td>T<sub>поч</sub>, T<sub>кін</sub></td><td>0.05 – 2</td><td>Початкова і кінцева температура рампи.</td></tr>
+            <tr><td>τ</td><td>10 – 3000 MCS</td><td>Тривалість рампи. Мале τ — загартування, велике — відпал.</td></tr>
+            <tr><td>h₀</td><td>0.02 – 0.6</td><td>Амплітуда трикутного поля в режимі гістерезису.</td></tr>
+            <tr><td>P</td><td>20 – 4000 MCS</td><td>Період поля. Великий P — квазістатична петля, малий — динамічний гістерезис.</td></tr>
+            <tr><td class="plain param-name">швидкість часу</td><td>0.15× – 32×</td><td>Темп показу: у скільки разів швидше за 1 MCS на кадр рахується модель. На фізику не впливає.</td></tr>
+          </tbody>
+        </table>
+        <h3><span class="num">1.</span>Досліди для початку</h3>
+        <ul class="bullet-list">
+          <li><b>Порушення симетрії.</b> Рампа 1.5 → 0.3, h = 0, хаотичний старт. Повторіть кілька разів: знак m випадковий.</li>
+          <li><b>Роль поля.</b> Той самий дослід з h = 0.02: знак m завжди додатний, а перехід розмивається.</li>
+          <li><b>Закон Кюрі–Вейса.</b> Сталі T і h, h = 0, T/T<sub>c</sub> = 1.2, 1.5, 2.0: порівняйте χ<sub>fl</sub> з χ<sub>eq</sub>.</li>
+          <li><b>Критичне сповільнення.</b> Сталі T і h, старт «Усі вгору», T/T<sub>c</sub> = 1.05 і 1.5: порівняйте швидкість спаду m<sub>∞</sub>.</li>
+          <li><b>Гістерезис і розмір.</b> Петля при T/T<sub>c</sub> = 0.7, h₀ = 0.3, P = 2000 для L = 8 і L = 96.</li>
+        </ul>
+      </section>
+
+      <section id="sec-limits">
+        <h2><span class="roman">xii.</span>Обмеження</h2>
+        <h3><span class="num">1.</span>Відсутні кореляції та флуктуації</h3>
+        <p>Середнє поле ігнорує кореляції між сусідами. Вони стають визначальними поблизу T<sub>c</sub> у фізичних розмірностях, тому показники β, γ, δ, α і сама T<sub>c</sub> відрізняються від реальних (таблиці в розділах ii і v). Критерій Гінзбурга дає верхню критичну розмірність d<sub>c</sub> = 4: при d &gt; 4 середнє поле описує критичну поведінку правильно, а рівно при d = 4 показники лишаються середньопольовими з логарифмічними поправками.</p>
+        <p><em class="acc">Чому це виправдано:</em> середнє поле — перший і обов'язковий крок. Воно правильно передбачає існування переходу, параметр порядку, спонтанне порушення симетрії, закон Кюрі–Вейса і метастабільність, а розклад Ландау є основою сучасної теорії фазових переходів.</p>
+        <h3><span class="num">2.</span>Немає просторової структури</h3>
+        <p>Усі спіни рівноправні, тож немає доменів, доменних стінок і зародкоутворення. Перемагнічування реальних зразків іде через рух стінок, тому коерцитивне поле тут завищене.</p>
+        <p><em class="acc">Чому це виправдано:</em> ізольовано показано термодинамічну складову переходу. Просторову кінетику описують моделі 1.2–1.4.</p>
+        <h3><span class="num">3.</span>Спін ½, одна вісь</h3>
+        <p>Розглянуто ізінгові спіни s = ±1. Для спіну S або класичних векторних моментів функцію tanh замінює функція Бріллюена або Ланжевена; якісні висновки й показники середнього поля не змінюються.</p>
+        <h3><span class="num">4.</span>Модельний час</h3>
+        <p>Час у MCS відповідає динаміці Глаубера з одиничною частотою спроб. Для переходу до секунд потрібна мікроскопічна частота переворотів, характерна для конкретного матеріалу.</p>
+      </section>
+
+      <section id="sec-refs">
+        <h2><span class="roman">xiii.</span>Джерела</h2>
+        <p class="muted">Усі джерела — з відкритим доступом: повні тексти доступні у PDF.</p>
+        <ol class="ref-list">
+          <li>P. Weiss, <em>L’hypothèse du champ moléculaire et la propriété ferromagnétique</em>, J. Phys. Theor. Appl. <b>6</b>, 661–690 (1907). <a href="https://zenodo.org/record/1736381/files/article.pdf" target="_blank" rel="noopener">zenodo.org/record/1736381</a> · <a href="https://doi.org/10.1051/jphystap:019070060066100" target="_blank" rel="noopener">doi:10.1051/jphystap:019070060066100</a>
+            <span class="why">Первинне джерело гіпотези молекулярного поля й половини назви моделі — доповідь Французькому фізичному товариству 4 квітня 1907 року; потрібен розділ «Champ moléculaire». Французькою. → розділ i.</span></li>
+          <li>M. Kardar, <em>Statistical Physics of Fields</em>, конспект лекції 2 (8.334, MIT OpenCourseWare, 2014). <a href="https://ocw.mit.edu/courses/8-334-statistical-mechanics-ii-statistical-physics-of-fields-spring-2014/51eb0c6af0afd68616a47c6d070d358e_MIT8_334S14_Lec2.pdf" target="_blank" rel="noopener">MIT8_334S14_Lec2.pdf</a> · <a href="https://ocw.mit.edu/courses/8-334-statistical-mechanics-ii-statistical-physics-of-fields-spring-2014/resources/mit8_334s14_lec2/" target="_blank" rel="noopener">сторінка на OCW</a>
+            <span class="why">Фазові переходи й критична поведінка: розділ I.D визначає показники β, γ, δ, α, а рівняння (I.24) виражає сприйнятливість через дисперсію намагніченості, χ = [⟨M²⟩ − ⟨M⟩²]/k<sub>B</sub>T — підстава для χ<sub>fl</sub>. Розділ II.B — метод перевалу й теорія середнього поля з показниками β = 1/2, γ = 1, δ = 3, α = 0. → розділи iv.3, v, x.</span></li>
+          <li>M. Kardar, те саме, конспект лекції 5. <a href="https://ocw.mit.edu/courses/8-334-statistical-mechanics-ii-statistical-physics-of-fields-spring-2014/608f0e0b2ffa840d4e51ee0a592ef823_MIT8_334S14_Lec5.pdf" target="_blank" rel="noopener">MIT8_334S14_Lec5.pdf</a> · <a href="https://ocw.mit.edu/courses/8-334-statistical-mechanics-ii-statistical-physics-of-fields-spring-2014/resources/mit8_334s14_lec5/" target="_blank" rel="noopener">сторінка на OCW</a>
+            <span class="why">Критерій Гінзбурга (II.I, с. 32) і верхня критична розмірність d = 4 (II.H, с. 31; підсумок на с. 33): поправки на флуктуації роблять висновки методу перевалу ненадійними при d ≤ 4. → розділ xii.1.</span></li>
+          <li>S. Redner, <em>Spin Dynamics</em>, розділ 7 чернетки кн.: P. L. Krapivsky, S. Redner, E. Ben-Naim, <em>A Kinetic View of Statistical Physics</em> (Cambridge University Press, 2010). <a href="http://physics.bu.edu/~redner/542/book/spin.pdf" target="_blank" rel="noopener">physics.bu.edu/~redner/542/book/spin.pdf</a>
+            <span class="why">Правило перевороту Глаубера з детального балансу (с. 128, рівн. 7.50); повний граф як теорія Кюрі–Вейса з множником 1/N для екстенсивності енергії (с. 130, рівн. 7.51–7.52); рівняння dm/dt = −m + tanh βm (с. 130, рівн. 7.54) з трьома нерухомими точками, аналізом стійкості та m<sub>eq</sub> ∼ (T<sub>c</sub> − T)<sup>1/2</sup>; критичне сповільнення τ ∼ |T<sub>c</sub> − T|<sup>−1</sup> (с. 131, рівн. 7.57). У чернетці це розділ 7, у друкованому виданні — розділ 8. → розділи iii, vii, viii.</span></li>
+          <li>M. Kochmański, T. Paszkiewicz, S. Wolski, <em>Curie–Weiss magnet: a simple model of phase transition</em>, Eur. J. Phys. <b>34</b>(6), 1555 (2013). <a href="https://arxiv.org/pdf/1301.2141" target="_blank" rel="noopener">arXiv:1301.2141</a>
+            <span class="why">Повний розбір саме цієї моделі. §3–§4 (с. 4–7) — вільна енергія f(y), з графіками для пара- і феромагнітної фази з полем і без. §5 (с. 8) — рівняння стану та сприйнятливість; рівняння (13) на с. 5 виражає χ через флуктуації, ∂²F/∂B² ∝ ⟨M²⟩ − ⟨M⟩², що в зведених одиницях і є χ<sub>fl</sub> = N(⟨m²⟩ − ⟨m⟩²)/T*. §6 (с. 12) — три корені кубічного рівняння, тобто метастабільність. §7 (с. 15) — внутрішня енергія, ентропія, теплоємність. §8 (с. 18) і Додаток (с. 20) — спінодаль: екстремуми функції artanh y − Ky при y = ±|t|<sup>1/2</sup> і граничне поле h<sub>t</sub>, плюс умова стійкості ∂²f/∂y². → розділи ii, iii, iv.1, vi, x.</span></li>
+          <li>B. K. Chakrabarti, M. Acharyya, <em>Dynamic transitions and hysteresis</em>, Rev. Mod. Phys. <b>71</b>, 847 (1999). <a href="https://arxiv.org/pdf/cond-mat/9811086" target="_blank" rel="noopener">arXiv:cond-mat/9811086</a>
+            <span class="why">Розділ II: модель Ізінга в синусоїдальному полі та середньопольове рівняння руху (з посиланням на Судзукі й Кубо); без флуктуацій середнє поле дає динамічний перехід навіть у статичній границі. Розділ III: динамічний гістерезис, лоренцівська залежність площі петлі від частоти. Розділ IV.A: динамічний перехід, середньопольова межа (Томе й де Олівейра), трикритична точка, параметр порядку Q. → розділи vi, ix.3 і параметр P у таблиці xi.</span></li>
+        </ol>
+      </section>
+    </article>
+  </div>
+</div><!-- /page-docs -->
+
+</div><!-- /app -->
+<script src="../js/models/model-1_1-mean-field.js"></script>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

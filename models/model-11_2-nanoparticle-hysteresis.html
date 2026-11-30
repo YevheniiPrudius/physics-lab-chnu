@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Гістерезис розпаду · лабораторія</title>
+<!-- meta:start -->
+<meta name="description" content="Частинка перескакує між однофазним і двофазним станом; при охолодженні й нагріванні — петля гістерезису.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Гістерезис розпаду · лабораторія">
+<meta property="og:description" content="Частинка перескакує між однофазним і двофазним станом; при охолодженні й нагріванні — петля гістерезису.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/models/model-11_2-nanoparticle-hysteresis.html">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<!-- KaTeX: локальна копія з папки katex/, а якщо її немає поруч — з CDN -->
+<link rel="stylesheet" href="../vendor/katex/katex.min.css" onerror="this.onerror=null;this.href='../vendor/katex/katex.min.css'">
+<script defer src="../vendor/katex/katex.min.js" onerror="var s=document.createElement('script');s.src='../vendor/katex/katex.min.js';document.head.appendChild(s);"></script>
+<link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/models/model-11_2-nanoparticle-hysteresis.css">
+
+</head>
+<body>
+<div class="app">
+
+<nav class="top-nav">
+  <a class="home-link" href="../index.html" aria-label="Повернутися на головну сторінку">← На головну</a>
+  <div class="top-nav-tabs" aria-label="Перемикання сторінок моделі">
+    <button id="tab-sim" class="active" data-page="sim"><span class="nav-title">Симуляція</span></button>
+    <button id="tab-docs" data-page="docs"><span class="nav-title">Документація</span></button>
+  </div>
+</nav>
+
+<div class="page active" id="page-sim">
+
+<header>
+  <div class="title-block">
+    <h1>Два стани і <em>гістерезис</em></h1>
+    <p class="subtitle">ІНТЕРАКТИВНА ЛАБОРАТОРІЯ · МОНТЕ-КАРЛО НАНОЧАСТИНКИ A–B (3D) · ОДНОФАЗНИЙ І ДВОФАЗНИЙ СТАНИ · ЛАНДШАФТ ВІЛЬНОЇ ЕНЕРГІЇ З ГІСТОГРАМИ · ТЕМПЕРАТУРНИЙ ГІСТЕРЕЗИС</p>
+  </div>
+  <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusLabel">PAUSE</span></div>
+</header>
+
+<div class="panels">
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">i.</span>частинка <span class="sub" id="microSub">—</span></div>
+        <div class="panel-header-right"><div class="view-toggle" id="viewToggle"><button data-view="3d" class="active">3D</button><button data-view="slice">Переріз</button><button data-view="rot" class="active">⟳</button></div><button class="icon-btn" id="pngMicroBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="micro-canvas" id="microCanvas"></canvas>
+      <div class="nleg" id="legend"></div>
+      <div class="caption" id="microCaption"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">ii.</span>найбільший кластер B <span class="sub">· частка атомів B у ньому, x(t)</span></div>
+        <div class="panel-header-right"><button class="icon-btn" id="pngTBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="graph-canvas" id="xGraph" style="height:400px;"></canvas>
+      <div class="caption" id="tCaption"></div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iii.</span>керування</div></div>
+      <div class="panel-body">
+        <div class="button-row">
+          <button class="primary" id="startBtn">▶ Старт</button>
+          <button id="pauseBtn">‖ Пауза</button>
+          <button id="resetBtn">↻ Скинути</button>
+          <button id="csvBtn">↓ CSV</button>
+        </div>
+        <div class="preset-label">Готові приклади</div>
+        <div class="preset-row" id="presetRow">
+          <button data-preset="two">Два стани</button>
+          <button data-preset="one">Однофазний</button>
+          <button data-preset="dec">Двофазний</button>
+          <button data-preset="kin">Дифузія</button>
+        </div>
+        <p class="mode-note" id="modeNote"></p>
+        <div class="controls-grid" style="margin-top:14px;">
+          <div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="R">R · радіус частинки</span><span class="value" id="R_val">—</span></div>
+              <input type="range" id="R_slider" min="0" max="2" step="1" value="1">
+            </div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="C">C · частка B</span><span class="value" id="C_val">—</span></div>
+              <input type="range" id="C_slider" min="0" max="2" step="1" value="1">
+            </div>
+          </div>
+          <div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="T">T/T<sub>c</sub> · температура</span><span class="value" id="T_val">—</span></div>
+              <input type="range" id="T_slider" min="0" max="30" step="1" value="14">
+            </div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="speed">швидкість часу</span><span class="value" id="speed_val">1×</span></div>
+              <input type="range" id="speed_slider" min="0" max="6" step="1" value="3">
+            </div>
+          </div>
+        </div>
+        <div class="select-group" style="margin-top:6px;"><label data-info="move">Обмін атомів</label>
+          <div class="view-toggle" id="moveToggle"><button data-move="global" class="active">Будь-які A і B (рівновага)</button><button data-move="local">Сусідні (дифузія)</button></div>
+        </div>
+        <div class="progress-line" id="progressLine">—</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iv.</span>спостереження</div></div>
+      <div class="panel-body">
+        <div class="stat-grid">
+          <div class="stat accent"><div class="label"><span class="sym">t</span>час, МКК</div><div class="value" id="st_t">0</div></div>
+          <div class="stat accent"><div class="label">x · стан зараз</div><div class="value sm" id="st_x">—</div></div>
+          <div class="stat"><div class="label">частка часу у двофазному стані</div><div class="value sm" id="st_p2">—</div></div>
+          <div class="stat"><div class="label">перемикань · середній час життя, МКК</div><div class="value sm" id="st_sw">—</div></div>
+          <div class="stat"><div class="label">c<sub>α</sub> матриці зараз · C</div><div class="value sm" id="st_mat">—</div></div>
+          <div class="stat"><div class="label">атомів · атомів B</div><div class="value sm" id="st_N">—</div></div>
+          <div class="stat exact"><div class="label">T<sub>розд</sub>/T<sub>c</sub>: оцінка · об'єм</div><div class="value sm" id="st_Ts">—</div></div>
+          <div class="stat"><div class="label">бар'єр з гістограми</div><div class="value sm" id="st_bar">—</div></div>
+        </div>
+        <div class="extra" id="st_extra">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">v.</span>ландшафт з гістограми <span class="sub">· P(n) і −ln P(n)</span></div>
+        <div class="panel-header-right"><button class="icon-btn" id="pngHistBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="graph-canvas" id="pGraph" style="height:170px;"></canvas>
+      <canvas class="graph-canvas" id="gGraph" style="height:210px;"></canvas>
+      <div class="caption" id="histCaption"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">vi.</span>капілярна оцінка ΔG(n) <span class="sub">· за Ширинян–Гусаком, без підгонки</span></div>
+        <div class="panel-header-right"><button class="icon-btn" id="pngCapBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="graph-canvas" id="capGraph" style="height:380px;"></canvas>
+      <div class="caption" id="capCaption"></div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">vii.</span>температурний цикл <span class="sub">· охолодження і нагрівання ансамблю частинок</span></div>
+        <div class="panel-header-right"><button class="icon-btn" id="pngCycBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="graph-canvas" id="cycGraph" style="height:340px;"></canvas>
+      <div class="scan-row"><button id="cycEq">▶ Рівновага</button><button id="cyc500">▶ Цикл 500</button><button id="cyc2000">▶ Цикл 2000</button><button id="cyc8000">▶ Цикл 8000</button><button id="cycClear">✕ Стерти</button><span id="cycInfo">—</span></div>
+      <div class="caption" id="cycCaption"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">viii.</span>що вийшло <span class="sub">· ширина петлі</span></div></div>
+      <div class="panel-body"><div class="extra" id="cycTable">Тут з'явиться таблиця після вимірювань на панелі vii.</div></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="page" id="page-docs">
+  <div class="docs-layout">
+    <aside class="docs-toc">
+      <div class="docs-toc-title">Зміст</div>
+      <ul class="docs-toc-list" id="docsTocList">
+        <li><a href="#sec-intro"><span class="roman">i.</span>Три можливості малої частинки</a></li>
+        <li><a href="#sec-model"><span class="roman">ii.</span>Модель і параметр порядку</a></li>
+        <li><a href="#sec-land"><span class="roman">iii.</span>Ландшафт з гістограми</a></li>
+        <li><a href="#sec-cap"><span class="roman">iv.</span>Капілярна оцінка</a></li>
+        <li><a href="#sec-hyst"><span class="roman">v.</span>Температурний гістерезис</a></li>
+        <li><a href="#sec-exp"><span class="roman">vi.</span>Досліди</a></li>
+        <li><a href="#sec-limits"><span class="roman">vii.</span>Обмеження</a></li>
+        <li><a href="#sec-refs"><span class="roman">viii.</span>Джерела</a></li>
+      </ul>
+    </aside>
+
+    <article class="docs-content">
+      <h1>Два стани і <em>гістерезис</em></h1>
+      <p class="lede">Мала частинка розбавленого сплаву біля температури розпаду не має стійкого проміжного стану: або весь другий компонент розчинений, або помітна його частка вже зібрана в одне виділення, а конфігурації між цими двома невигідні через поверхневу енергію виділення. Через малий об'єм система не застрягає в одному з них, а перескакує туди-сюди, і з того, скільки часу вона проводить при кожному значенні параметра порядку, відновлюється ландшафт вільної енергії з двома мінімумами й бар'єром між ними. Якщо ж температуру змінювати зі скінченною швидкістю, частинка не встигає стежити за рівновагою, і ансамбль таких частинок описує петлю гістерезису, ширина якої залежить від швидкості охолодження.</p>
+
+      <section id="sec-intro">
+        <h2><span class="roman">i.</span>Три можливості малої частинки</h2>
+        <p>Ширинян і Гусак (2004) розглянули термодинаміку розпаду в ізольованій малій частинці. Зародок нової фази радіуса r забирає атоми B з усієї частинки, тож матриця збіднюється вже на стадії зародження. Зміна енергії Гіббса (ф. 4 статті) —</p>
+        <div class="formula-block" data-tex="\Delta G(r) = nV_1\,\Delta g_1 + nV_p\,\Delta g_0\bigl(X_p(r)\bigr) - nV_0\,\Delta g_0(X_0) + 4\pi r^2\sigma,"></div>
+        <p>де склад матриці X<sub>p</sub>(r) визначає закон збереження речовини. Через збіднення ΔG(r) у малій частинці має не лише бар'єр, а й другий мінімум при скінченному r. Залежно від температури, складу і розміру можливі три випадки (рис. 3 статті); межа між двома останніми, ΔG<sub>min</sub> = 0, — критерій розділення авторів:</p>
+        <ul>
+          <li>розпад неможливий — ΔG зростає монотонно, другого мінімуму немає;</li>
+          <li>другий мінімум є, але лежить вище нуля — двофазний стан метастабільний, вигідніший однофазний;</li>
+          <li>другий мінімум нижче нуля — вигідний двофазний стан, а однофазний метастабільний (відділений бар'єром зародження).</li>
+        </ul>
+        <p>Звідси висновки статті, які перевіряє ця модель:</p>
+        <ul>
+          <li>температура розділення частинки нижча за об'ємну і знижується зі зменшенням розміру (рис. 4);</li>
+          <li>рівновага в малій частинці — це два мінімуми однакової глибини; бар'єр між ними невисокий, тож в ансамблі частина частинок однофазна, а частина двофазна;</li>
+          <li>перехід у двофазний стан супроводжується стрибком складу матриці — «критичним пересиченням» (рис. 6);</li>
+          <li>при зміні температури зі скінченною швидкістю виникає гістерезис (рис. 7), який зникає при нескінченно повільному процесі.</li>
+        </ul>
+      </section>
+
+      <section id="sec-model">
+        <h2><span class="roman">ii.</span>Модель і параметр порядку</h2>
+        <p>Частинка та сама, що в моделі 11.1: куля на простій кубічній ґратці (Z = 6), усі вузли зайняті атомами A або B, енергії пар Z·ε<sub>AA</sub> = 0, Z·ε<sub>BB</sub> = −2E, Z·ε<sub>AB</sub> = +1E, енергія змішування V = E/3, kT<sub>c</sub> = 0.752E. Атоми міняються місцями за Метрополісом: або будь-які A і B (швидка рівновага), або лише сусідні (обмін Кавасакі, модель дифузії). Обидва способи мають детальну рівновагу і той самий рівноважний розподіл.</p>
+        <p>Відмінність від 11.1 — у режимі. Там сплав був відносно концентрований, перехід розмитий, і вимірювалися середні. Тут сплав розбавлений (C = 0.02–0.04), температура нижча (0.34–0.64·T<sub>c</sub>), і виділення мусить зібрати помітну частку всіх атомів B. Саме тоді стани розділяються.</p>
+        <p><b>Параметр порядку</b> — n, кількість атомів B у найбільшому зв'язному кластері (зв'язність — сусіди по ґратці), і x = n/N<sub>B</sub>. Довільного порога «скільки сусідів» тут немає. У розбавленому сплаві випадкові кластери малі (C набагато нижче порога перколяції 0.31), тож n надійно відрізняє розчин від виділення.</p>
+      </section>
+
+      <section id="sec-land">
+        <h2><span class="roman">iii.</span>Ландшафт з гістограми</h2>
+        <p>У рівновазі ймовірність знайти частинку з найбільшим кластером розміру n дорівнює</p>
+        <div class="formula-block" data-tex="P(n) \propto e^{-F(n)/kT}\quad\Longrightarrow\quad \frac{F(n)}{kT} = -\ln P(n) + \text{const}."></div>
+        <p>Тому гістограма n, зібрана за довгий прогін, дає вільну енергію як функцію розміру кластера — без моделі зародка, поверхневого натягу чи ідеального розчину. Біля температури рівноваги станів P(n) має два горби, а −ln P(n) — два мінімуми з бар'єром (панель v). Це те саме, що ΔG(r) на рис. 3 статті, тільки виміряне.</p>
+        <p>Модель рахує час у кожному стані. Стан вважається двофазним, коли x піднявся вище 0.4, і однофазним, коли впав нижче 0.2; між порогами він не змінюється, щоб дрібні коливання не рахувалися як перескоки. Різниця складу матриці між двома мінімумами n₁ і n₂, Δc<sub>α</sub> = (N<sub>B</sub> − n₁)/(N − n₁) − (N<sub>B</sub> − n₂)/(N − n₂), — аналог «критичного пересичення»: частинка не може розпастися «трохи». Гістограму можна вважати рівноважною лише тоді, коли за серію відбулося багато перескоків між станами; сторінка показує їх кількість і попереджає, коли їх менше десяти. При обміні сусідів час життя стану ~10⁴ МКК, тож для надійної гістограми потрібно ~10⁵–10⁶ МКК.</p>
+      </section>
+
+      <section id="sec-cap">
+        <h2><span class="roman">iv.</span>Капілярна оцінка</h2>
+        <p>Для порівняння на панелі vi побудовано ΔG(n) тим самим способом, що у статті, але для ґратки з парними енергіями:</p>
+        <div class="formula-block" data-tex="\frac{\Delta G(n)}{kT} = \frac{-nZV + g\,n^{2/3}}{kT} - \ln\frac{\binom{N-n}{N_B-n}}{\binom{N}{N_B}}."></div>
+        <ul>
+          <li>−nZV — атом B у розчині має Z сусідів A, у чистій B-фазі — Z сусідів B; перехід дає виграш Z·V на атом;</li>
+          <li>g·n<sup>2/3</sup> — межа виділення: зв'язок A–B коштує V, вільна поверхня B-фази — (ε<sub>AA</sub> − ε<sub>BB</sub>)/2 = V/2 на розірваний зв'язок. Виділення лежить на поверхні частинки (так вигідніше, див. модель 11.1) і має форму бруска a×a×h з оптимальним відношенням h/a = 3/4; тоді g = 5.45V = 1.82E;</li>
+          <li>логарифм — ентропія ідеального розчину N<sub>B</sub> − n атомів B у N − n вузлах: збіднення.</li>
+        </ul>
+        <p>Підгінних параметрів немає. Температуру розділення визначено за критерієм статті: другий мінімум ΔG дорівнює нулю. Оцінка груба: вона не враховує ентропії межі виділення (при цих температурах межа вже шорстка) і малих кластерів у розчині. Тому вона завищує температуру розділення приблизно на 10 % і бар'єр у кілька разів (розділ vii). Якісні висновки ті самі.</p>
+      </section>
+
+      <section id="sec-hyst">
+        <h2><span class="roman">v.</span>Температурний гістерезис</h2>
+        <p>На панелі vii ансамбль незалежних частинок охолоджують від 0.64 до 0.34·T<sub>c</sub> кроками 0.02 і так само нагрівають. На кожній температурі частинки проводять задану кількість МКК; ⟨x⟩ усереднено за другою половиною кроку і за частинками; вертикальні риски — похибка середнього за розкидом частинок.</p>
+        <ul>
+          <li><b>Рівновага</b> — обмін будь-яких атомів, 4 частинки, 1000 МКК на крок. Перескоки між станами часті, тож охолодження і нагрівання дають ту саму криву.</li>
+          <li><b>Цикли</b> — обмін сусідів, 8 частинок, 500, 2000 або 8000 МКК на крок. Час життя стану тут порядку 10⁴ МКК, і частинки не встигають за температурою: при охолодженні розпад запізнюється, при нагріванні запізнюється розчинення.</li>
+        </ul>
+        <p>Ширину петлі виміряно як різницю температур, при яких гілки перетинають ⟨x⟩ = 0.3; похибку оцінено складаним ножем за частинками ансамблю. Вона зменшується зі сповільненням циклу. Це кінетичний гістерезис: він зникає при нескінченно повільній зміні температури. Стрибок складу матриці (розділ iii) — рівноважна властивість і не зникає.</p>
+        <p>Запізнення при охолодженні має дві причини: бар'єр зародження і повільне злиття кількох дрібних виділень в одне (при швидкому охолодженні найбільший кластер довго лишається одним з кількох). Модель їх не розділяє.</p>
+      </section>
+
+      <section id="sec-exp">
+        <h2><span class="roman">vi.</span>Досліди</h2>
+        <ul>
+          <li><b>Два стани.</b> Приклад «Два стани» (R = 10a, C = 0.03, 0.48·T<sub>c</sub>): x(t) стрибає між ≈ 0.1 і ≈ 0.5, гістограма має два горби. Змініть T на 0.01–0.02 в обидва боки — ваги станів помітно зміняться.</li>
+          <li><b>Однофазний і двофазний.</b> При 0.56·T<sub>c</sub> — один горб біля нуля, хоча об'ємний сплав цього складу розпався б уже при ≈ 0.68·T<sub>c</sub>. При 0.40·T<sub>c</sub> — один горб праворуч.</li>
+          <li><b>Дифузія.</b> Приклад «Дифузія»: ті самі стани, але перескоки на два порядки рідші. Щоб побачити кілька, потрібно 10⁵ МКК.</li>
+          <li><b>Гістерезис.</b> Виміряйте «Рівновагу», потім цикли 500, 2000 і 8000 МКК на крок і порівняйте ширину петлі в таблиці (панель viii).</li>
+          <li><b>Розмір.</b> Повторіть «Рівновагу» для R = 8a і 12a при тому самому C: температура переходу зростає з розміром, наближаючись до об'ємної знизу.</li>
+        </ul>
+      </section>
+
+      <section id="sec-limits">
+        <h2><span class="roman">vii.</span>Обмеження</h2>
+        <ul>
+          <li>Ландшафт −ln P(n) побудовано в одній координаті — розмірі найбільшого кластера. Висота бар'єра залежить від вибору координати; два стани і їхні ваги — ні.</li>
+          <li>Бар'єр у цих частинках лише 1–2 kT. Це узгоджується зі статтею («бар'єр може бути невисоким»), але означає, що «стани» — це широкі горби розподілу, а не різко розділені фази. Для більших частинок і нижчих концентрацій бар'єр росте, але перескоки стають надто рідкими для сторінки.</li>
+          <li>Гістерезис тут кінетичний, і його ширина залежить від способу обміну атомів і швидкості циклу. Час у МКК не переводиться в секунди. Вакансійного механізму немає.</li>
+          <li>Стаття розглядає стехіометричну проміжну фазу в ідеальному розчині і зародок усередині частинки; тут — розпад регулярного розчину на майже чисті A і B, виділення на поверхні. Порівняння якісне.</li>
+          <li>Межа розчинності об'ємного сплаву при цих температурах — апроксимація Talapov–Blöte поза перевіреною областю (T &gt; 0.74·T<sub>c</sub>), тож «≈ 0.68·T<sub>c</sub>» орієнтовне.</li>
+          <li>Лише 3D. У 2D-диску при перевірених параметрах двох горбів не знайшлося.</li>
+        </ul>
+      </section>
+
+      <section id="sec-refs">
+        <h2><span class="roman">viii.</span>Джерела</h2>
+        <ul class="refs">
+          <li>A. S. Shirinyan, A. M. Gusak. Phase diagrams of decomposing nanoalloys. <i>Philosophical Magazine</i> 84, 579–593 (2004). doi:10.1080/14786430310001635431</li>
+          <li>A. S. Shirinyan, A. M. Gusak, M. Wautelet. Phase diagram versus diagram of solubility: What is the difference for nanosystems? <i>Acta Materialia</i> 53, 5025–5032 (2005). doi:10.1016/j.actamat.2005.07.014</li>
+          <li>A. M. Gusak, A. O. Kovalchuk, B. B. Straumal. Interrelation of depletion and segregation in decomposition of nanoparticles. <i>Philosophical Magazine</i> (2013). doi:10.1080/14786435.2012.753481</li>
+          <li>A. L. Talapov, H. W. J. Blöte. The magnetization of the 3D Ising model. <i>Journal of Physics A</i> 29, 5727–5733 (1996). doi:10.1088/0305-4470/29/17/042</li>
+          <li>K. Kawasaki. Diffusion constants near the critical point for time-dependent Ising models. I. <i>Physical Review</i> 145, 224 (1966).</li>
+          <li>N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H. Teller, E. Teller. Equation of state calculations by fast computing machines. <i>J. Chem. Phys.</i> 21, 1087 (1953).</li>
+        </ul>
+      </section>
+    </article>
+  </div>
+</div>
+</div>
+<script src="../js/models/model-11_2-nanoparticle-hysteresis.js"></script>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

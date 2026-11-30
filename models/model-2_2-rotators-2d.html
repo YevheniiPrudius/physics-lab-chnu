@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2D ансамбль ротаторів · лабораторія</title>
+<!-- meta:start -->
+<meta name="description" content="Двовимірна нематична модель ротаторів на квадратній або трикутній ґратці з періодичними граничними умовами.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="2D ансамбль ротаторів · лабораторія">
+<meta property="og:description" content="Двовимірна нематична модель ротаторів на квадратній або трикутній ґратці з періодичними граничними умовами.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/models/model-2_2-rotators-2d.html">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/models/model-2_2-rotators-2d.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============================================================ -->
+  <!-- ТОП-НАВІГАЦІЯ                                                -->
+  <!-- ============================================================ -->
+
+  <nav class="top-nav">
+    <a class="home-link" href="../index.html" aria-label="Повернутися на головну сторінку">← На головну</a>
+    <div class="top-nav-tabs" aria-label="Перемикання сторінок моделі">
+      <button id="tab-sim" class="active" data-page="sim">
+        <span class="nav-title">Симуляція</span>
+      </button>
+      <button id="tab-docs" data-page="docs">
+        <span class="nav-title">Документація</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ============================================================ -->
+  <!-- СТОРІНКА: СИМУЛЯЦІЯ                                          -->
+  <!-- ============================================================ -->
+
+  <div class="page active" id="page-sim">
+
+  <!-- ============================================================ -->
+  <!-- ЗАГОЛОВОК                                                    -->
+  <!-- ============================================================ -->
+
+  <header>
+    <div class="title-block">
+      <h1>2D ансамбль <em>ротаторів</em></h1>
+      <p class="subtitle" id="subtitleLine">ІНТЕРАКТИВНА ЛАБОРАТОРІЯ · КВАДРАТНА ҐРАТКА · ПЕРІОДИЧНІ МЕЖІ</p>
+    </div>
+    <div class="status-pill" id="statusPill">
+      <span class="dot"></span>
+      <span id="statusLabel">PAUSE</span>
+    </div>
+  </header>
+
+  <div class="panels">
+
+    <!-- ====================================================== -->
+    <!-- ПАНЕЛЬ І. ВІЗУАЛІЗАЦІЯ РОТАТОРІВ                          -->
+    <!-- ====================================================== -->
+
+    <div class="panel rotators-panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">i.</span>орієнтаційна структура</div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="viewToggle">
+            <button data-view="plane" class="active">Площина</button>
+            <button data-view="torus">Тор</button>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span style="font-family: var(--font-display); font-style: italic; color: var(--text);">колір</span> = орієнтація</span>
+            <span class="legend-item" id="boundaryLegendItem"><span style="display:inline-block;width:8px;height:8px;background:#d96f6f;border-radius:50%;"></span>межа області</span>
+            <button class="icon-btn" id="toggleBoundariesBtn" title="Увімкнути / вимкнути показ меж областей">межі: on</button>
+            <span class="legend-item" id="vortexLegendItem" data-info="V"><span style="display:inline-block;width:8px;height:8px;border:1.5px solid #c45f3d;border-radius:50%;"></span>+½ <span style="display:inline-block;width:8px;height:8px;border:1.5px solid #0066cc;border-radius:50%;margin-left:4px;"></span>−½</span>
+            <button class="icon-btn" id="toggleVorticesBtn" title="Увімкнути / вимкнути показ топологічних дефектів">вихори: off</button>
+          </div>
+          <button class="icon-btn" id="pngRotors" title="Завантажити PNG">↓ PNG</button>
+          <button class="icon-btn" id="videoRotors" title="Завантажити збережену історію як відео (MP4); швидкість обирається в меню">↓ відео</button>
+        </div>
+      </div>
+      <canvas id="rotorsCanvas"></canvas>
+      <div class="scrubber" id="scrubber">
+        <span class="scrubber-label">час</span>
+        <div class="scrubber-track" id="scrubberTrack">
+          <div class="scrubber-rail"></div>
+          <div class="scrubber-fill" id="scrubberFill"></div>
+          <div class="scrubber-thumb" id="scrubberThumb"></div>
+        </div>
+        <span class="scrubber-time" id="scrubberTime"><span class="live">live</span></span>
+        <button class="scrubber-back-btn" id="scrubberBackBtn" hidden>↻ live</button>
+      </div>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- ПАНЕЛЬ ІІ. КЕРУВАННЯ + СТАТУС                          -->
+    <!-- ====================================================== -->
+
+    <div class="row-two">
+
+      <!-- КЕРУВАННЯ -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><span class="num">ii.</span>керування</div>
+        </div>
+        <div class="panel-body">
+
+          <div class="button-row">
+            <button class="primary" id="startBtn">▶ Старт</button>
+            <button id="pauseBtn">‖ Пауза</button>
+            <button class="danger" id="resetBtn">↻ Скинути</button>
+          
+          <button id="csvBtn">↓ CSV</button></div>
+          <div class="select-group" style="margin-top:14px;">
+            <label>Тип ґратки</label>
+            <div id="latticeMount"></div>
+          </div>
+
+          <div class="select-group">
+            <label>Початковий стан</label>
+            <div id="initialStateMount"></div>
+          </div>
+
+          <div class="select-group">
+            <label>Режим</label>
+            <div id="modeMount"></div>
+          </div>
+
+          <div class="select-group">
+            <label>Після рампи</label>
+            <div id="afterMount"></div>
+          </div>
+
+          <div class="select-group">
+            <label>Термостат</label>
+            <div id="thermostatMount"></div>
+          </div>
+
+          <div class="controls-grid" style="margin-top:18px;">
+            <div>
+              <div class="slider-block">
+                <div class="slider-label">
+                  <span class="name" data-info="N">N <span style="color:var(--text-dim);">· розмір ґратки</span></span>
+                  <span class="value" id="N_val">64</span>
+                </div>
+                <input type="range" id="N_slider" min="8" max="128" step="1" value="64">
+              </div>
+              <div class="slider-block">
+                <div class="slider-label">
+                  <span class="name" data-info="T_high"><span class="greek">T</span><sub>high</sub></span>
+                  <span class="value" id="Thigh_val">2.00</span>
+                </div>
+                <input type="range" id="Thigh_slider" min="0.01" max="5" step="0.01" value="2">
+              </div>
+              <div class="slider-block">
+                <div class="slider-label">
+                  <span class="name" data-info="T_const"><span class="greek">T</span><sub>const</sub></span>
+                  <span class="value" id="Tconst_val">0.50</span>
+                </div>
+                <input type="range" id="Tconst_slider" min="0.01" max="5" step="0.01" value="0.5">
+              </div>
+              <div class="slider-block">
+                <div class="slider-label">
+                  <span class="name" data-info="slow_steps">slow steps</span>
+                  <span class="value" id="slow_val">80000</span>
+                </div>
+                <input type="range" id="slow_slider" min="5000" max="200000" step="5000" value="80000">
+              </div>
+              <div class="slider-block">
+                <div class="slider-label">
+                  <span class="name" data-info="eps"><span class="greek">ε</span> · поріг області</span>
+                  <span class="value" id="eps_val">0.35</span>
+                </div>
+                <input type="range" id="eps_slider" min="0.05" max="1.2" step="0.01" value="0.35">
+              </div>
+              <div class="slider-block">
+                <div class="slider-label">
+                  <span class="name" data-info="gamma"><span class="greek">γ</span> · тертя</span>
+                  <span class="value" id="gamma_val">1.00</span>
+                </div>
+                <input type="range" id="gamma_slider" min="0.01" max="10" step="0.01" value="1">
+              </div>
+            </div>
+            <div>
+              <div class="slider-block">
+                <div class="slider-label">
+                  <span class="name" data-info="dt"><span class="greek">Δt</span> · крок часу</span>
+                  <span class="value" id="dt_val">0.010</span>
+                </div>
+                <input type="range" id="dt_slider" min="0.002" max="0.05" step="0.001" value="0.01">
+              </div>
+              <div class="slider-block">
+                <div class="slider-label">
+                  <span class="name" data-info="T_low"><span class="greek">T</span><sub>low</sub></span>
+                  <span class="value" id="Tlow_val">0.0050</span>
+                </div>
+                <input type="range" id="Tlow_slider" min="0.001" max="1" step="0.001" value="0.005">
+              </div>
+              <div class="slider-block">
+                <div class="slider-label">
+                  <span class="name" data-info="T_init"><span class="greek">T</span><sub>init</sub></span>
+                  <span class="value" id="Tinit_val">1.00</span>
+                </div>
+                <input type="range" id="Tinit_slider" min="0.001" max="5" step="0.001" value="1.0">
+              </div>
+              <div class="slider-block">
+                <div class="slider-label">
+                  <span class="name" data-info="quench_steps">quench steps</span>
+                  <span class="value" id="quench_val">6000</span>
+                </div>
+                <input type="range" id="quench_slider" min="500" max="30000" step="500" value="6000">
+              </div>
+              <div class="slider-block">
+                <div class="slider-label">
+                  <span class="name" data-info="steps_per_frame">швидкість часу</span>
+                  <span class="value" id="speed_val">1×</span>
+                </div>
+                <input type="range" id="speed_slider" min="0" max="6" step="1" value="3">
+              </div>
+              <div class="slider-block">
+                <div class="slider-label">
+                  <span class="name" data-info="seed">seed</span>
+                  <span class="seed-field">
+                    <input type="number" id="seed_input" min="0" max="4294967295" step="1" value="12345" inputmode="numeric" aria-label="Зерно випадкових чисел">
+                    <button type="button" class="seed-btn" id="seed_random" title="Випадкове зерно" aria-label="Випадкове зерно">⟳</button>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- СТАТУС -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><span class="num">iii.</span>спостереження</div>
+        </div>
+        <div class="panel-body">
+          <div class="stat-grid">
+            <div class="stat accent">
+              <div class="label"><span class="sym">t</span>час</div>
+              <div class="value" id="stat_t">0.00</div>
+            </div>
+            <div class="stat">
+              <div class="label"><span class="sym">T</span>температура</div>
+              <div class="value" id="stat_T">0.00000</div>
+            </div>
+            <div class="stat">
+              <div class="label"><span class="sym">E</span>/M повна</div>
+              <div class="value" id="stat_E">0.0000</div>
+            </div>
+            <div class="stat">
+              <div class="label"><span class="sym">K</span>/M кінетична</div>
+              <div class="value" id="stat_K">0.0000</div>
+            </div>
+            <div class="stat">
+              <div class="label"><span class="sym">U</span>/M потенціальна</div>
+              <div class="value" id="stat_U">0.0000</div>
+            </div>
+            <div class="stat">
+              <div class="label"><span class="sym">Q</span> порядок</div>
+              <div class="value" id="stat_R">0.0000</div>
+            </div>
+            <div class="stat">
+              <div class="label"><span class="sym">S</span> міра безладу</div>
+              <div class="value" id="stat_S">0.0000</div>
+            </div>
+            <div class="stat">
+              <div class="label"><span class="sym">L</span> розмір області</div>
+              <div class="value" id="stat_L">0.00<span class="small">/√M</span></div>
+            </div>
+          </div>
+
+          <div style="margin-top:22px; padding-top:18px; border-top: 1px solid var(--line); font-size:11px; color: var(--text-mute); line-height: 1.7;">
+            <div style="margin-bottom:6px;">
+              <span style="color: var(--accent);">●</span> крок <span id="stat_step" style="color: var(--text); font-variant-numeric: tabular-nums;">0</span>
+              <span style="color: var(--text-dim); margin: 0 8px;">|</span>
+              режим <span id="stat_mode" style="color: var(--text);">повільне охолодження</span>
+              <span style="color: var(--text-dim); margin: 0 8px;">|</span>
+              ґратка <span id="stat_lattice" style="color: var(--text);">квадратна · z = 4</span>
+            </div>
+            <div style="margin-bottom:6px;">
+              меж <span id="stat_B" style="color: var(--text); font-variant-numeric: tabular-nums;">0</span>
+              <span style="color: var(--text-dim); margin: 0 8px;">|</span>
+              seed <span id="stat_seed" style="color: var(--text); font-variant-numeric: tabular-nums;">12345</span>
+            </div>
+            <div style="margin-bottom:6px;">
+              <span data-info="V" style="cursor:help;">дефекти</span> +½ <span id="stat_Vp" style="color: var(--text); font-variant-numeric: tabular-nums;">0</span>
+              · −½ <span id="stat_Vm" style="color: var(--text); font-variant-numeric: tabular-nums;">0</span>
+            </div>
+            <div id="stat_warn" class="stat-warn" hidden>Корекція енергії недосяжна: цільова E нижча за потенціальну U, тож масштабування швидкостей не може її відновити.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- ПАНЕЛЬ ІІІ. ГРАФІКИ                                    -->
+    <!-- ====================================================== -->
+
+    <div class="row-two">
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><span class="num">iv.</span>енергії · на ротатор</div>
+          <div class="panel-header-right">
+            <div class="legend">
+              <span class="legend-item" data-info="E"><span class="legend-swatch" style="background: var(--c-E);"></span><span class="legend-name">E</span>/M</span>
+              <span class="legend-item" data-info="K"><span class="legend-swatch" style="background: var(--c-K);"></span><span class="legend-name">K</span>/M</span>
+              <span class="legend-item" data-info="U"><span class="legend-swatch" style="background: var(--c-U);"></span><span class="legend-name">U</span>/M</span>
+            </div>
+            <button class="icon-btn" id="pngEnergy" title="Завантажити PNG">↓ PNG</button>
+          </div>
+        </div>
+        <canvas class="graph-canvas" id="energyGraph"></canvas>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><span class="num">v.</span>порядок · міра безладу · область</div>
+          <div class="panel-header-right">
+            <div class="legend">
+              <span class="legend-item" data-info="R"><span class="legend-swatch" style="background: var(--c-R);"></span><span class="legend-name">Q</span></span>
+              <span class="legend-item" data-info="S"><span class="legend-swatch" style="background: var(--c-S);"></span><span class="legend-name">S</span></span>
+              <span class="legend-item" data-info="L"><span class="legend-swatch" style="background: var(--c-L);"></span><span class="legend-name">L</span>/√M</span>
+            </div>
+            <button class="icon-btn" id="pngObs" title="Завантажити PNG">↓ PNG</button>
+          </div>
+        </div>
+        <canvas class="graph-canvas" id="observablesGraph"></canvas>
+      </div>
+
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- ПАНЕЛЬ IV. АСИМПТОТИЧНІ ГРАФІКИ                          -->
+    <!-- ====================================================== -->
+
+    <div class="row-two">
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><span class="num">vi.</span>асимптотичні енергії <span style="font-family: var(--font-display); font-style: italic; color: var(--text-dim); text-transform: none; letter-spacing: 0;">· ковзне середнє</span></div>
+          <div class="panel-header-right">
+            <div class="legend">
+              <span class="legend-item" data-info="E_as"><span class="legend-swatch" style="background: var(--c-E);"></span><span class="legend-name">E</span><sub>as</sub>/M</span>
+              <span class="legend-item" data-info="K_as"><span class="legend-swatch" style="background: var(--c-K);"></span><span class="legend-name">K</span><sub>as</sub>/M</span>
+              <span class="legend-item" data-info="U_as"><span class="legend-swatch" style="background: var(--c-U);"></span><span class="legend-name">U</span><sub>as</sub>/M</span>
+            </div>
+            <button class="icon-btn" id="pngEnergyAs" title="Завантажити PNG">↓ PNG</button>
+          </div>
+        </div>
+        <canvas class="graph-canvas" id="energyAsGraph"></canvas>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><span class="num">vii.</span>асимптотичні характеристики <span style="font-family: var(--font-display); font-style: italic; color: var(--text-dim); text-transform: none; letter-spacing: 0;">· ковзне середнє</span></div>
+          <div class="panel-header-right">
+            <div class="legend">
+              <span class="legend-item" data-info="R_as"><span class="legend-swatch" style="background: var(--c-R);"></span><span class="legend-name">Q</span><sub>as</sub></span>
+              <span class="legend-item" data-info="S_as"><span class="legend-swatch" style="background: var(--c-S);"></span><span class="legend-name">S</span><sub>as</sub></span>
+              <span class="legend-item" data-info="L_as"><span class="legend-swatch" style="background: var(--c-L);"></span><span class="legend-name">L</span><sub>as</sub>/√M</span>
+            </div>
+            <button class="icon-btn" id="pngObsAs" title="Завантажити PNG">↓ PNG</button>
+          </div>
+        </div>
+        <canvas class="graph-canvas" id="observablesAsGraph"></canvas>
+      </div>
+
+
+    </div>
+
+  </div>
+
+  </div><!-- /page-sim -->
+
+  <!-- ============================================================ -->
+  <!-- СТОРІНКА: ДОКУМЕНТАЦІЯ                                       -->
+  <!-- ============================================================ -->
+
+  <div class="page" id="page-docs">
+    <div class="docs-layout">
+
+      <!-- бічна навігація -->
+      <aside class="docs-toc">
+        <div class="docs-toc-title">Зміст</div>
+        <ul class="docs-toc-list" id="docsTocList">
+          <li><a href="#sec-formulation"><span class="roman">i.</span>Постановка моделі</a></li>
+          <li><a href="#sec-lattice"><span class="roman">ii.</span>Тип ґратки</a></li>
+          <li><a href="#sec-units"><span class="roman">iii.</span>Одиниці та межі</a></li>
+          <li><a href="#sec-energy"><span class="roman">iv.</span>Енергія системи</a></li>
+          <li><a href="#sec-eom"><span class="roman">v.</span>Рівняння руху</a></li>
+          <li><a href="#sec-integration"><span class="roman">vi.</span>Інтегрування і температура</a></li>
+          <li><a href="#sec-modes"><span class="roman">vii.</span>Режими еволюції</a></li>
+          <li><a href="#sec-observables"><span class="roman">viii.</span>Спостережувані величини</a></li>
+          <li><a href="#sec-initial"><span class="roman">ix.</span>Початкові стани</a></li>
+          <li><a href="#sec-params"><span class="roman">x.</span>Параметри</a></li>
+          <li><a href="#sec-limits"><span class="roman">xi.</span>Обмеження</a></li>
+          <li><a href="#sec-refs"><span class="roman">xii.</span>Джерела</a></li>
+      </ul>
+      </aside>
+
+      <!-- основний текст -->
+      <article class="docs-content" id="docsContent">
+        <h1>2D ансамбль <em>ротаторів</em></h1>
+        <p class="lede">Ті самі нематичні молекули: енергія пари залежить лише від кута між осями, протилежні напрямки рівноцінні, і прагнення вишикуватися вздовж спільного напрямку змагається з тепловим рухом. Тепер вони стоять у вузлах плоскої ґратки — квадратної з чотирма сусідами або трикутної з шістьма — і кожна так само вільно обертається в площині. Другий вимір змінює картину якісно: впорядковані ділянки ростуть у двох напрямках, а між ними з'являються топологічні дефекти — точки, обійшовши навколо яких, напрямок повертається на пів оберта, а в самому центрі лишається невизначеним. Видно, як такі дефекти притягуються, знищують один одного парами й стримують упорядкування, і як на все це впливає тип ґратки. У двох вимірах справжнього далекого порядку теж немає, але є топологічний перехід Березинського–Костерліца–Таулесса: нижче нього дефекти ±½ зв’язані в пари й порядок квазідалекий, вище — пари розв’язуються, і порядок руйнується.</p>
+
+        <!-- I. Постановка моделі -->
+        <section id="sec-formulation">
+          <h2><span class="roman">i.</span>Постановка моделі</h2>
+
+          <h3><span class="num">1.</span>Що моделюється</h3>
+          <p>Модель описує <em class="acc">двовимірний ансамбль класичних ротаторів на ґратці</em>. Кожен ротатор — це орієнтаційний ступінь вільності, який може обертатися у площині та взаємодіє зі своїми найближчими сусідами. Кількість таких сусідів (координаційне число <span class="formula-inline" data-tex="z"></span>) визначається вибраним типом ґратки — див. розділ <a href="#sec-lattice" style="color:var(--accent);text-decoration:none;">ii</a>.</p>
+          <div class="formula-block" data-tex="i,j=1,2,\ldots,N,\qquad M=N^2"></div>
+          <p>Стан ротатора у вузлі <em class="acc">(i,j)</em> задається двома змінними. У розмірному записі це:</p>
+          <div class="formula-block" data-tex="\varphi_{i,j}(t_{\mathrm{phys}}) \quad \text{та} \quad \dot{\varphi}_{i,j}=\frac{d\varphi_{i,j}}{dt_{\mathrm{phys}}}"></div>
+          <p>У програмі використовується безрозмірний час <span class="formula-inline" data-tex="\tau"></span>, тому програмна кутова швидкість фактично має вигляд:</p>
+          <div class="formula-block" data-tex="\omega_{i,j}=\frac{d\varphi_{i,j}}{d\tau}"></div>
+          <ul class="bullet-list">
+            <li><strong><span class="formula-inline" data-tex="\varphi_{i,j}"></span></strong> — кутова орієнтація ротатора у вузлі ґратки;</li>
+            <li><strong><span class="formula-inline" data-tex="\omega_{i,j}"></span></strong> — безрозмірна кутова швидкість ротатора;</li>
+            <li><strong><span class="formula-inline" data-tex="N"></span></strong> — лінійний розмір ґратки в індексному просторі;</li>
+            <li><strong><span class="formula-inline" data-tex="M=N^2"></span></strong> — загальна кількість ротаторів у системі.</li>
+          </ul>
+
+          <h3><span class="num">2.</span>Фізичний зміст</h3>
+          <p>Це спрощена 2D модель орієнтаційного впорядкування. Її можна розглядати як нематичний аналог XY-моделі: сусідні ротатори прагнуть мати однакову або еквівалентну орієнтацію, а з часом у системі можуть формуватися домени, межі доменів і процес коарсенінгу.</p>
+
+          <div class="callout">Модель не описує конкретну речовину з усіма мікроскопічними деталями. Вона виділяє головний механізм: локальну взаємодію орієнтацій, енергетичне впорядкування та кінетику доменної структури на двовимірній ґратці.</div>
+        </section>
+
+        <!-- II. Тип ґратки -->
+        <section id="sec-lattice">
+          <h2><span class="roman">ii.</span>Тип ґратки</h2>
+
+          <p>Модель підтримує дві двовимірні ґратки. Обидві реалізовані як масив індексів <span class="formula-inline" data-tex="(x,y)"></span> розміру <span class="formula-inline" data-tex="N\times N"></span> з періодичністю по обох індексах. Відрізняються вони тим, <em class="acc">які пари індексів вважаються найближчими сусідами</em> і <em class="acc">яким реальним векторам трансляції відповідають кроки по x та y</em>.</p>
+
+          <h3><span class="num">1.</span>Вектори трансляції</h3>
+          <p>Положення вузла у реальному просторі задається як <span class="formula-inline" data-tex="\mathbf{r}=x\,\mathbf{a}_1+y\,\mathbf{a}_2"></span>, де для квадратної ґратки:</p>
+          <div class="formula-block" data-tex="\mathbf{a}_1=(1,0),\qquad \mathbf{a}_2=(0,1)"></div>
+          <p>а для трикутної:</p>
+          <div class="formula-block" data-tex="\mathbf{a}_1=(1,0),\qquad \mathbf{a}_2=\left(\tfrac{1}{2},\tfrac{\sqrt{3}}{2}\right)"></div>
+          <p>Ключова властивість трикутної ґратки:</p>
+          <div class="formula-block" data-tex="|\mathbf{a}_1|=|\mathbf{a}_2|=|\mathbf{a}_1-\mathbf{a}_2|=1"></div>
+          <p>Саме тому всі шість сусідів рівновіддалені. Це <em class="acc">справжня трикутна ґратка</em>, а не квадратна з доданими діагоналями: у квадратній ґратці з діагоналями діагональні сусіди були б у <span class="formula-inline" data-tex="\sqrt{2}"></span> раза далі, і взаємодія стала б неізотропною.</p>
+
+          <h3><span class="num">2.</span>Сусіди та зв'язки</h3>
+          <table class="params">
+            <thead>
+              <tr><th>ґратка</th><th>сусіди (в індексах)</th><th>z та число зв'язків</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>квадратна</td><td><span class="formula-inline" data-tex="\pm(1,0),\ \pm(0,1)"></span></td><td><span class="formula-inline" data-tex="z=4,\quad N_{\text{bonds}}=2N^2"></span></td></tr>
+              <tr><td>трикутна</td><td><span class="formula-inline" data-tex="\pm(1,0),\ \pm(0,1),\ \pm(1,-1)"></span></td><td><span class="formula-inline" data-tex="z=6,\quad N_{\text{bonds}}=3N^2"></span></td></tr>
+            </tbody>
+          </table>
+          <p>У загальному вигляді <span class="formula-inline" data-tex="N_{\text{bonds}}=\tfrac{z}{2}M"></span>: кожен вузол має z сусідів, але кожен зв'язок належить двом вузлам одразу.</p>
+
+          <h3><span class="num">3.</span>Комірка періодичності</h3>
+          <p>Для квадратної ґратки комірка періодичності — квадрат <span class="formula-inline" data-tex="N\times N"></span>. Для трикутної — <em class="acc">ромб</em> з ребрами <span class="formula-inline" data-tex="N\mathbf{a}_1"></span> та <span class="formula-inline" data-tex="N\mathbf{a}_2"></span>. В обох випадках ототожнення <span class="formula-inline" data-tex="(x+N,y)\equiv(x,y)"></span> та <span class="formula-inline" data-tex="(x,y+N)\equiv(x,y)"></span> замикає систему на тор, тому країв немає й у трикутному випадку.</p>
+          <div class="callout">У режимі <em class="acc">«Площина»</em> ґратка показана у справжній геометрії: для трикутної — рядки зсунуті на пів сталої ґратки, міжрядкова відстань <span class="formula-inline" data-tex="\sqrt{3}/2"></span>, комірка має форму ромба. Щоб ромб не виглядав як довільна скошена фігура, навколо нього намальовано вузьку приглушену <em class="acc">облямівку з примарних образів</em> сусідніх періодичних копій — по одному ряду вузлів з кожного боку і кута. Зв'язки, що виходять за межу основної комірки, ведуть саме до цих образів (тонша лінія), а не обриваються в порожнечу — так одразу видно, що ґратка продовжується. У режимі <em class="acc">«Тор»</em> вузли відображаються як <span class="formula-inline" data-tex="(u,v)=(2\pi x/N,\ 2\pi y/N)"></span> — це точно відтворює топологію (ототожнюються саме ті вузли, що й у моделі), але ромбічна комірка при цьому «розпрямляється». Тобто тор показує зв'язність і відсутність країв самою поверхнею, а площина — тепер уже з облямівкою — показує і справжню геометрію, і сам факт періодичності одночасно.</div>
+
+          <h3><span class="num">4.</span>Що змінюється фізично</h3>
+          <p>Гамільтоніан за формою не змінюється — змінюється лише множина зв'язків, по якій береться сума. Наслідки:</p>
+          <ul class="bullet-list">
+            <li><strong>Енергія розупорядкованого стану.</strong> Оскільки <span class="formula-inline" data-tex="\langle\sin^2\rangle=1/2"></span> на випадковому зв'язку, при повному безладі <span class="formula-inline" data-tex="\langle U/M\rangle\to z/4"></span>: це 1 для квадратної та 1.5 для трикутної ґратки. Тому криві <span class="formula-inline" data-tex="U/M"></span> двох ґраток не можна порівнювати напряму — для зіставлення слід дивитись енергію <em class="acc">на один зв'язок</em>, <span class="formula-inline" data-tex="2U/(zM)"></span>.</li>
+            <li><strong>Температура впорядкування.</strong> У наближенні середнього поля <span class="formula-inline" data-tex="T_c\propto z"></span>, тому на трикутній ґратці порядок виникає за помітно вищої температури. Це лише якісна оцінка: для переходу БКТ пропорційність координаційному числу не є точним законом. Практично: те саме значення <span class="formula-inline" data-tex="T_{\text{const}}"></span> може відповідати безладу на квадратній ґратці й квазіпорядку на трикутній.</li>
+            <li><strong>Ізотропність меж областей.</strong> Квадратна ґратка має сильну анізотропію: межі доменів охоче «залипають» уздовж осей. Шість напрямків трикутної ґратки роблять межі помітно ізотропнішими, а кінетику коарсенінгу — ближчою до континуальної.</li>
+            <li><strong>Фрустрації немає.</strong> Трикутна ґратка сумно відома фрустрацією, але лише для <em class="acc">антивирівнювальних</em> взаємодій. Тут потенціал <span class="formula-inline" data-tex="\sin^2(\Delta\varphi)"></span> мінімальний при <span class="formula-inline" data-tex="\Delta\varphi=0"></span>, тобто взаємодія вирівнювальна. Однорідний стан <span class="formula-inline" data-tex="U=0"></span> залишається точним основним станом на обох ґратках.</li>
+          </ul>
+
+          <h3><span class="num">5.</span>Стійкість інтегрування</h3>
+          <p>Лінеаризація рівнянь руху дає спектр <span class="formula-inline" data-tex="\omega_{\mathbf{k}}^2=2\left[z-\gamma(\mathbf{k})\right]"></span>, де <span class="formula-inline" data-tex="\gamma(\mathbf{k})"></span> — структурний фактор ґратки. Максимальні власні частоти:</p>
+          <div class="formula-block" data-tex="\text{квадратна: } \omega_{\max}=\sqrt{2\cdot 8}=4,\qquad \text{трикутна: } \omega_{\max}=\sqrt{2\cdot 9}\approx 4.24"></div>
+          <p>Умова стійкості Верле <span class="formula-inline" data-tex="dt<2/\omega_{\max}"></span> дає <span class="formula-inline" data-tex="dt<0.50"></span> та <span class="formula-inline" data-tex="dt<0.47"></span> відповідно. Максимум повзунка <span class="formula-inline" data-tex="dt=0.05"></span>, тобто запас майже десятикратний на обох ґратках — переходити на трикутну ґратку можна без зміни кроку.</p>
+
+          <h3><span class="num">6.</span>Перемикання ґратки</h3>
+          <p>Зміна типу ґратки змінює множину зв'язків, а отже й сам гамільтоніан. Продовжувати попередню траєкторію було б фізично некоректно, тому при перемиканні симуляція <em class="acc">перезапускається з нового початкового стану</em>. Тип ґратки потрапляє в заголовок CSV разом із z і числом зв'язків.</p>
+
+          <h3><span class="num">7.</span>Візуалізація періодичності: примарна облямівка</h3>
+          <p>Комірка з періодичними межами — це, за визначенням, шматок нескінченної ґратки. Намальована сама по собі, вона виглядає як довільна скошена фігура, що просто обривається на краю, і це вводить в оману: складається враження, що система має справжній край, хоча його немає.</p>
+          <p>Щоб зробити періодичність видимою, а не лише задекларованою в тексті, навколо основної комірки малюється вузька <em class="acc">облямівка з примарних образів</em>: по одному ряду вузлів із кожного з чотирьох боків і чотирьох кутів — тобто копії ґратки, зсунуті на <span class="formula-inline" data-tex="\pm N\mathbf{a}_1"></span>, <span class="formula-inline" data-tex="\pm N\mathbf{a}_2"></span> та їхні комбінації. Ці образи малюються приглушеними (нижча прозорість), а зв'язки, що виходять за межу основної комірки, ведуть саме до них — тоншою лінією — замість того, щоб обриватися.</p>
+          <div class="formula-block" data-tex="\text{кількість вузлів облямівки} = 4mN+4m^2,\qquad m=1"></div>
+          <p>Свідомий вибір — <span class="formula-inline" data-tex="m=1"></span>, а не повні копії сусідніх комірок. Повні копії (замощення 2×2) наочно демонструють періодичність, але коштують дорого: для типової робочої ґратки вони зменшують видимий розмір самих ротаторів приблизно вдвічі, бо канва ділиться на чотири однакові за розміром комірки, три з яких несуть лише довідкову інформацію. Один прикордонний ряд дає ту саму інформацію — очевидне продовження візерунка за межу — і коштує лише 4–15% розміру ротаторів залежно від N (менше для великих N, де це й непомітно).</p>
+          <ul class="bullet-list">
+            <li>масштаб канви підбирається під об'єднану рамку «комірка + облямівка», тому жоден примарний образ не обрізається краєм;</li>
+            <li>облямівка малюється <em class="acc">під</em> основною ґраткою — вона читається як фон, що продовжується, і не конкурує з реальними ротаторами;</li>
+            <li>орієнтація кожного примарного вузла — це та сама змінна <span class="formula-inline" data-tex="\varphi"></span>, що й у його джерела в основній комірці, просто перенесена в іншу точку простору;</li>
+            <li>облямівка — суто візуальний прийом; на динаміку, енергію чи будь-яку спостережувану величину вона не впливає.</li>
+          </ul>
+        </section>
+
+        <!-- III. Одиниці та межі -->
+        <section id="sec-units">
+          <h2><span class="roman">iii.</span>Безрозмірні одиниці та граничні умови</h2>
+
+          <h3><span class="num">1.</span>Періодичні граничні умови</h3>
+          <p>Ґратка замкнена в обох напрямах індексного простору, тому крайових ротаторів у системі немає:</p>
+          <div class="formula-block" data-tex="\varphi_{N+1,j}\equiv\varphi_{1,j},\qquad \varphi_{0,j}\equiv\varphi_{N,j}"></div>
+          <div class="formula-block" data-tex="\varphi_{i,N+1}\equiv\varphi_{i,1},\qquad \varphi_{i,0}\equiv\varphi_{i,N}"></div>
+          <p>Такі умови прибирають штучні краєві ефекти. Фізично це відповідає нескінченному повторенню комірки або топології тора — квадратної комірки для квадратної ґратки і ромбічної для трикутної. Саме тому візуальний режим <em class="acc">«Тор»</em> показує ту саму періодичну 2D систему як замкнену поверхню.</p>
+
+          <h3><span class="num">2.</span>Безрозмірні одиниці</h3>
+          <p>У симуляції всі величини записані в безрозмірній формі. Для цього за одиницю енергії взято <span class="formula-inline" data-tex="U_0"></span>, а за одиницю моменту інерції — <span class="formula-inline" data-tex="I"></span>:</p>
+          <div class="formula-block" data-tex="I=1,\qquad U_0=1"></div>
+          <ul class="bullet-list">
+            <li><strong><span class="formula-inline" data-tex="I"></span></strong> — момент інерції одного ротатора;</li>
+            <li><strong><span class="formula-inline" data-tex="U_0"></span></strong> — характерна енергія взаємодії між сусідами;</li>
+            <li><strong><span class="formula-inline" data-tex="\tau_0"></span></strong> — характерний масштаб часу.</li>
+          </ul>
+          <p>Фізичний час <span class="formula-inline" data-tex="t_{\mathrm{phys}}"></span> переходить у безрозмірний час <span class="formula-inline" data-tex="\tau"></span> так:</p>
+          <div class="formula-block" data-tex="\tau_0=\sqrt{\frac{I}{U_0}},\qquad \tau=\frac{t_{\mathrm{phys}}}{\tau_0}=t_{\mathrm{phys}}\sqrt{\frac{U_0}{I}}"></div>
+          <p>У коді та інтерфейсі залишено позначення <span class="formula-inline" data-tex="t"></span> і <span class="formula-inline" data-tex="dt"></span>, але вони означають саме безрозмірний час і його крок:</p>
+          <div class="formula-block" data-tex="t_{\text{code}}\equiv \tau,\qquad dt_{\text{code}}\equiv \Delta\tau"></div>
+          <p>Саме тому в формулах симуляції коефіцієнти <span class="formula-inline" data-tex="I"></span> та <span class="formula-inline" data-tex="U_0"></span> явно не записуються: вони вже включені у вибір безрозмірних одиниць.</p>
+        </section>
+
+        <!-- III. Енергія -->
+        <section id="sec-energy">
+          <h2><span class="roman">iv.</span>Енергія системи</h2>
+
+          <h3><span class="num">1.</span>Повна енергія</h3>
+          <p>Система описується гамільтоніаном, тобто повна енергія складається з кінетичної та потенціальної частин:</p>
+          <div class="formula-block" data-tex="E=H=K+U"></div>
+
+          <h3><span class="num">2.</span>Кінетична енергія</h3>
+          <p>У розмірному вигляді кінетична енергія обертання містить момент інерції:</p>
+          <div class="formula-block" data-tex="K_{\mathrm{phys}}=\frac{I}{2}\sum_{i=1}^{N}\sum_{j=1}^{N}\left(\frac{d\varphi_{i,j}}{dt_{\mathrm{phys}}}\right)^2"></div>
+          <p>У безрозмірній формі, яка використовується у коді, <span class="formula-inline" data-tex="I=1"></span>, а <span class="formula-inline" data-tex="\omega_{i,j}=d\varphi_{i,j}/d\tau"></span>. Тому:</p>
+          <div class="formula-block" data-tex="K=\frac{1}{2}\sum_{i=1}^{N}\sum_{j=1}^{N}\omega_{i,j}^2"></div>
+          <ul class="bullet-list">
+            <li><strong><span class="formula-inline" data-tex="\omega_{i,j}"></span></strong> — безрозмірна кутова швидкість ротатора у вузлі <span class="formula-inline" data-tex="(i,j)"></span>;</li>
+            <li>множник <span class="formula-inline" data-tex="1/2"></span> відповідає стандартному вигляду кінетичної енергії після переходу до <span class="formula-inline" data-tex="I=1"></span>.</li>
+          </ul>
+
+          <h3><span class="num">3.</span>Потенціальна енергія взаємодії</h3>
+          <p>Взаємодія записується як сума по всіх <em class="acc">зв'язках</em> ґратки, тобто по всіх парах найближчих сусідів, причому кожна пара враховується рівно один раз. У розмірному вигляді:</p>
+          <div class="formula-block" data-tex="U=U_0\sum_{\langle i,j\rangle}\sin^2(\varphi_j-\varphi_i)"></div>
+          <p>У безрозмірних одиницях симуляції <span class="formula-inline" data-tex="U_0=1"></span>, тому в коді та на графіках використовується форма:</p>
+          <div class="formula-block" data-tex="U=\sum_{\langle i,j\rangle}\sin^2(\varphi_j-\varphi_i),\qquad N_{\text{bonds}}=\frac{z}{2}M"></div>
+          <p>Для <em class="acc">квадратної</em> ґратки зручно розписати цю суму явно через два напрямки зв'язків:</p>
+          <div class="formula-block" data-tex="U=\sum_{i=1}^{N}\sum_{j=1}^{N}\left[\sin^2(\varphi_{i+1,j}-\varphi_{i,j})+\sin^2(\varphi_{i,j+1}-\varphi_{i,j})\right]"></div>
+          <p>Для <em class="acc">трикутної</em> ґратки до них додається третій напрямок <span class="formula-inline" data-tex="(1,-1)"></span>:</p>
+          <div class="formula-block" data-tex="U=\sum_{i=1}^{N}\sum_{j=1}^{N}\left[\sin^2(\varphi_{i+1,j}-\varphi_{i,j})+\sin^2(\varphi_{i,j+1}-\varphi_{i,j})+\sin^2(\varphi_{i+1,j-1}-\varphi_{i,j})\right]"></div>
+          <ul class="bullet-list">
+            <li><strong><span class="formula-inline" data-tex="\langle i,j\rangle"></span></strong> — пара найближчих сусідів; множина таких пар визначається типом ґратки;</li>
+            <li><strong><span class="formula-inline" data-tex="\sin^2(\Delta\varphi)"></span></strong> мінімальна, коли сусіди орієнтовані однаково або нематично еквівалентно;</li>
+            <li>потенціал має нематичну симетрію: <span class="formula-inline" data-tex="\varphi"></span> та <span class="formula-inline" data-tex="\varphi+\pi"></span> описують еквівалентну орієнтацію;</li>
+            <li>однорідний стан дає <span class="formula-inline" data-tex="U=0"></span> на обох ґратках — це точний основний стан.</li>
+          </ul>
+          <div class="formula-block" data-tex="\sin^2(\Delta\varphi)=\frac{1-\cos(2\Delta\varphi)}{2}"></div>
+          <p>Остання рівність показує, що модель споріднена з XY-моделлю, але використовує подвоєний кут, характерний для нематичного порядку. З неї ж випливає оцінка для повністю розупорядкованого стану: <span class="formula-inline" data-tex="\langle\sin^2\rangle=1/2"></span> на зв'язок, тобто <span class="formula-inline" data-tex="\langle U/M\rangle\to z/4"></span>.</p>
+        </section>
+
+        <!-- IV. Рівняння руху -->
+        <section id="sec-eom">
+          <h2><span class="roman">v.</span>Рівняння руху</h2>
+
+          <h3><span class="num">1.</span>Гамільтонова динаміка</h3>
+          <p>У розмірному вигляді рівняння руху отримується з потенціальної енергії та містить момент інерції ротатора:</p>
+          <div class="formula-block" data-tex="I\frac{d^2\varphi_{i}}{dt_{\mathrm{phys}}^2}=-\frac{\partial U}{\partial \varphi_{i}}"></div>
+          <p>Диференціюючи <span class="formula-inline" data-tex="U_0\sin^2(\Delta\varphi)"></span> по <span class="formula-inline" data-tex="\varphi_i"></span>, отримуємо компактну форму, справедливу для <em class="acc">будь-якої</em> ґратки:</p>
+          <div class="formula-block" data-tex="I\frac{d^2\varphi_{i}}{dt_{\mathrm{phys}}^2}=U_0\sum_{j\,\in\,\mathrm{nn}(i)}\sin\bigl(2(\varphi_j-\varphi_i)\bigr)"></div>
+          <p>Після введення безрозмірного часу <span class="formula-inline" data-tex="\tau=t_{\mathrm{phys}}\sqrt{U_0/I}"></span> рівняння набуває вигляду, який безпосередньо інтегрується в коді:</p>
+          <div class="formula-block" data-tex="a_i=\frac{d^2\varphi_{i}}{d\tau^2}=\sum_{j\,\in\,\mathrm{nn}(i)}\sin\bigl(2(\varphi_j-\varphi_i)\bigr)"></div>
+          <p>Сума береться по <span class="formula-inline" data-tex="z"></span> найближчих сусідах: чотирьох для квадратної ґратки і шести для трикутної. Для квадратної ґратки це розписується як:</p>
+          <div class="formula-block" data-tex="\begin{aligned}\frac{d^2\varphi_{i,j}}{d\tau^2}={}&\sin\bigl(2(\varphi_{i+1,j}-\varphi_{i,j})\bigr)-\sin\bigl(2(\varphi_{i,j}-\varphi_{i-1,j})\bigr)\\&+\sin\bigl(2(\varphi_{i,j+1}-\varphi_{i,j})\bigr)-\sin\bigl(2(\varphi_{i,j}-\varphi_{i,j-1})\bigr),\end{aligned}"></div>
+          <p>а для трикутної до цього додається пара доданків уздовж третього напрямку зв'язків <span class="formula-inline" data-tex="\pm(1,-1)"></span>.</p>
+          <ul class="bullet-list">
+            <li><strong><span class="formula-inline" data-tex="\mathrm{nn}(i)"></span></strong> — множина найближчих сусідів вузла <span class="formula-inline" data-tex="i"></span>, задана типом ґратки;</li>
+            <li>множник 2 виникає при диференціюванні <span class="formula-inline" data-tex="\sin^2(\Delta\varphi)"></span>;</li>
+            <li>у коді таблиця сусідів обчислюється один раз на зміну <span class="formula-inline" data-tex="N"></span> або типу ґратки, тому внутрішній цикл однаковий для обох випадків.</li>
+          </ul>
+          <div class="callout">Оскільки <span class="formula-inline" data-tex="a_i"></span> є точним <span class="formula-inline" data-tex="-\partial U/\partial\varphi_i"></span>, система залишається гамільтоновою на обох ґратках, і в режимі вільної еволюції повна енергія зберігається з точністю <span class="formula-inline" data-tex="\mathcal{O}(dt^2)"></span>.</div>
+
+          <h3><span class="num">2.</span>Фізичний сенс сили</h3>
+          <p>Якщо сусідні ротатори сильно розорієнтовані, потенціальна енергія велика, і система намагається зменшити різницю кутів. Якщо сусіди вже впорядковані, сила мала, і локальна конфігурація близька до стійкої.</p>
+        </section>
+
+        <!-- V. Інтегрування і температура -->
+        <section id="sec-integration">
+          <h2><span class="roman">vi.</span>Чисельне інтегрування і температура</h2>
+
+          <h3><span class="num">1.</span>Метод velocity Verlet</h3>
+          <p>У моделі використовується метод velocity Verlet. Він краще підходить для гамільтонових систем, ніж простий метод Ейлера, бо дає значно стабільнішу поведінку енергії при малому кроці безрозмірного часу.</p>
+          <div class="formula-block" data-tex="\begin{aligned}
+\omega_{i,j}^{n+1/2} &= \omega_{i,j}^n+\frac{dt}{2}a_{i,j}^n,\\
+\varphi_{i,j}^{n+1} &= \varphi_{i,j}^n+dt\,\omega_{i,j}^{n+1/2},\\
+\omega_{i,j}^{n+1} &= \omega_{i,j}^{n+1/2}+\frac{dt}{2}a_{i,j}^{n+1}.
+\end{aligned}"></div>
+          <ul class="bullet-list">
+            <li><strong><span class="formula-inline" data-tex="dt"></span></strong> — крок інтегрування за безрозмірним часом, тобто <span class="formula-inline" data-tex="dt\equiv\Delta\tau"></span>;</li>
+            <li><strong><span class="formula-inline" data-tex="a_{i,j}"></span></strong> — безрозмірне прискорення <span class="formula-inline" data-tex="d^2\varphi_{i,j}/d\tau^2"></span>, обчислене з взаємодії сусідів;</li>
+            <li>занадто великий <span class="formula-inline" data-tex="dt"></span> погіршує точність і може спотворити енергію.</li>
+          </ul>
+          <div class="callout">Позначення <span class="formula-inline" data-tex="dt"></span> залишено в інтерфейсі та коді для зручності, але фізично це не секунда, а крок <span class="formula-inline" data-tex="\Delta\tau"></span> у безрозмірному часі.</div>
+
+          <h3><span class="num">2.</span>Температура в моделі</h3>
+          <p>Температура визначається з кінетичної енергії за теоремою про рівнорозподіл. Плоский ротатор має один обертальний ступінь вільності, тож при <span class="formula-inline" data-tex="I=k_B=1"></span>:</p>
+          <div class="formula-block" data-tex="T=\frac{2K}{M}=\frac{1}{M}\sum_{i}\omega_i^2"></div>
+          <p>Це єдине означення температури в моделі: його показує панель спостережень, його записують графіки й CSV. Середня швидкість при цьому не віднімається. Початкові стани й демонстраційний термостат обнуляють сумарний кутовий момент, вільна динаміка його зберігає, а ланжевенівський шум змінює; внесок загального обертання в <span class="formula-inline" data-tex="T"></span> має порядок <span class="formula-inline" data-tex="T/M"></span>. Температура безрозмірна, в одиницях <span class="formula-inline" data-tex="U_0"></span>.</p>
+
+          <h3><span class="num">3.</span>Як підтримується температура</h3>
+          <p>У режимах з температурною рампою і в режимі сталої температури працює термостат. Його можна вибрати з двох.</p>
+          <p><strong>Ланжевенівський термостат</strong> (за замовчуванням) додає до рівнянь руху тертя й тепловий шум, узгоджений із температурою резервуара <span class="formula-inline" data-tex="T_b"></span>:</p>
+          <div class="formula-block" data-tex="\frac{d\omega_i}{d\tau}=a_i-\gamma\,\omega_i+\sqrt{2\gamma T_b}\,\eta_i(\tau),\qquad \langle\eta_i(\tau)\eta_j(\tau')\rangle=\delta_{ij}\,\delta(\tau-\tau')"></div>
+          <p>Крок інтегрується за схемою BAOAB, як в 1D і 3D моделях; частина тертя й шуму розв'язується точно:</p>
+          <div class="formula-block" data-tex="\omega_i\leftarrow c\,\omega_i+\sqrt{T_b\,(1-c^2)}\;\xi_i,\qquad c=e^{-\gamma\,dt},\qquad \xi_i\sim\mathcal N(0,1)"></div>
+          <p>Такий термостат вибирає канонічний ансамбль: розподіл швидкостей максвеллівський, а кінетична температура флуктуює з відносним розкидом <span class="formula-inline" data-tex="\sqrt{2/M}"></span>. Тому саме з ним мають сенс рівноважні величини й густина дефектів. Рівноважний стан від <span class="formula-inline" data-tex="\gamma"></span> не залежить, а кінетика — залежить.</p>
+          <p><strong>Масштабування швидкостей</strong> (демонстраційний) після кожного кроку velocity Verlet нормує швидкості так, щоб кінетична температура точно дорівнювала заданій:</p>
+          <div class="formula-block" data-tex="\omega_i \leftarrow s(\omega_i-\overline{\omega}), \qquad s=\sqrt{\frac{T_{\text{target}}}{T_{\text{current}}}}"></div>
+          <div class="callout">Масштабування придушує флуктуації кінетичної енергії, тож це не канонічний ансамбль. Режим лишено для наочної демонстрації протоколів, але для рівноважних висновків слід вибирати ланжевенівський термостат.</div>
+        </section>
+
+        <!-- VI. Режими -->
+        <section id="sec-modes">
+          <h2><span class="roman">vii.</span>Режими еволюції</h2>
+
+          <h3><span class="num">1.</span>Вільна еволюція</h3>
+          <p>Система еволюціонує тільки за рівняннями руху. Температура штучно не підтримується. Цей режим найближчий до ізольованої гамільтонової системи.</p>
+
+          <h3><span class="num">2.</span>Загартовування</h3>
+          <p>Температура швидко і лінійно зменшується від <span class="formula-inline" data-tex="T_{\text{high}}"></span> до <span class="formula-inline" data-tex="T_{\text{low}}"></span> за <span class="formula-inline" data-tex="N_{\text{quench}}"></span> кроків:</p>
+          <div class="formula-block" data-tex="T(n)=T_{\text{high}}\left(1-\frac{n}{N_{\text{quench}}}\right)+T_{\text{low}}\frac{n}{N_{\text{quench}}}"></div>
+          <p>Фізично це імітує різке охолодження. Система може не встигнути перейти до ідеального порядку, тому утворюються дефекти, межі доменів або полікристалічна структура.</p>
+          <p><em class="acc">Після завершення</em> <span class="formula-inline" data-tex="N_{\text{quench}}"></span> кроків термостат вимикається, а далі діє вибір «Після рампи» (розділ vii.6). За замовчуванням це вільна еволюція (NVE): видно анігіляцію пар дефектів і укрупнення доменів у замкненій системі.</p>
+
+          <h3><span class="num">3.</span>Повільне охолодження</h3>
+          <p>Температура зменшується за тією ж лінійною формулою, але за значно більшу кількість кроків <span class="formula-inline" data-tex="N_{\text{slow}}"></span>. Це імітує відпал: система має більше часу для перебудови та зменшення дефектності.</p>
+          <p><em class="acc">Після завершення</em> <span class="formula-inline" data-tex="N_{\text{slow}}"></span> кроків термостат також вимикається, і далі діє вибір «Після рампи». Режими нагрівання дзеркальні: та сама рампа, але від <span class="formula-inline" data-tex="T_{\text{low}}"></span> до <span class="formula-inline" data-tex="T_{\text{high}}"></span>.</p>
+
+          <h3><span class="num">4.</span>Стала температура</h3>
+          <p>Термостат весь час тримає задану <span class="formula-inline" data-tex="T_{\text{const}}"></span>. З ланжевенівським термостатом це канонічний ансамбль, тож після термалізації величини мають сенс рівноважних: саме так варто порівнювати густину дефектів по різні боки від орієнтира переходу БКТ. З демонстраційним масштабуванням ансамбль не канонічний.</p>
+
+          <h3><span class="num">5.</span>Стала енергія (корекція енергії)</h3>
+          <p>Після початку розрахунку запам'ятовується повна енергія <span class="formula-inline" data-tex="E_{\text{target}}"></span>, а далі швидкості масштабуються так, щоб підтримувати це значення енергії:</p>
+          <div class="formula-block" data-tex="E_{\text{target}}=K+U=\text{const}"></div>
+          <p>Це не чиста гамільтонова динаміка: масштабування швидкостей змінює траєкторію, компенсуючи дрейф інтегратора. Еталоном ізольованої системи (NVE) є режим вільної еволюції, де velocity Verlet сам зберігає енергію з похибкою порядку <span class="formula-inline" data-tex="dt^2"></span>. Корекція можлива лише поки <span class="formula-inline" data-tex="K_{\text{target}}=E_{\text{target}}-U>0"></span>; якщо потенціальна енергія перевищить цільову, корекція пропускається, а панель спостережень показує попередження.</p>
+
+          <h3><span class="num">6.</span>Після рампи</h3>
+          <p>Для режимів з рампою окремо вибирається, що відбувається після неї. «Вільна еволюція» вимикає будь-яке втручання. «Тримати сталу повну енергію» фіксує енергію на останньому кроці рампи й далі підтримує її корекцією, як у пункті 5.</p>
+        </section>
+
+        <!-- VII. Спостережувані -->
+        <section id="sec-observables">
+          <h2><span class="roman">viii.</span>Спостережувані величини</h2>
+
+          <h3><span class="num">1.</span>Енергетичні характеристики</h3>
+          <p>На графіках виводяться енергії, нормовані на один ротатор:</p>
+          <div class="formula-block" data-tex="\frac{E}{M},\qquad \frac{K}{M},\qquad \frac{U}{M}"></div>
+          <ul class="bullet-list">
+            <li><strong><span class="formula-inline" data-tex="E/M"></span></strong> — повна енергія на ротатор;</li>
+            <li><strong><span class="formula-inline" data-tex="K/M"></span></strong> — кінетична енергія на ротатор;</li>
+            <li><strong><span class="formula-inline" data-tex="U/M"></span></strong> — потенціальна енергія на ротатор.</li>
+          </ul>
+          <div class="callout">При порівнянні <em class="acc">різних ґраток</em> нормування на ротатор оманливе: у трикутної ґратки в 1.5 раза більше зв'язків, тому і <span class="formula-inline" data-tex="U/M"></span> при тому самому ступені безладу в 1.5 раза більша (<span class="formula-inline" data-tex="z/4"></span>: 1 проти 1.5). Для коректного зіставлення слід дивитись енергію на один зв'язок, <span class="formula-inline" data-tex="2U/(zM)"></span>, яка в розупорядкованій границі прямує до <span class="formula-inline" data-tex="1/2"></span> для обох ґраток.</div>
+
+          <h3><span class="num">2.</span>Нематичний параметр порядку</h3>
+          <p>Для нематичної симетрії використовується подвоєний кут:</p>
+          <div class="formula-block" data-tex="Q=\left|\frac{1}{M}\sum_{i=1}^{N}\sum_{j=1}^{N}e^{2i\varphi_{i,j}}\right|"></div>
+          <ul class="bullet-list">
+            <li><strong><span class="formula-inline" data-tex="Q\approx 1"></span></strong> — майже всі ротатори орієнтовані узгоджено;</li>
+            <li><strong><span class="formula-inline" data-tex="Q\approx 0"></span></strong> — орієнтації розподілені майже випадково або система містить багато взаємно компенсованих доменів;</li>
+            <li>множник <span class="formula-inline" data-tex="2"></span> робить <span class="formula-inline" data-tex="\varphi"></span> та <span class="formula-inline" data-tex="\varphi+\pi"></span> еквівалентними.</li>
+          </ul>
+          <p>На графіках, у CSV і на панелі спостережень ця величина позначена <span class="formula-inline" data-tex="Q"></span>. Це модуль, а не квадрат: для повного безладу на скінченній ґратці <span class="formula-inline" data-tex="Q"></span> не дорівнює нулю, а флуктуює на рівні <span class="formula-inline" data-tex="Q\sim 1/\sqrt{M}"></span>.</p>
+
+          <h3><span class="num">3.</span>Гістограмна міра безладу</h3>
+          <p>Величина <span class="formula-inline" data-tex="S"></span> — це не термодинамічна ентропія, а ентропія Шеннона гістограми різниць кутів, тобто конфігураційна міра їх розупорядкованості. Спочатку беруться нематично зведені різниці по <em class="acc">всіх зв'язках ґратки</em> — два незалежні напрямки для квадратної і три для трикутної:</p>
+          <div class="formula-block" data-tex="\Delta\varphi_{\langle i,j\rangle}=\varphi_j-\varphi_i,\qquad \langle i,j\rangle \in \text{зв'язки ґратки}"></div>
+          <div class="formula-block" data-tex="\Delta\varphi\in\left[-\frac{\pi}{2},\frac{\pi}{2}\right]"></div>
+          <p>Потім будується гістограма цих різниць, і за нею рахується нормована ентропія:</p>
+          <div class="formula-block" data-tex="S=-\frac{1}{\ln B}\sum_{k=1}^{B}p_k\ln p_k"></div>
+          <ul class="bullet-list">
+            <li><strong><span class="formula-inline" data-tex="B"></span></strong> — кількість інтервалів гістограми: найближче до <span class="formula-inline" data-tex="\sqrt{N_{\text{зв}}}"></span> непарне число, щонайменше 5, де <span class="formula-inline" data-tex="N_{\text{зв}}"></span> — кількість зв'язків ґратки. Прив'язка до розміру вибірки потрібна, щоб рівномірний безлад давав <span class="formula-inline" data-tex="S"></span>, близьку до 1, а непарність ставить центр середнього інтервалу на <span class="formula-inline" data-tex="\Delta\varphi=0"></span>;</li>
+            <li><strong><span class="formula-inline" data-tex="p_k"></span></strong> — частка сусідніх пар, що потрапила в k-й інтервал;</li>
+            <li><strong><span class="formula-inline" data-tex="S\approx 0"></span></strong> — різниці кутів сконцентровані, структура впорядкована;</li>
+            <li><strong><span class="formula-inline" data-tex="S\approx 1"></span></strong> — різниці кутів широко розподілені, структура розупорядкована;</li>
+            <li>нормування на <span class="formula-inline" data-tex="\ln B"></span> робить <span class="formula-inline" data-tex="S"></span> зіставною між ґратками попри різну кількість зв'язків у вибірці.</li>
+          </ul>
+          <p>Для скінченної ґратки навіть рівномірний безлад дає <span class="formula-inline" data-tex="S"></span> трохи меншу за 1, і значення залежить від розміру системи, тож порівнювати <span class="formula-inline" data-tex="S"></span> варто між прогонами з однаковими <span class="formula-inline" data-tex="N"></span> і ґраткою.</p>
+
+          <h3><span class="num">4.</span>Характерний розмір області</h3>
+          <p>Межа області визначається за порогом <span class="formula-inline" data-tex="\varepsilon"></span>: якщо сусідні ротатори мають різницю кутів більшу за цей поріг, між ними фіксується межа.</p>
+          <div class="formula-block" data-tex="|\Delta\varphi|>\varepsilon \quad \Rightarrow \quad \text{межа області}"></div>
+          <p>У 2D домени визначаються як зв'язані області ротаторів, між якими немає межі (алгоритм об'єднання-пошуку, Union-Find). Зшивання виконується по всіх зв'язках ґратки, тому на трикутній ґратці зв'язність вища (3 напрямки замість 2) і домени рідше штучно розсипаються на дрібні фрагменти. Для кожного домену <span class="formula-inline" data-tex="i"></span> відома його площа <span class="formula-inline" data-tex="A_i"></span> — кількість вузлів у ньому.</p>
+          <p>Характерний розмір області обчислюється через <strong>середню площу, зважену за площею</strong> (area-weighted):</p>
+          <div class="formula-block" data-tex="\langle A\rangle_a=\frac{\sum_i A_i^2}{\sum_i A_i}=\frac{\sum_i A_i^2}{M}, \qquad L=\sqrt{\langle A\rangle_a}"></div>
+          <p>На відміну від простого середнього <span class="formula-inline" data-tex="\langle A\rangle_n=M/N_{\text{доменів}}"></span>, зважування за площею надає більшу вагу великим областям. Це фізично виправдано: структуру визначають саме великі домени, а не численні дрібні. Це спосіб зважування, а не гарантія стійкості: при високій температурі виникає багато дрібних «паразитних» доменів на 1–2 клітинки, які різко занижували б просте середнє, але майже не впливають на <span class="formula-inline" data-tex="\sum_i A_i^2"></span>.</p>
+          <p>На графіку використовується нормована величина <span class="formula-inline" data-tex="L/\sqrt{M}"></span>. Для монодисперсної структури (всі зерна однакові) обидва означення збігаються; різниця проявляється лише за наявності розкиду розмірів.</p>
+          <p><strong>Застереження про порогову зв'язність.</strong> Домен тут — це зв'язна компонента за порогом, а не обов'язково впорядкована область: ланцюжок малих відмінностей може зшити в один «домен» ділянки з зовсім різними орієнтаціями. При великому <span class="formula-inline" data-tex="\varepsilon"></span> навіть повністю випадкове поле перколює в одне «зерно» з <span class="formula-inline" data-tex="L/\sqrt M\approx 1"></span>. Тому великий <span class="formula-inline" data-tex="L"></span> слід перевіряти при кількох значеннях <span class="formula-inline" data-tex="\varepsilon"></span> і порівнювати з параметром порядку <span class="formula-inline" data-tex="Q"></span>.</p>
+          <p>Разом із <span class="formula-inline" data-tex="L"></span> модель показує кількість порогових меж <span class="formula-inline" data-tex="n"></span> — число зв'язків, де <span class="formula-inline" data-tex="|\Delta\varphi|>\varepsilon"></span> (на панелі спостережень і в CSV). Межі залежать від <span class="formula-inline" data-tex="\varepsilon"></span>, а теплові коливання створюють і короткоживучі межі. Щоб відрізнити справжні межі доменів від флуктуацій, варто порівняти <span class="formula-inline" data-tex="L"></span> і <span class="formula-inline" data-tex="n"></span> при кількох значеннях <span class="formula-inline" data-tex="\varepsilon"></span> і простежити, чи зберігаються межі в часі.</p>
+
+          <div class="callout">Області визначаються чисельним критерієм локальної орієнтаційної близькості. Їхній характерний розмір залежить від порога ε і не є безпосереднім вимірюванням реального кристалічного зерна. У 2D це лінійний масштаб площі області; з довжиною в 1D і кубічним коренем об’єму в 3D його можна порівнювати лише після нормування.</div>
+
+          <h3><span class="num">5.</span>Асимптотичні значення</h3>
+          <p>Асимптотичні криві — це ковзне середнє за останньою частиною історії розрахунку. Вони не є новою фізичною величиною, а допомагають побачити довготривалу тенденцію після згладжування швидких флуктуацій.</p>
+          <div class="callout">Це оцінка, а не гарантія асимптотики. Середнє за останні 20% точок збігається з асимптотичним значенням лише тоді, коли система вже вийшла на стаціонарний режим; при довгих прогонах історія проріджується, і точки у вікні стають нерівновіддаленими в часі.</div>
+
+          <h3><span class="num">6.</span>Топологічні дефекти</h3>
+          <p>Через нематичну симетрію <span class="formula-inline" data-tex="\varphi\leftrightarrow\varphi+\pi"></span> поле може обійти точку й повернутися в себе вже після повороту на <span class="formula-inline" data-tex="\pi"></span>. Так виникають дефекти з півцілим зарядом, яких у звичайній XY-моделі немає. Заряд рахується обходом елементарної комірки — квадрата з чотирьох вузлів або елементарного трикутника:</p>
+          <div class="formula-block" data-tex="q=\frac{1}{2\pi}\sum_{\circlearrowleft}\operatorname{wrap}_{(-\pi/2,\,\pi/2]}(\varphi_j-\varphi_i)\in\{0,\pm\tfrac12\}"></div>
+          <p>Кнопка «вихори» у виді «Площина» показує дефекти на ґратці: помаранчевий маркер — заряд <span class="formula-inline" data-tex="+\tfrac12"></span>, синій — <span class="formula-inline" data-tex="-\tfrac12"></span>. Панель спостережень і CSV містять кількості обох знаків. На торі сумарний заряд дорівнює нулю, тож дефекти народжуються і зникають лише парами: після загартовування видно, як пари <span class="formula-inline" data-tex="\pm\tfrac12"></span> притягуються й анігілюють. У рівновазі при низькій температурі дефектів майже немає (вони зв'язані в тісні пари), а вище переходу їх густина різко зростає — це і є механізм Березинського–Костерліца–Таулесса.</p>
+
+          <h3><span class="num">7.</span>Перехід БКТ: орієнтир температури</h3>
+          <p>У двох вимірах далекого порядку немає за жодної скінченної температури. Нижче переходу Березинського–Костерліца–Таулесса кореляції осей спадають степенево (квазідалекий порядок), а дефекти ±½ зв'язані в тісні пари; вище переходу пари розв'язуються, і кореляції спадають експоненційно. У моделі цей механізм ілюструє густина дефектів: у рівновазі за сталої температури вона майже нульова при низьких температурах і швидко зростає при високих. Точної температури переходу один прогін на скінченній ґратці не дає: густина дефектів змінюється плавно, а не стрибком.</p>
+          <p>Заміна <span class="formula-inline" data-tex="\theta=2\varphi"></span> перетворює потенціал <span class="formula-inline" data-tex="\sin^2\Delta\varphi=\tfrac12(1-\cos\Delta\theta)"></span> на звичайну XY-взаємодію з ефективною константою <span class="formula-inline" data-tex="J_{\text{eff}}=\tfrac12"></span>. Для XY-моделі на квадратній ґратці <span class="formula-inline" data-tex="\beta_cJ\simeq 1.1199"></span>, тому орієнтир для цієї моделі:</p>
+          <div class="formula-block" data-tex="T_{\text{BKT}}\approx\frac{J_{\text{eff}}}{1.1199}\approx 0.45\quad\text{(квадратна ґратка)}"></div>
+          <div class="callout">Це оцінка для нескінченної системи в рівновазі. Значення <span class="formula-inline" data-tex="T\approx 0.89"></span> зі статей про XY-модель з <span class="formula-inline" data-tex="J=1"></span> до цієї моделі не застосовне без множника <span class="formula-inline" data-tex="\tfrac12"></span>. Для трикутної ґратки температура переходу інша, і з квадратної її простим множником не отримати. На скінченній ґратці перехід розмитий, тож кількісна перевірка потребує кількох розмірів <span class="formula-inline" data-tex="N"></span> і довгих прогонів сталої температури.</div>
+        </section>
+
+        <!-- VIII. Початкові стани -->
+        <section id="sec-initial">
+          <h2><span class="roman">ix.</span>Початкові стани</h2>
+          <p>Назви «газ», «кристал» і «полікристал», які іноді вживають для цих станів, — лише аналогії. Ротатори закріплені у вузлах і нікуди не переміщуються, тож ідеться не про агрегатний стан і не про кристалізацію, а про орієнтаційний порядок осей: ізотропний (безлад), упорядкований (спільна вісь) і доменний (області з різними осями).</p>
+
+
+          <h3><span class="num">1.</span>Ізотропний стан</h3>
+          <p>Кути задаються випадково й рівномірно, а кутові швидкості — з максвеллівського розподілу при стартовій температурі <span class="formula-inline" data-tex="T_0"></span>, яку визначає режим. Це початково розупорядкований стан, зручний для моделювання охолодження і формування порядку.</p>
+          <div class="formula-block" data-tex="\varphi_{i,j} \sim \mathcal{U}[0,\pi), \qquad \omega_{i,j}\sim \mathcal{N}(0,T_0)"></div>
+
+          <h3><span class="num">2.</span>Упорядкований стан</h3>
+          <p>Усі ротатори майже паралельні, але мають малий випадковий шум. Це впорядкований стан, корисний для перевірки стабільності низькотемпературної фази.</p>
+          <div class="formula-block" data-tex="\varphi_{i,j}=0+0.03\,\xi_{i,j},\qquad \xi_{i,j}\sim\mathcal{N}(0,1)"></div>
+
+          <h3><span class="num">3.</span>Доменний стан</h3>
+          <p>Ґратка розбивається на декілька орієнтаційних доменів. Усередині домену орієнтації майже однакові, але різні домени мають різні орієнтації. Розбиття виконується в індексному просторі, тому на трикутній ґратці початкові зерна мають форму ромбів — це лише стартова конфігурація, яка швидко релаксує до природної форми меж.</p>
+          <div class="formula-block" data-tex="\varphi_{i,j}=\varphi_g+0.04\,\xi_{i,j}"></div>
+          <p>Такий стан найзручніший для дослідження руху меж областей і коарсенінгу.</p>
+
+          <h3><span class="num">4.</span>Узгодження з режимом</h3>
+          <p>Початкова температура кутових швидкостей <span class="formula-inline" data-tex="\omega_{i,j}"></span> визначається <em class="acc">режимом еволюції</em>, а не типом початкового стану. Це уникає фізично некоректного старту — наприклад, температурного стрибка на першому кроці загартовування.</p>
+          <ul class="bullet-list">
+            <li><strong>Загартовування, повільне охолодження</strong> — швидкості нормуються до <span class="formula-inline" data-tex="T_{\text{high}}"></span>, бо саме звідти стартує температурний протокол.</li>
+            <li><strong>Стала температура</strong> — швидкості одразу при <span class="formula-inline" data-tex="T_{\text{const}}"></span>.</li>
+            <li><strong>Вільна еволюція</strong> або <strong>стала енергія</strong> — швидкості при <span class="formula-inline" data-tex="T_{\text{init}}"></span>, яку користувач задає окремим повзунком. Це дозволяє явно вибрати стартовий рівень кінетичної енергії незалежно від типу стану (газ, кристал чи полікристал).</li>
+          </ul>
+          <p>Завдяки цьому, наприклад, можна запустити «кристал + вільна еволюція» при будь-якій температурі <span class="formula-inline" data-tex="T_{\text{init}}"></span>: від майже статичного стану <span class="formula-inline" data-tex="(T_{\text{init}}\ll 1)"></span> до повного розплавлення <span class="formula-inline" data-tex="(T_{\text{init}}>1)"></span>.</p>
+        
+          <h3><span class="num">5.</span>Зерно випадкових чисел</h3>
+          <p>Усі випадкові числа початкового стану беруться з генератора із зерном (seed). Те саме зерно з тими самими параметрами дає ту саму траєкторію до останнього знака, тож будь-який дослід можна повторити. Зерно записується в CSV і JSON; щоб отримати незалежну реалізацію того самого досліду, досить змінити зерно.</p>
+</section>
+
+        <!-- IX. Параметри -->
+        <section id="sec-params">
+          <h2><span class="roman">x.</span>Параметри</h2>
+          <table class="params">
+            <thead>
+              <tr><th>параметр</th><th>діапазон / значення</th><th>фізичний зміст</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>тип ґратки</td><td>квадратна / трикутна</td><td>визначає множину найближчих сусідів: <span class="formula-inline" data-tex="z=4"></span> або <span class="formula-inline" data-tex="z=6"></span>. Змінює гамільтоніан, тому перемикання перезапускає симуляцію. Впливає на ізотропність меж областей і на температуру впорядкування.</td></tr>
+              <tr><td>N</td><td>8 – 128</td><td>лінійний розмір ґратки в індексному просторі. Загальна кількість ротаторів дорівнює <span class="formula-inline" data-tex="M=N^2"></span>, кількість зв'язків — <span class="formula-inline" data-tex="\tfrac{z}{2}M"></span>. Більше N дає більшу площину і більше можливостей для формування доменів.</td></tr>
+              <tr><td>dt</td><td>0.002 – 0.05</td><td>крок безрозмірного часу в алгоритмі Verlet, тобто <span class="formula-inline" data-tex="dt\equiv\Delta\tau"></span>. Менший крок дає точнішу динаміку, але потребує більше обчислень. Межа стійкості (<span class="formula-inline" data-tex="\approx 0.47"></span> навіть для трикутної ґратки) лежить далеко за максимумом повзунка.</td></tr>
+              <tr><td>T_high</td><td>0.01 – 5.0</td><td>верхня точка температурної рампи: початок для протоколів охолодження і кінець для протоколів нагрівання.</td></tr>
+              <tr><td>T_low</td><td>0.001 – 1.0</td><td>нижня точка температурної рампи: кінець для протоколів охолодження і початок для протоколів нагрівання.</td></tr>
+              <tr><td>T_const</td><td>0.01 – 5.0</td><td>цільова температура у режимі сталої температури.</td></tr>
+              <tr><td>T_init</td><td>0.001 – 5.0</td><td>стартова температура для режимів «Вільна еволюція» і «Стала енергія». У інших режимах ігнорується.</td></tr>
+              <tr><td>quench steps</td><td>500 – 30 000</td><td>тривалість швидкої рампи — спільна для «Загартовування» і «Швидкого нагрівання». Мала кількість кроків відповідає різкій зміні температури.</td></tr>
+              <tr><td>slow steps</td><td>5 000 – 200 000</td><td>тривалість повільної рампи — спільна для «Повільного охолодження» і «Повільного нагрівання». Більше значення відповідає плавнішій зміні температури.</td></tr>
+              <tr><td>швидкість часу</td><td>1×</td><td>Темп показу: множник від 0.15× до 8×. При 1× виконується п’ять кроків інтегрування на кадр; нижче 1× деякі кадри не містять жодного кроку, і рух видно покроково. Не змінює Δt і фізичні рівняння.</td></tr>
+              <tr><td>термостат</td><td>ланжевенівський / масштабування</td><td>спосіб підтримання температури: ланжевенівський дає канонічний ансамбль, масштабування — демонстраційний.</td></tr>
+              <tr><td>γ</td><td>0.01 – 10</td><td>тертя ланжевенівського термостата; на рівноважний стан не впливає, на кінетику — впливає.</td></tr>
+              <tr><td>seed</td><td>0 – 2³² − 1</td><td>зерно генератора випадкових чисел: однакове зерно відтворює прогін точно.</td></tr>
+              <tr><td>ε</td><td>0.05 – 1.2</td><td>поріг для визначення межі області. Якщо <span class="formula-inline" data-tex="|\Delta\varphi|>\varepsilon"></span>, між сусідніми ротаторами фіксується межа.</td></tr>
+              <tr><td>U0</td><td>1</td><td>характерна енергія взаємодії. У симуляції явно не змінюється, бо використано безрозмірні одиниці з <span class="formula-inline" data-tex="U_0=1"></span>.</td></tr>
+              <tr><td>I</td><td>1</td><td>момент інерції ротатора. Також включений у безрозмірну систему одиниць.</td></tr>
+            </tbody>
+          </table>
+          <div class="callout">Параметри змінюють не тільки вигляд графіків, а й фізичний сценарій: різке охолодження сприяє дефектам, повільне охолодження — впорядкуванню, а поріг ε визначає, наскільки чутливо модель бачить межі доменів.</div>
+
+          <h3><span class="num">1.</span>Коли параметр можна змінювати</h3>
+          <p>Параметри поділені на класи за тим, що саме вони означають у моделі. Класи визначають, чи лишається повзунок активним після старту прогону. Критерій «прогін почався» — це <span class="formula-inline" data-tex="\text{step}>0"></span>, а <em class="acc">не</em> «зараз іде анімація»: пауза не робить зміну <span class="formula-inline" data-tex="N"></span> чи <span class="formula-inline" data-tex="dt"></span> коректною, бо після продовження вийшла б одна траєкторія, склеєна з двох різних систем. Розблоковує лише кнопка «Скинути».</p>
+          <table class="params">
+            <thead>
+              <tr><th>клас</th><th>параметри</th><th>чому саме так</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>структурні<br><em class="acc">блокуються</em></td>
+                <td>тип ґратки, N, початковий стан, режим, dt, T_init</td>
+                <td>Ґратка і N задають гамільтоніан та число ступенів вільності — після їх зміни стара траєкторія перестає стосуватися нової системи. Режим прив'язаний до лічильника кроків (наприклад, загартовування діє доки <span class="formula-inline" data-tex="\text{step}<\text{quench steps}"></span>), тож перемикання на 50 000-му кроці мовчки залишило б фазу охолодження «вже минулою». Крок <span class="formula-inline" data-tex="dt"></span> у режимах NVE визначає дрейф енергії: змінивши його посеред прогону, ми робимо перевірку збереження енергії неможливою, а <span class="formula-inline" data-tex="\tau"></span> — сумою кроків різної довжини. T_init взагалі використовується лише при побудові початкового стану, тож після старту він не робить нічого — активний повзунок, що ні на що не впливає, гірший за заблокований.</td>
+              </tr>
+              <tr>
+                <td>розклад<br><em class="acc">блокується</em></td>
+                <td>T_high, T_low, quench steps, slow steps</td>
+                <td>Ці чотири числа повністю задають функцію <span class="formula-inline" data-tex="T(\text{step})"></span>, яка інтерполює між <span class="formula-inline" data-tex="T_{\text{high}}"></span> і <span class="formula-inline" data-tex="T_{\text{low}}"></span>. Зсув будь-якого з них посеред розкладу дає <em class="acc">розрив</em> у <span class="formula-inline" data-tex="T(t)"></span>: протокол перестає бути тим, що описано в підписі до графіка, і результат стає невідтворюваним.</td>
+              </tr>
+              <tr>
+                <td>жива уставка<br><em class="acc">лишається активною</em></td>
+                <td>T_const</td>
+                <td>У режимі сталої температури це буквально уставка термостата. Крутити її під час прогону — коректний фізичний експеримент (нагрів/охолодження системи в контрольований спосіб), а не помилка. В інших режимах параметр не використовується і тому приглушений.</td>
+              </tr>
+              <tr>
+                <td>не впливають на динаміку<br><em class="acc">завжди активні</em></td>
+                <td>ε, швидкість часу</td>
+                <td>Рівняння руху їх не бачать. ε — поріг <em class="acc">пост-обробки</em> при аналізі областей, «швидкість часу» — лише темп показу. Єдине застереження: ε входить у величину <span class="formula-inline" data-tex="\langle A\rangle"></span>, що записується в історію, тож зміна ε посеред прогону дасть штучний стрибок на кривій <span class="formula-inline" data-tex="L(t)"></span> — сама динаміка при цьому не порушується.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>Заблокований елемент приглушується, а при наведенні на нього показує причину блокування.</p>
+        </section>
+
+        <!-- X. Обмеження -->
+        <section id="sec-limits">
+          <h2><span class="roman">xi.</span>Обмеження</h2>
+
+          <h3><span class="num">1.</span>Двовимірність</h3>
+          <p>Модель є 2D, тому вона не претендує на повний опис реального тривимірного матеріалу. Вона описує орієнтаційне поле на площині з періодичними межами, а не об'ємну мікроструктуру з реальними тривимірними зернами.</p>
+          <p><em class="acc">Чому це виправдано:</em> 2D модель дозволяє наочно досліджувати локальну взаємодію орієнтацій, формування меж, доменну морфологію і коарсенінг без надмірного ускладнення обчислень та візуалізації.</p>
+
+          <h3><span class="num">2.</span>Тільки найближчі сусіди</h3>
+          <p>Кожен ротатор взаємодіє лише з найближчими сусідами: чотирма на квадратній ґратці або шістьма на трикутній. Далекодійні взаємодії не враховуються.</p>
+          <p><em class="acc">Чому це виправдано:</em> найближча взаємодія є мінімальною фізичною моделлю локального впорядкування. Вона показує, як порядок поширюється через контакт сусідніх елементів. Можливість перемкнути координаційне число <span class="formula-inline" data-tex="z"></span> при цьому дозволяє окремо побачити, що саме в результатах зумовлене геометрією ґратки, а що — самою природою нематичної взаємодії.</p>
+
+          <h3><span class="num">3.</span>Дискретна ґратка замість континууму</h3>
+          <p>Орієнтаційне поле задане у вузлах ґратки, а не як неперервна функція координат. Будь-яка ґратка вносить власну анізотропію: квадратна виражено виділяє напрямки осей, трикутна — помітно слабше, але не усуває ефект повністю.</p>
+          <p><em class="acc">Чому це виправдано:</em> дискретизація необхідна для чисельного розрахунку, а порівняння двох ґраток з різною симетрією є прямим способом оцінити, наскільки результат є артефактом дискретизації. Якщо якісний висновок (наприклад, характер коарсенінгу) зберігається на обох ґратках, він з великою ймовірністю не є наслідком геометрії.</p>
+
+          <h3><span class="num">4.</span>Безрозмірні одиниці</h3>
+          <p>У моделі <span class="formula-inline" data-tex="I=1"></span> і <span class="formula-inline" data-tex="U_0=1"></span>. Тому результати показують універсальну поведінку, а не конкретні значення для певної речовини.</p>
+          <p><em class="acc">Чому це виправдано:</em> безрозмірна форма дозволяє вивчати загальну динаміку без прив'язки до конкретного матеріалу. Реальний масштаб часу та енергії можна відновити окремо через <span class="formula-inline" data-tex="I"></span> і <span class="formula-inline" data-tex="U_0"></span>: <span class="formula-inline" data-tex="t_{\mathrm{phys}}=\tau\sqrt{I/U_0}"></span>.</p>
+
+          <h3><span class="num">5.</span>Термостат</h3>
+          <p>Ланжевенівський термостат дає канонічний ансамбль, але тертя й шум — це ефективний опис резервуара, і <span class="formula-inline" data-tex="\gamma"></span> впливає на кінетику: на швидкість встановлення рівноваги та анігіляції дефектів. Демонстраційне масштабування швидкостей канонічного ансамблю не дає.</p>
+          <p><em class="acc">Чому це виправдано:</em> рівноважні величини від <span class="formula-inline" data-tex="\gamma"></span> не залежать, а для кінетики його можна змінювати й порівнювати.</p>
+
+          <h3><span class="num">6.</span>S — міра безладу, а не ентропія</h3>
+          <p>Величина <span class="formula-inline" data-tex="S"></span> у моделі — це не повна термодинамічна ентропія, а конфігураційна міра розупорядкованості різниць кутів між сусідами.</p>
+          <p><em class="acc">Чому це виправдано:</em> саме різниці кутів визначають локальні дефекти та межі доменів, тому така ентропія корисна для аналізу структурної еволюції.</p>
+
+          <h3><span class="num">7.</span>Вільна енергія окремо не обчислюється</h3>
+          <p>У поточній реалізації аналізуються <span class="formula-inline" data-tex="E"></span>, <span class="formula-inline" data-tex="K"></span>, <span class="formula-inline" data-tex="U"></span>, параметр порядку, ефективна ентропія і розмір області. Вільна енергія <span class="formula-inline" data-tex="F=E-TS"></span> або <span class="formula-inline" data-tex="F=U-TS"></span> не є окремою спостережуваною величиною.</p>
+          <p><em class="acc">Чому це виправдано:</em> головна мета цієї моделі — не побудова рівноважного термодинамічного потенціалу, а візуалізація кінетики впорядкування та доменної структури. За потреби можна додати ефективну вільну енергію, але її треба трактувати саме як ефективну величину, побудовану на конфігураційній ентропії.</p>
+
+          <h3><span class="num">8.</span>Поріг межі області задається параметром ε</h3>
+          <p>Визначення межі домену залежить від вибраного порогу <span class="formula-inline" data-tex="\varepsilon"></span>. Якщо поріг занадто малий, модель бачитиме багато дрібних флуктуацій як межі; якщо занадто великий — може пропускати реальні межі.</p>
+          <p><em class="acc">Чому це виправдано:</em> у навчальній моделі межа домену визначається прозорим локальним критерієм за різницею кутів. Це дає просту кількісну оцінку доменної структури без складних алгоритмів сегментації.</p>
+
+          <h3><span class="num">9.</span>Домени — порогова зв'язність</h3>
+          <p>Розмір зерна <span class="formula-inline" data-tex="L"></span> рахується за зв'язністю під порогом <span class="formula-inline" data-tex="\varepsilon"></span> і сам по собі не гарантує впорядкованості домену; при великому <span class="formula-inline" data-tex="\varepsilon"></span> поле перколює. Його слід перевіряти при кількох <span class="formula-inline" data-tex="\varepsilon"></span> (розділ viii.4). «Зерно» тут — область орієнтаційної когерентності, а не кристалічне зерно з трансляційним порядком, а «полікристал» — приготований доменний стан, а не результат зародкоутворення.</p>
+
+          <h3><span class="num">10.</span>Одиночний прогін — це ще не результат</h3>
+          <p>Графіки під час рампи показують процес, а не рівновагу. Для статистично переконливих висновків варто:</p>
+          <ul class="bullet-list">
+            <li>у вільній еволюції перевірити збіжність енергії при <span class="formula-inline" data-tex="dt=0.02"></span>, <span class="formula-inline" data-tex="0.01"></span>, <span class="formula-inline" data-tex="0.005"></span>;</li>
+            <li>рівноважні величини вимірювати в режимі сталої температури з ланжевенівським термостатом після термалізації;</li>
+            <li>повторювати дослід при кількох <span class="formula-inline" data-tex="N"></span> і з різними зернами (seed), наводячи середнє й розкид;</li>
+            <li>за орієнтир переходу БКТ на квадратній ґратці брати <span class="formula-inline" data-tex="T\approx 0.45"></span> і порівнювати рівноважну густину дефектів по різні боки від нього; сама густина дефектів ілюструє механізм переходу, але не визначає його температуру.</li>
+          </ul>
+
+          <div class="callout">Отже, модель фізично коректна як спрощена 2D нематична модель ротаторів. Її сила — у наочному дослідженні енергії, порядку, ентропії та доменного укрупнення; її обмеження — у спрощеній геометрії, локальній взаємодії та ефективному характері термостатування й ентропії.</div>
+        </section>
+      <section id="sec-refs">
+        <h2><span class="roman">xii.</span>Джерела</h2>
+        <p class="muted">Усі джерела — з відкритим доступом: повні тексти доступні у PDF або на сайті.</p>
+        <ol class="ref-list">
+          <li>DoITPoMS, University of Cambridge, <em>Liquid Crystals: Order and Disorder — Molecular Orientation</em>, TLP Library II, розділ 3.2 (Engineering LibreTexts). <a href="https://eng.libretexts.org/Bookshelves/Materials_Science/TLP_Library_II/Chapter_3/3.2%3A_Order_and_Disorder_-_Molecular_Orientation" target="_blank" rel="noopener">eng.libretexts.org</a>
+            <span class="why">Навчальний матеріал Кембриджського університету: витягнуті молекули прагнуть вишикуватися вздовж спільного напрямку — директора; орієнтаційний порядок вимірює параметр Q = (3⟨cos²θ⟩ − 1)/2, рівний 1 для повного порядку і 0 для ізотропної рідини. → розділи i, viii. Формула з P₂ описує тривимірний нематичний порядок; ця модель з плоскими ротаторами рахує інший параметр, Q = |⟨e^{2iφ}⟩|, тож джерело пояснює саме поняття, а не обчислювану величину.</span></li>
+          <li>X. Leoncini, A. D. Verga, S. Ruffo, <em>Hamiltonian dynamics and the phase transition of the XY model</em> (1998). <a href="https://arxiv.org/abs/cond-mat/9808019" target="_blank" rel="noopener">arXiv:cond-mat/9808019</a>
+            <span class="why">Плоскі ротатори на квадратній ґратці, до гамільтоніана яких додано кінетичну енергію, — як у цій моделі (§II). Вихоровість означено в рівн. (2.6); повна енергія, намагніченість і густина вихорів залежно від температури — рис. 1–3; результати мікроканонічної динаміки збігаються з канонічним Монте-Карло. → розділи iv, v, viii. Відмінність: у статті звичайна XY-взаємодія 1 − cos Δθ з J = 1, а тут sin²Δφ = ½(1 − cos 2Δφ), тобто XY-модель для подвоєного кута з J = ½; температури зі статті слід множити на ½, а заряди дефектів тут півцілі. Не відтворено: температурних залежностей з рис. 1–3 модель автоматично не будує — лише показує ті самі величини в одному прогоні.</span></li>
+          <li>M. Cerruti-Sola, C. Clementi, M. Pettini, <em>Hamiltonian dynamics and geometry of phase transitions in classical XY models</em> (2000). <a href="https://arxiv.org/abs/cond-mat/0002144" target="_blank" rel="noopener">arXiv:cond-mat/0002144</a>
+            <span class="why">Гамільтонова динаміка плоских ротаторів на квадратній ґратці (§II, гамільтоніан — с. 3); температура визначається як середня кінетична енергія на ступінь вільності, T = (2/N)⟨K⟩ (с. 4), — та сама формула, що й тут для ротатора з одним кутом; теплоємність залежно від температури — рис. 4, с. 25. → розділи iv, vi. Відмінність та сама: XY-модель з J = 1 проти ефективного J = ½ тут; показників Ляпунова й геометричних характеристик зі статті ця модель не рахує.</span></li>
+          <li>R. Kenna, <em>The XY model and the Berezinskii–Kosterlitz–Thouless phase transition</em> (2005). <a href="https://arxiv.org/abs/cond-mat/0512356" target="_blank" rel="noopener">arXiv:cond-mat/0512356</a>
+            <span class="why">Огляд двовимірної XY-моделі (§2): неперервна симетрія в двох вимірах не порушується, але за низьких температур кореляції спадають степенево — квазідалекий порядок; його руйнує розв’язування пар вихор–антивихор у переході Березинського–Костерліца–Таулесса. Модель застосовують, зокрема, до рідкокристалічних систем. → розділи i, xi. Критичне β_c J ≈ 1,1199 з огляду дає для цієї моделі (J = ½, квадратна ґратка) орієнтир T_BKT ≈ 0,45, а не 0,89. Не відтворено: логарифмічних поправок до скейлінгу й кореляційних функцій модель не рахує.</span></li>
+          <li>G. Delfino, Y. Diouane, N. Lamsen, <em>Absence of nematic quasi-long-range order in two-dimensional liquid crystals with three director components</em>, J. Phys. A <b>54</b>, 03LT01 (2021). <a href="https://arxiv.org/abs/2005.06307" target="_blank" rel="noopener">arXiv:2005.06307</a>
+            <span class="why">Анотація та вступ (с. 1): для нематика з плоскими осями відповідність RP¹ ∼ O(2) дає перехід Березинського–Костерліца–Таулесса, як у XY-моделі, тоді як для осей у просторі квазідалекого порядку немає. Пояснює, чому плоска нематична взаємодія поводиться як XY-модель із подвоєним кутом. → розділи i, iv. Не відтворено: ренормгрупового аналізу статті; використано лише сам факт відповідності плоского нематика XY-моделі.</span></li>
+        </ol>
+      </section>
+
+
+      </article>
+    </div>
+  </div><!-- /page-docs -->
+
+</div>
+
+<script src="../js/rotator-video.js"></script>
+<script src="../js/models/model-2_2-rotators-2d.js"></script>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

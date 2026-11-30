@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Глосарій · Віртуальна лабораторія</title>
+<meta name="description" content="Глосарій віртуальної лабораторії з термодинаміки і кінетики: короткі визначення термінів фазових переходів, методів моделювання, мікроструктури й дифузії з посиланнями на моделі.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Глосарій · Віртуальна лабораторія">
+<meta property="og:description" content="Короткі визначення термінів фазових переходів, методів моделювання, мікроструктури й дифузії з посиланнями на моделі.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/glossary.html">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/about.css">
+<link rel="stylesheet" href="css/glossary.css?v=20261122c">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="navbar-brand">
+      <span class="mark"></span>
+      <span class="brand-text">Кафедра фізики <span class="brand-dot">·</span> <span class="brand-sub">моделювання</span></span>
+    </a>
+    <div class="navbar-meta">
+      <a class="navbar-uni" href="https://cdu.edu.ua" target="_blank" rel="noopener"
+         title="Черкаський національний університет імені Богдана Хмельницького">
+        <img class="uni-logo" src="img/chnu-logo.jpg" alt="Герб ЧНУ імені Богдана Хмельницького"
+             onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'uni-mono',textContent:'ЧНУ'}))">
+        <span class="uni-text">
+          <b>ЧНУ ім. Б. Хмельницького</b>
+          <span>Черкаський національний університет</span>
+        </span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<div class="about-back">
+  <a href="index.html">← На головну</a>
+</div>
+
+<header class="about-hero">
+  <p class="about-eyebrow">Глосарій</p>
+  <h1>Слова, якими<br><em>говорять моделі.</em></h1>
+  <p class="about-lede">
+    Короткі визначення термінів, що трапляються в документації моделей: від фазових переходів
+    і методів Монте-Карло до росту зерен і дифузії. Біля кожного терміна — формула, якщо вона
+    допомагає, пов'язані поняття і моделі, де його можна побачити в дії.
+  </p>
+</header>
+
+<main class="gl-body">
+  <div class="gl-tools" id="glTools">
+    <div class="gl-search">
+      <svg class="gl-search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input type="search" id="glSearch" placeholder="Знайти термін — українською або англійською" autocomplete="off" aria-label="Пошук термінів">
+    </div>
+    <div class="gl-cats" id="glCats" role="tablist" aria-label="Розділи глосарію"></div>
+    <nav class="gl-letters" id="glLetters" aria-label="Абетковий покажчик"></nav>
+  </div>
+
+  <p class="gl-count" id="glCount"></p>
+  <div class="gl-list" id="glList"></div>
+  <p class="gl-empty" id="glEmpty" hidden>Нічого не знайдено. Спробуйте інше слово або розділ «Усі».</p>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      © 2026 · Прудіус Є. О., Гусак А. М. · ЧНУ ім. Б. Хмельницького · Версія 0.1<br>
+      Матеріали доступні за ліцензією <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.uk" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a>
+    </div>
+    <div class="links">
+      <a href="about.html">Про проект</a>
+      <a href="index.html#models">Моделі</a>
+      <a href="https://github.com/YevheniiPrudius/physics-lab-chnu" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <div class="footer-counter">
+      <a href="https://info.flagcounter.com/rNDL" target="_blank" rel="noopener" title="Статистика відвідувань"><img src="https://s05.flagcounter.com/count/rNDL/bg_F5F5F7/txt_1D1D1F/border_D2D2D7/columns_3/maxflags_12/viewers_0/labels_1/pageviews_1/flags_0/percent_0/" alt="Лічильник відвідувань Flag Counter"></a>
+      <span>Відвідувачі сайту за країнами</span>
+    </div>
+  </div>
+</footer>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="js/glossary.js?v=20261122b"></script>
+<script src="js/glossary-figs.js?v=20261122b"></script>
+<script src="js/glossary-page.js?v=20261122c"></script>
+</body>
+</html>

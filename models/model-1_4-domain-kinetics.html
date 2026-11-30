@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кінетика доменної структури · лабораторія</title>
+<!-- meta:start -->
+<meta name="description" content="Ріст і укрупнення доменів після загартування: як закони збереження задають швидкість росту.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Кінетика доменної структури · лабораторія">
+<meta property="og:description" content="Ріст і укрупнення доменів після загартування: як закони збереження задають швидкість росту.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/models/model-1_4-domain-kinetics.html">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/models/model-1_4-domain-kinetics.css">
+</head>
+<body>
+<div class="app">
+
+<nav class="top-nav">
+  <a class="home-link" href="../index.html" aria-label="Повернутися на головну сторінку">← На головну</a>
+  <div class="top-nav-tabs" aria-label="Перемикання сторінок моделі">
+    <button id="tab-sim" class="active" data-page="sim"><span class="nav-title">Симуляція</span></button>
+    <button id="tab-docs" data-page="docs"><span class="nav-title">Документація</span></button>
+  </div>
+</nav>
+
+<div class="page active" id="page-sim">
+
+<header>
+  <div class="title-block">
+    <h1>Кінетика доменної структури · <em>ріст і укрупнення доменів після загартування</em></h1>
+    <p class="subtitle">ІНТЕРАКТИВНА ЛАБОРАТОРІЯ · ҐРАТКИ ГЛАУБЕРА І КАВАСАКІ · ПОЛЯ АЛЛЕНА–КАНА І КАНА–ХІЛЛІАРДА · ℓ ~ t<sup>1/2</sup> І t<sup>1/3</sup> · ДИНАМІЧНИЙ СКЕЙЛІНГ · АНАЛІЗ ХЮЗА</p>
+  </div>
+  <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusLabel">PAUSE</span></div>
+</header>
+
+<div class="panels">
+
+  <div class="panel spin-panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">i.</span><span id="latTitle">доменна структура</span> <span id="latSub" style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;"></span></div>
+      <div class="panel-header-right">
+        <div class="view-toggle" id="mainToggle">
+          <button data-view="config" class="active">Конфігурація</button>
+          <button data-view="walls">Межі доменів</button>
+        </div>
+        <div class="walk-legend" id="mainLegend"></div>
+        <button class="icon-btn" id="pngMainBtn">↓ PNG</button>
+      </div>
+    </div>
+    <canvas class="spin-canvas" id="mainCanvas" style="height:560px;"></canvas>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">ii.</span>керування</div></div>
+      <div class="panel-body">
+        <div class="button-row">
+          <button class="primary" id="startBtn">▶ Старт</button>
+          <button id="pauseBtn">‖ Пауза</button>
+          <button class="danger" id="resetBtn">↻ Скинути</button>
+          <button id="csvBtn">↓ CSV</button>
+        </div>
+                <div class="select-group" style="margin-top:14px;"><label>Сценарій</label><div id="scenMount"></div></div>
+
+        <div class="controls-grid" style="margin-top:18px;">
+          <div>
+            <div class="select-group"><label>Динаміка</label><div id="dynMount"></div></div>
+            <div class="select-group"><label>Початок</label><div id="icMount"></div></div>
+            <div class="slider-block" id="blk_L">
+              <div class="slider-label"><span class="name" data-info="L">L · сітка L×L</span><span class="value" id="L_val">300</span></div>
+              <input type="range" id="L_slider" min="64" max="512" step="2" value="300">
+            </div>
+            <div class="slider-block" id="blk_T">
+              <div class="slider-label"><span class="name" data-info="T"><span class="greek">T</span> · температура, J/k<sub>B</sub></span><span class="value" id="T_val">1.00</span></div>
+              <input type="range" id="T_slider" min="0" max="2.2" step="0.01" value="1">
+            </div>
+            <div class="slider-block" id="blk_m0">
+              <div class="slider-label"><span class="name" data-info="m0"><span class="greek">m</span><sub>0</sub> · початкова асиметрія</span><span class="value" id="m0_val">0.00</span></div>
+              <input type="range" id="m0_slider" min="-0.6" max="0.6" step="0.01" value="0">
+            </div>
+            <div class="slider-block" id="blk_R0">
+              <div class="slider-label"><span class="name" data-info="R0"><span class="greek">R</span><sub>0</sub> · радіус краплі, частка L</span><span class="value" id="R0_val">0.25</span></div>
+              <input type="range" id="R0_slider" min="0.08" max="0.4" step="0.01" value="0.25">
+            </div>
+          </div>
+          <div>
+            <div class="slider-block" id="blk_h">
+              <div class="slider-label"><span class="name" data-info="h"><span class="greek">h</span> · крок сітки поля</span><span class="value" id="h_val">1.00</span></div>
+              <input type="range" id="h_slider" min="0.25" max="1" step="0.25" value="1">
+            </div>
+            <div class="slider-block" id="blk_dt">
+              <div class="slider-label"><span class="name" data-info="dt">Δ<span class="greek">t</span> · крок часу поля</span><span class="value" id="dt_val">0.10</span></div>
+              <input type="range" id="dt_slider" min="0.01" max="0.9" step="0.01" value="0.1">
+            </div>
+          </div>
+        </div>
+        <div class="time-controls">
+          <div class="slider-block" id="blk_speed">
+            <div class="slider-label"><span class="name" data-info="speed">швидкість часу</span><span class="value" id="speed_val">0.3×</span></div>
+            <input type="range" id="speed_slider" min="0" max="6" step="1" value="1" data-lo="0.15×" data-hi="8×">
+          </div>
+        </div>
+        <div class="progress-line" id="progressLine">—</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iii.</span>спостереження</div></div>
+      <div class="panel-body">
+        <div class="stat-grid" id="statGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">iv.</span><span id="growTitle">закон росту</span></div>
+        <div class="panel-header-right"><button class="icon-btn" id="pngGrowBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="graph-canvas" id="growGraph" style="height:310px;"></canvas>
+      <div class="legend graph-legend" id="growLegend"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">v.</span><span id="huseTitle">аналіз Хюза</span></div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="huseToggle"><button data-view="raw" class="active">ℓ</button><button data-view="shift">ℓ − ℓ₀</button></div>
+          <button class="icon-btn" id="pngHuseBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="huseGraph" style="height:310px;"></canvas>
+      <div class="legend graph-legend" id="huseLegend"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><div class="panel-title"><span class="num">vi.</span>показник росту · підсумок</div></div>
+    <div class="panel-body" style="padding:14px 18px 6px;">
+      <table class="check-table">
+        <thead id="fitHead"></thead>
+        <tbody id="fitBody"><tr><td colspan="5">—</td></tr></tbody>
+      </table>
+    </div>
+    <div class="panel-body" style="padding:6px 18px 14px;font-size:11.5px;color:var(--text-mute);line-height:1.6;" id="fitCaption"></div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">vii.</span><span id="cTitle">кореляції</span></div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="cToggle"><button data-view="raw" class="active">C(r)</button><button data-view="scaled">C(r/ℓ<sub>C</sub>)</button></div>
+          <button class="icon-btn" id="pngCBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="cGraph" style="height:300px;"></canvas>
+      <div class="legend graph-legend" id="cLegend"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">viii.</span><span id="sTitle">структурний фактор</span></div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="sToggle"><button data-view="raw" class="active">S(k)</button><button data-view="scaled">S/ℓ<sup>2</sup> від kℓ</button></div>
+          <button class="icon-btn" id="pngSBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="sGraph" style="height:300px;"></canvas>
+      <div class="legend graph-legend" id="sLegend"></div>
+    </div>
+  </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">ix.</span><span id="morphTitle">морфологія</span></div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="morphToggle">
+            <button data-view="Nd" class="active">N<sub>d</sub>(t)</button>
+            <button data-view="A">A(t)</button>
+            <button data-view="F">енергія</button>
+          </div>
+          <button class="icon-btn" id="pngMorphBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="morphGraph" style="height:300px;"></canvas>
+      <div class="legend graph-legend" id="morphLegend"></div>
+      <div class="panel-body" style="padding:8px 18px 12px;font-size:11.5px;color:var(--text-mute);line-height:1.6;" id="morphCaption"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">x.</span>перевірки</div></div>
+      <div class="panel-body" style="padding:14px 18px 6px;">
+        <table class="check-table">
+          <thead><tr><th>перевірка</th><th>виміряно</th><th>теорія</th><th>зміст</th></tr></thead>
+          <tbody id="checkBody"><tr><td colspan="4">—</td></tr></tbody>
+        </table>
+      </div>
+      <div class="panel-body" style="padding:6px 18px 14px;font-size:11.5px;color:var(--text-mute);line-height:1.6;" id="checkCaption"></div>
+    </div>
+
+</div>
+</div>
+
+<div class="page" id="page-docs">
+  <div class="docs-layout">
+    <aside class="docs-toc">
+      <div class="docs-toc-title">Зміст</div>
+      <ul class="docs-toc-list" id="docsTocList">
+        <li><a href="#sec-intro"><span class="roman">i.</span>Що відбувається</a></li>
+        <li><a href="#sec-classes"><span class="roman">ii.</span>Закони збереження</a></li>
+        <li><a href="#sec-ac"><span class="roman">iii.</span>Рух межі: Аллен–Кан</a></li>
+        <li><a href="#sec-ls"><span class="roman">iv.</span>Дифузія: Ліфшиць–Сльозов</a></li>
+        <li><a href="#sec-lat"><span class="roman">v.</span>Ґраткові моделі</a></li>
+        <li><a href="#sec-field"><span class="roman">vi.</span>Польові моделі</a></li>
+        <li><a href="#sec-scal"><span class="roman">vii.</span>Динамічний скейлінг</a></li>
+        <li><a href="#sec-len"><span class="roman">viii.</span>Три міри довжини</a></li>
+        <li><a href="#sec-fit"><span class="roman">ix.</span>Показник і Хюз</a></li>
+        <li><a href="#sec-exp"><span class="roman">x.</span>Досліди</a></li>
+        <li><a href="#sec-params"><span class="roman">xi.</span>Параметри</a></li>
+        <li><a href="#sec-limits"><span class="roman">xii.</span>Обмеження</a></li>
+        <li><a href="#sec-refs"><span class="roman">xiii.</span>Джерела</a></li>
+      </ul>
+    </aside>
+
+    <article class="docs-content">
+      <h1>Кінетика доменної структури · <em>ріст і укрупнення доменів</em></h1>
+      <p class="lede">Після різкого охолодження нижче температури переходу система не потрапляє в рівновагу одразу: вона розбивається на дрібні домени двох фаз, а межі між ними несуть надлишкову енергію. Щоб її зменшити, структура грубішає: малі домени зникають, межі випрямляються, а характерний розмір доменів ℓ росте степенево, ℓ(t) ~ t<sup>n</sup>. На пізніх стадіях конфігурації в різні моменти статистично подібні з точністю до масштабу — це динамічний скейлінг. Для скалярного параметра порядку в чистій твердій системі показник n визначають не деталі взаємодії, а закон збереження. Якщо параметр порядку може змінюватися локально, як намагніченість магнетика, межі рухаються під дією кривини і n = 1/2. Якщо він зберігається, як склад сплаву, речовину треба переносити дифузією між доменами, і ріст сповільнюється до n = 1/3. Модель порівнює чотири динаміки — дві ґраткові й дві польові — і вимірює показник чотирма різними способами.</p>
+
+      <section id="sec-intro">
+        <h2><span class="roman">i.</span>Що відбувається після загартування</h2>
+        <p>У моделі 1.2 видно, що нижче T<sub>c</sub> рівноважний стан — одна фаза з намагніченістю ±m₀. Але з хаотичного старту система не знає, яку фазу обрати: у різних місцях випадково перемагають різні знаки, і виникають домени. Кожна межа коштує енергії σ на одиницю довжини, тому повна надлишкова енергія пропорційна загальній довжині меж. Система зменшує її, укрупнюючи домени, — це і є <em class="acc">коарсенінг</em> (укрупнення).</p>
+        <p>Процес має три стадії:</p>
+        <ul class="bullet-list">
+          <li><b>Утворення доменів.</b> Флуктуації локально вибирають знак; для поля — нестійкі моди φ ≈ 0 експоненційно ростуть. У двовимірній ґратці Глаубера вже за кілька MCS великомасштабна структура стає схожою на критичну перколяцію: від того, чи перетинає зразок кластер одного знаку, залежить, чи система згодом застигне в смузі.</li>
+          <li><b>Скейлінгове укрупнення.</b> Існує єдиний масштаб ℓ(t) ~ t<sup>n</sup>, і структура самоподібна.</li>
+          <li><b>Насичення.</b> Коли ℓ порівнянна з L, лишається кілька доменів (або смуга), і скінченний розмір обриває ріст.</li>
+        </ul>
+      </section>
+
+      <section id="sec-classes">
+        <h2><span class="roman">ii.</span>Закони збереження визначають показник</h2>
+        <p>Ключове питання: чи зберігається параметр порядку. Ці два класи в теорії коарсенінгу називають модель A і модель B:</p>
+        <table class="params">
+          <thead><tr><th>клас</th><th>що зберігається</th><th>приклад</th><th>механізм</th><th>n</th></tr></thead>
+          <tbody>
+            <tr><td>модель A</td><td>нічого</td><td>магнетик, упорядкування сплаву за типом «порядок–безлад»</td><td>рух меж під дією кривини</td><td>1/2</td></tr>
+            <tr><td>модель B</td><td>m (склад)</td><td>розшарування сплаву A–B</td><td>дифузія речовини між доменами</td><td>1/3</td></tr>
+          </tbody>
+        </table>
+        <p>У магнетику спін може перевернутися сам, тому Глаубер і Аллен–Кан — модель A. У сплаві атом A не може перетворитися на B, він лише міняється місцями з сусідом, тож Кавасакі і Кан–Хілліард — модель B. Детальніше про розшарування — у темі 08 лабораторії.</p>
+      </section>
+
+      <section id="sec-ac">
+        <h2><span class="roman">iii.</span>Неконсервативна динаміка: закон Аллена–Кана</h2>
+        <p>Для моделі A межа рухається зі швидкістю, пропорційною її кривині κ, у бік центру кривини — це рівняння Аллена–Кана для руху межі:</p>
+        <div class="formula-block" data-tex="v_n = -\Gamma\,\kappa"><span class="formula-fallback">vₙ = −Γ·κ</span></div>
+        <p>Це закон для тонкої межі (радіус кривини значно більший за ширину стінки √2). Для рівняння Гінзбурга–Ландау в прийнятих одиницях Γ = 1. Кругла крапля радіуса R має κ = 1/R, тому</p>
+        <div class="formula-block" data-tex="\frac{dR}{dt} = -\frac{1}{R}\;\Longrightarrow\; R^2(t) = R_0^2 - 2t,\qquad A(t) = A_0 - 2\pi t"><span class="formula-fallback">dR/dt = −1/R ⇒ R² = R₀² − 2t, A(t) = A₀ − 2πt</span></div>
+        <p>Площа краплі спадає <em class="acc">лінійно</em> з універсальною швидкістю 2π, яка не залежить від R₀. Це асимптотичний закон і контрольний тест схеми (панель ix, вигляд «A(t)», і таблиця перевірок): при Δt → 0 відношення виміряної швидкості до −2π має прямувати до 1, з поправками порядку (ширина стінки)/R. Для лабіринту доменів розмірний аналіз дає dℓ/dt ~ 1/ℓ, тобто</p>
+        <div class="formula-block" data-tex="\ell(t) \sim t^{1/2}"><span class="formula-fallback">ℓ(t) ~ t^(1/2)</span></div>
+        <p class="muted">Швидкість межі не залежить від поверхневого натягу σ: σ входить і в рушійну силу, і в тертя, і скорочується. Саме на цьому наголосили Аллен і Кан на противагу раніше пропонованим формулам.</p>
+      </section>
+
+      <section id="sec-ls">
+        <h2><span class="roman">iv.</span>Консервативна динаміка: механізм Ліфшиця–Сльозова</h2>
+        <p>Коли склад зберігається, межа не може просто зсунутися — речовина має продифундувати. Біля межі з кривиною κ хімічний потенціал зсунутий на μ ~ σκ (умова Гіббса–Томсона). Тому малі домени «розчиняються», а великі ростуть, і потік речовини між ними j ~ ∇μ ~ σ/ℓ². Швидкість межі v ~ j, отже</p>
+        <div class="formula-block" data-tex="\frac{d\ell}{dt} \sim \frac{1}{\ell^2}\;\Longrightarrow\;\ell(t)\sim t^{1/3}"><span class="formula-fallback">dℓ/dt ~ 1/ℓ² ⇒ ℓ ~ t^(1/3)</span></div>
+        <p>Для ґратки Кавасакі на ранніх стадіях ефективний показник помітно менший за 1/3. Причин дві. Перша — поверхнева дифузія: при малих масштабах атоми переносяться переважно вздовж меж, і ріст іде як t<sup>1/4</sup>; на великих масштабах її внесок зникає. Друга — затравочна довжина ℓ₀: степеневий ріст починається не з нуля, а з доменів скінченного розміру, тож ℓ(t) = ℓ₀ + A·t<sup>n</sup>, і логарифмічний нахил ln ℓ від ln t на скінченних часах менший за n. Якщо ще й рахувати довжину з конфігурації з тепловим шумом, ранні оцінки показника виходять 0.15–0.25 замість 1/3. Обидві поправки враховано у вимірюванні (розділ ix).</p>
+        <p>Для одинокої краплі в пересиченій матриці теорія Ліфшиця–Сльозова–Вагнера дає критичний радіус R<sub>c</sub>: менші краплі розчиняються, більші ростуть. Тому мала крапля в досліді з Каном–Хілліардом зникає, хоча склад зберігається точно.</p>
+      </section>
+
+      <section id="sec-lat">
+        <h2><span class="roman">v.</span>Ґраткові моделі (кінетичний Ізінг)</h2>
+        <p>Енергія та сама, що в моделі 1.2: 𝓗 = −J Σ sᵢsⱼ, J = k<sub>B</sub> = 1.</p>
+        <h3><span class="num">1.</span>Глаубер</h3>
+        <div class="formula-block" data-tex="w(s_i\to -s_i) = \frac{1}{1 + e^{\Delta E_i/k_BT}},\qquad \Delta E_i = 2 s_i \sum_{j\in nn(i)} s_j"><span class="formula-fallback">w = 1/(1 + e^(ΔE/k_BT)),  ΔE = 2sᵢΣsⱼ</span></div>
+        <h3><span class="num">2.</span>Кавасакі</h3>
+        <p>Обирається випадковий вузол i і випадковий сусід j; якщо sᵢ ≠ sⱼ, пропонується обмін. Зміна енергії:</p>
+        <div class="formula-block" data-tex="\Delta E = 2s_i h_i + 2s_j h_j + 4J,\qquad h_i = \sum_{k\in nn(i)} s_k"><span class="formula-fallback">ΔE = 2sᵢhᵢ + 2sⱼhⱼ + 4J</span></div>
+        <p>Доданок +4J компенсує те, що зв'язок i–j входить в обидві суми, хоча сам він не змінюється. Прийняття — за Метрополісом, min(1, e<sup>−ΔE/k<sub>B</sub>T</sup>). Сума Σsᵢ зберігається точно.</p>
+        <p>На пізніх стадіях майже всі такі спроби холості: сусіди однакові або обмін відхилено. Тому розрахунок іде <em class="acc">алгоритмом n-кратного шляху</em> (Bortz–Kalos–Lebowitz). Зв'язки з протилежними спінами розкладено за дев'ятьма класами ΔE = −12J…+20J. Кожна подія — уже прийнятий обмін: клас обирається з імовірністю, пропорційною n<sub>q</sub>w<sub>q</sub>, зв'язок — рівноймовірно в класі, а час до події експоненційний:</p>
+        <div class="formula-block" data-tex="w_q = \tfrac12\min\bigl(1, e^{-\Delta E_q/k_BT}\bigr),\qquad \langle\Delta t\rangle = \Bigl(\sum_q n_q w_q\Bigr)^{-1}\ \text{MCS}"><span class="formula-fallback">w_q = ½·min(1, e^(−ΔE_q/T)), ⟨Δt⟩ = 1/Σ n_q w_q MCS</span></div>
+        <p>Множник ½ — частота, з якою звичайний алгоритм пробує кожен зв'язок за MCS. Отже, це та сама марковська динаміка з тими самими частотами переходів, лише без відхилених спроб. Розрахунок у 1.6 раза швидший при T = 1.8 і втричі — при T = 1.36. Перевірено: рівноважна енергія і ℓ(t), усереднена за кількома прогонами, збігаються зі звичайним алгоритмом у межах статистичної похибки.</p>
+        <p>Час вимірюється в MCS: N спроб на крок. Температура має бути помітно нижчою за T<sub>c</sub> = 2.269, щоб домени були чіткими, але не нульовою. При T = 0 на квадратній ґратці приблизно третина прогонів Глаубера (≈ 0.315 при L → ∞) застигає у смугах, решта доходить до основного стану. При малих T &gt; 0 (до ≈ 0.2T<sub>c</sub>) смуга теж утворюється, але потім зникає за час порядку L³e<sup>4J/k<sub>B</sub>T</sup>. Динаміка Кавасакі при T = 0 застрягає завжди, а при низьких T практично заморожена.</p>
+      </section>
+
+      <section id="sec-field">
+        <h2><span class="roman">vi.</span>Польові моделі (теорія Гінзбурга–Ландау)</h2>
+        <p>Замість спінів — неперервне поле φ(x, t), усереднений спін у малій комірці. Вільна енергія:</p>
+        <div class="formula-block" data-tex="F[\varphi] = \int\Bigl[\tfrac12|\nabla\varphi|^2 + \tfrac14\bigl(1-\varphi^2\bigr)^2\Bigr]d^2x"><span class="formula-fallback">F[φ] = ∫[½|∇φ|² + ¼(1 − φ²)²] d²x</span></div>
+        <p>Мінімуми φ = ±1 — дві фази. Плоска межа має профіль φ = tanh(x/√2) і натяг σ = 2√2/3.</p>
+        <div class="formula-block" data-tex="\text{Аллен–Кан (A):}\quad \frac{\partial\varphi}{\partial t} = -\frac{\delta F}{\delta\varphi} = \nabla^2\varphi + \varphi - \varphi^3"><span class="formula-fallback">∂φ/∂t = ∇²φ + φ − φ³</span></div>
+        <div class="formula-block" data-tex="\text{Кан–Хілліард (B):}\quad \frac{\partial\varphi}{\partial t} = \nabla^2\frac{\delta F}{\delta\varphi} = \nabla^2\bigl(\varphi^3 - \varphi - \nabla^2\varphi\bigr)"><span class="formula-fallback">∂φ/∂t = ∇²(φ³ − φ − ∇²φ)</span></div>
+        <p>Обидва рівняння — градієнтні потоки, тому F(t) монотонно спадає (функціонал Ляпунова). Для дискретної за часом схеми це автоматично не гарантовано, тому кількість кроків, на яких F зросла, рахується в таблиці перевірок; у тестах при Δt ≤ 0.9 для Аллена–Кана і Δt = 0.5 для Кана–Хілліарда зростань не було. Рівняння детерміновані, що відповідає T = 0 у зведених одиницях.</p>
+        <h3><span class="num">1.</span>Числова схема</h3>
+        <p>Фур'є-спектральний метод: поле зберігається на сітці L × L з кроком h, похідні беруться в просторі Фур'є. Перетворення Фур'є — швидке (ШПФ) змішаної основи, тож L може бути будь-яким парним числом: для 2<sup>k</sup> — звичайне радикс-2, для розмірів із великим простим множником (наприклад, 298 = 2·149) — алгоритм Блюстейна. Розміри зі степенем двійки або малими множниками (256, 300, 320, 384) рахуються найшвидше. Лапласіан — спектральний, −∇² → |k|² = k<sub>x</sub>² + k<sub>y</sub>², тож похідні точні для всіх гармонік сітки. Градієнтний доданок F рахується тим самим |k|² за теоремою Парсеваля, і F узгоджений зі схемою. Лінійні члени беруться неявно, нелінійність f'(φ) = φ³ − φ — явно:</p>
+        <div class="formula-block" data-tex="\text{AC:}\;(1 + \Delta t\,|k|^2)\,\hat\varphi^{n+1} = \hat\varphi^{n} - \Delta t\,\widehat{f'}^{\,n}"><span class="formula-fallback">AC: (1 + Δt·|k|²)φ̂ⁿ⁺¹ = φ̂ⁿ − Δt·f̂'ⁿ</span></div>
+        <div class="formula-block" data-tex="\text{CH:}\;(1 + a\Delta t\,|k|^2 + \Delta t\,|k|^4)\,\hat\varphi^{n+1} = (1 + a\Delta t\,|k|^2)\,\hat\varphi^{n} - \Delta t\,|k|^2\,\widehat{f'}^{\,n},\quad a = 2"><span class="formula-fallback">CH: (1 + aΔt|k|² + Δt|k|⁴)φ̂ⁿ⁺¹ = (1 + aΔt|k|²)φ̂ⁿ − Δt|k|²f̂'ⁿ, a = 2</span></div>
+        <p>Для Кана–Хілліарда це <em class="acc">лінійно стабілізована схема</em>: частина нелінійності 2φ береться неявно, і схема стійка за будь-якого Δt, тож можна брати Δt ≈ 0.5. Для Аллена–Кана таку стабілізацію свідомо <em>не</em> застосовано. Вона уповільнює повільну динаміку меж приблизно в (1 + 2Δt) разів: у тесті з Δt = 0.4 крапля стискалася лише з 48 % правильної швидкості. Коли стабілізовану схему для Аллена–Кана застосовують, беруть дуже малий крок (Δt ~ 10⁻⁴), і цей ефект непомітний. Без стабілізації схема стійка при Δt &lt; 1: при Δt = 1 множник для однорідних фаз ±1 дорівнює 1 − 2Δt = −1, тобто це межа лінійної стійкості. Тому повзунок Δt обмежено значенням 0.9.</p>
+        <p>Похибка першого порядку по Δt. Тест краплі Аллена–Кана, відношення виміряної швидкості стискання до −2π:</p>
+        <table class="params">
+          <thead><tr><th>h</th><th>Δt</th><th>dA/dt ÷ (−2π)</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>0.1</td><td>0.963</td></tr>
+            <tr><td>1</td><td>0.05</td><td>0.981</td></tr>
+            <tr><td>0.5</td><td>0.1</td><td>0.967</td></tr>
+            <tr><td>0.5</td><td>0.05</td><td>0.986</td></tr>
+            <tr><td>0.5</td><td>0.025</td><td>0.996</td></tr>
+            <tr><td>1</td><td>0.5</td><td>0.834</td></tr>
+            <tr><td>1</td><td>0.9</td><td>0.736</td></tr>
+          </tbody>
+        </table>
+        <p>Великий крок лишається стійким, але сповільнює межі: при Δt = 0.5 крапля стискається лише з 83 % правильної швидкості, при 0.9 — з 74 %. Тому для кількісних тестів руху межі варто брати Δt ≤ 0.1, а великий крок — лише щоб швидше побачити якісну картину.</p>
+        <p class="muted">Із п'ятиточковим скінченно-різницевим лапласіаном при h = 1, Δt = 0.1 виходило 0.906: на грубій сітці межа «чіплялася» за вузли. Спектральний лапласіан цю похибку прибрав, і тепер точність визначає лише Δt.</p>
+      </section>
+
+      <section id="sec-scal">
+        <h2><span class="roman">vii.</span>Динамічний скейлінг</h2>
+        <p>Центральна гіпотеза теорії коарсенінгу: на пізніх стадіях структура самоподібна, і вся залежність від часу входить через один масштаб ℓ(t):</p>
+        <div class="formula-block" data-tex="C(r,t) = f\!\left(\frac{r}{\ell(t)}\right),\qquad S(k,t) = \ell(t)^d\, g\bigl(k\,\ell(t)\bigr),\quad d = 2"><span class="formula-fallback">C(r,t) = f(r/ℓ), S(k,t) = ℓ^d g(kℓ)</span></div>
+        <p>Перевірка: у вигляді «скейлінг» (панелі vii і viii) криві різних моментів часу мають лягти на одну. Для різких меж на масштабах ℓ ≫ k<sup>−1</sup> ≫ ширини стінки виконується <em class="acc">закон Порода</em>:</p>
+        <div class="formula-block" data-tex="S(k) \propto \frac{1}{\ell}\,k^{-(d+1)} = \frac{1}{\ell}\,k^{-3}"><span class="formula-fallback">S(k) ∝ k^−3/ℓ</span></div>
+        <p>Хвіст k<sup>−3</sup> — наслідок того, що межі різкі; його нахил на kℓ<sub>S</sub> ∈ [4, 12] виміряно в таблиці перевірок. Для консервативної динаміки додатково S(k → 0) → 0 (∝ k⁴), бо флуктуації великого масштабу пригнічені збереженням. Тоді S(k) має пік, а не максимум у нулі.</p>
+      </section>
+
+      <section id="sec-len">
+        <h2><span class="roman">viii.</span>Чотири незалежні міри довжини</h2>
+        <p>Якщо скейлінг справджується, будь-яка розумна міра довжини пропорційна ℓ(t), тож усі дають той самий показник. Розбіжність між ними — ознака, що скейлінговий режим ще не встановився.</p>
+        <h3><span class="num">1.</span>ℓ<sub>I</sub> — з густини меж</h3>
+        <div class="formula-block" data-tex="\ell_I = \frac{2J}{e(t) - u(T)}\;(\text{ґратка}),\qquad \ell_I = \frac{h}{\rho_{\text{меж}}}\;(\text{поле})"><span class="formula-fallback">ℓ_I = 2J/(e − u(T)) або h/ρ</span></div>
+        <p>Для ґратки від енергії віднімається точна рівноважна енергія Онзагера u(T): вона включає теплові розірвані зв'язки всередині доменів, тож різниця відповідає лише межам. Для поля ρ — частка зв'язків сітки, на яких φ змінює знак.</p>
+        <h3><span class="num">2.</span>ℓ<sub>C</sub> — з кореляційної функції</h3>
+        <p>C(r) обчислюється через FFT (теорема Вінера–Хінчина) і усереднюється по колах. Оскільки середнє m віднімається, це зв'язана кореляція G(r) = ⟨s(x)s(x+r)⟩ − m², нормована на G(0). ℓ<sub>C</sub> — відстань, де C спадає до половини доменного плато. Для ґратки плато</p>
+        <div class="formula-block" data-tex="C_{\text{плато}} \simeq \frac{m_0(T)^2 - m^2}{1 - m^2}"><span class="formula-fallback">C_плато ≈ (m₀(T)² − m²)/(1 − m²)</span></div>
+        <p>де m₀(T) — спонтанна намагніченість за Янгом (усередині домену спіни теж флуктуюють), m — поточна середня намагніченість. При m ≈ 0 плато дорівнює m₀(T)². Коли m → m₀ (система стала однофазною), плато зникає, і ℓ<sub>C</sub> не визначається. Перший нуль C(r) не використано: він дуже шумний.</p>
+        <h3><span class="num">3.</span>ℓ<sub>S</sub> — зі структурного фактора</h3>
+        <div class="formula-block" data-tex="\ell_S = \frac{\pi}{\langle k\rangle},\qquad \langle k\rangle = \frac{\int_0^{\pi/2h} k\,\bar S(k)\,dk}{\int_0^{\pi/2h}\bar S(k)\,dk}"><span class="formula-fallback">ℓ_S = π/⟨k⟩, ⟨k⟩ = ∫k·S̄ dk / ∫S̄ dk</span></div>
+        <p>S̄(k) — сферично усереднений структурний фактор з відніманням плаского теплового фону 1 − m₀². Це наближення: теплові флуктуації просторово корельовані, особливо поблизу T<sub>c</sub>. Міра dk (а не d²k) важлива. З d²k хвіст Порода дає ∫k·k<sup>−3</sup>·k dk — логарифмічну розбіжність, і показник систематично занижується: у тестах 0.31 замість ≈ 0.45.</p>
+        <h3><span class="num">4.</span>ℓ<sub>d</sub> — відстань між межами</h3>
+        <p>Спершу з конфігурації прибирається тепловий шум: кожен вузол отримує знак більшості серед себе і чотирьох найближчих сусідів, як у Majumder і Das (для поля — знак φ). Цей фільтр прибирає поодинокі перевернуті спіни, але майже не згладжує саму доменну структуру; ширший фільтр 3 × 3 на ранніх стадіях помітно завищував би ℓ<sub>d</sub> і занижував кількість доменів. Потім уздовж кожного рядка й стовпця вимірюються відстані між сусідніми межами, і ℓ<sub>d</sub> — їхнє середнє, тобто перший момент розподілу довжин доменів:</p>
+        <div class="formula-block" data-tex="\ell_d = \int \ell\,P(\ell)\,d\ell"><span class="formula-fallback">ℓ_d = ∫ℓ·P(ℓ) dℓ</span></div>
+        <p>Для смуги шириною w ця міра дає саме w, для лабіринту — приблизно вдвічі більше за ℓ<sub>I</sub>. Без прибирання шуму поодинокі перевернуті спіни всередині доменів дробили б відрізки, і ℓ<sub>d</sub> була б заниженою.</p>
+      </section>
+
+      <section id="sec-fit">
+        <h2><span class="roman">ix.</span>Вимірювання показника і аналіз Хюза</h2>
+        <p>Вимірювання беруться в моменти t<sub>k</sub> ≈ t₀·1.15<sup>k</sup>, рівномірно в log t, тому пізні часи не домінують у фіті. Моменти округлюються до реальних кроків динаміки (цілі MCS для ґратки, кратні Δt для поля), повтори відкидаються. Так кожна точка — окрема конфігурація з точним часом. Вікно фіту — від t = 10 до першого моменту, коли відповідна довжина перевищує L/8. Обрізання йде за часом, а не за окремими точками, бо відбір флуктуючих значень зміщує нахил.</p>
+        <p class="muted">Межа t ≥ 10 не гарантує, що перехідна стадія вже скінчилась (особливо для Кана–Хілларда). Однаковий поріг L/8 для чотирьох по-різному нормованих довжин дає їм різні вікна. Тому збіг числа з 1/2 чи 1/3 сам по собі не доводить, що вимірювання зроблено в режимі скейлінгу: потрібно дивитися ще й на колапс C(r/ℓ) і на панель Хюза.</p>
+        <h3><span class="num">1.</span>Один прогін і його розкид</h3>
+        <p>Показник вимірюється за одним загартуванням. Для малої системи він має розкид близько ±0.05 між прогонами з різними випадковими стартами. Тому окреме число варто порівнювати з теорією разом із колапсом C(r/ℓ) і панеллю Хюза, а для точнішої оцінки — повторити дослід кілька разів кнопкою «Скинути» і порівняти результати. Зерно генератора кожного прогону записується в CSV, тож будь-який прогін можна відтворити.</p>
+        <h3><span class="num">2.</span>Фіт із затравочною довжиною</h3>
+        <p>Крім прямого фіту ln ℓ = ln A + n·ln t, у кожному вікні підбирається функція з трьома параметрами:</p>
+        <div class="formula-block" data-tex="\ell(t) = \ell_0 + A\,t^{\,n}"><span class="formula-fallback">ℓ(t) = ℓ₀ + A·tⁿ</span></div>
+        <p>Тут ℓ₀ — затравочна довжина, розмір доменів на початку степеневого росту. Для кожного n параметри ℓ₀ і A знаходяться лінійним МНК, а n — за мінімумом відхилень у ln ℓ. Обмеження: A &gt; 0 і 0 ≤ ℓ₀ &lt; 0.95·min ℓ — від'ємна «затравочна довжина» не має фізичного змісту і лише підганяла б шум. Перевірка на кількох прогонах: для Глаубера (T = 1, L = 256) ℓ₀ ≈ 0, і обидва фіти дають для ℓ<sub>I</sub> ≈ 0.47. Для Аллена–Кана перехідна стадія довша, і фіт з ℓ₀ піднімає показник ℓ<sub>I</sub> з ≈ 0.43 до ≈ 0.5. Для Кавасакі (T = 1.8) на 10⁴–10⁵ MCS прямий фіт дає 0.18–0.19, а фіт з ℓ₀ — 0.27–0.28: значна частина «аномалії» — саме затравочна довжина. Довжина ℓ<sub>d</sub> приблизно вдвічі більша за ℓ<sub>I</sub>, тож межу L/8 досягає раніше, і її вікно коротше.</p>
+        <h3><span class="num">3.</span>Аналіз Хюза</h3>
+        <p>Ефективний показник на скінченних часах зазвичай менший за асимптотичний. Поправки до скейлінгу (скінченна ширина меж, дискретність ґратки, поверхнева дифузія для Кавасакі) мають відносний порядок 1/ℓ:</p>
+        <div class="formula-block" data-tex="n_{\text{eff}}(t) = \frac{d\ln\ell}{d\ln t} \approx n - \frac{c}{\ell(t)}"><span class="formula-fallback">n_eff = d ln ℓ / d ln t ≈ n − c/ℓ</span></div>
+        <p>Локальний нахил рахується МНК у ковзному вікні з 7 точок. Лінійна екстраполяція n<sub>eff</sub> до 1/ℓ → 0 (панель v) дає асимптотичне n як <em>перетин</em> прямої з віссю. Цей прийом запропонував Д. Хюз для розшарування з динамікою Кавасакі, де прямий фіт давав «аномальні» показники 0.17–0.25. Метод припускає, що поправки справді мають вигляд c/ℓ, тож на короткому прогоні екстраполяція може бути ненадійною.</p>
+        <p>У вигляді «ℓ − ℓ₀» спершу віднімається затравочна довжина з фіту ℓ₀ + A·t<sup>n</sup>. Тоді для ℓ′ = ℓ − ℓ<sub>s</sub></p>
+        <div class="formula-block" data-tex="n_{\text{eff}} = \frac{d\ln \ell'}{d\ln t} = n\Bigl(1 - \frac{\ell_0 - \ell_s}{\ell'}\Bigr)"><span class="formula-fallback">n_eff = n(1 − (ℓ₀ − ℓ_s)/ℓ′)</span></div>
+        <p>і при ℓ<sub>s</sub> = ℓ₀ локальний нахил стає сталим. Якщо точки в цьому вигляді лежать горизонтально, поправки до скейлінгу справді малі, а відхилення в звичайному вигляді давала затравочна довжина.</p>
+        <h3><span class="num">4.</span>Похибки</h3>
+        <p>Для прямого фіту і екстраполяції Хюза показується регресійна похибка (для Хюза — похибка перетину, а не нахилу) з позначкою *. Вона занижена: сусідні точки і локальні нахили обчислені за вікнами, що перекриваються, тож сильно корельовані. Для фіту ℓ₀ + A·t<sup>n</sup> регресійної похибки немає. Реальний розкид показника краще оцінювати повторними прогонами.</p>
+      </section>
+
+      <section id="sec-exp">
+        <h2><span class="roman">x.</span>Досліди</h2>
+        <p>Кожен дослід — готовий сценарій у списку «Сценарій»; після нього параметри можна змінювати.</p>
+        <ul class="bullet-list">
+          <li><b>Глаубер · ріст доменів.</b> Чотири міри довжини мають дати 1/2. У вигляді «C(r/ℓ<sub>C</sub>)» пізні знімки лягають на одну криву, ранні — ні.</li>
+          <li><b>Кавасакі · розшарування.</b> Порівняйте прямий фіт, фіт з ℓ₀ і обидва вигляди аналізу Хюза. Чим довше триває прогін, тим ближче показник до 1/3.</li>
+          <li><b>Кавасакі · краплі меншості.</b> m₀ = 0.4: фаза меншості утворює окремі краплі, великі ростуть за рахунок малих — дозрівання Оствальда. Для Глаубера при тому самому m₀ фаза більшості просто захоплює зразок.</li>
+          <li><b>Аллен–Кан · лабіринт</b> і <b>Кан–Хілліард · спінодальний розпад.</b> Континуальні аналоги ґраток: показники 1/2 і 1/3, F(t) монотонно спадає, для Кана–Хілліарда середнє φ зберігається.</li>
+          <li><b>Аллен–Кан · крапля.</b> Площа спадає лінійно з нахилом, близьким до −2π. Зменште Δt — відношення в таблиці перевірок наблизиться до 1 (таблиця в розділі vi.1).</li>
+          <li><b>Кан–Хілліард · мала крапля.</b> Склад (сірий пунктир) зберігається точно, а крапля радіуса ≈ 5 розчиняється: вона менша за критичний радіус, і речовина переходить у матрицю, пересичуючи її (φ матриці падає з 1 до ≈ 0.96). Велика крапля (R₀ = 0.25) лише округлюється.</li>
+          <li><b>Глаубер · смуга при T = 0.</b> Плоскі межі нерухомі — механізм застигання. При T ≈ 1 межі блукають.</li>
+          <li><b>Роль температури.</b> Глаубер при T = 0.5, 1.5, 2.1: наближення до T<sub>c</sub> збільшує теплові флуктуації меж і подовжує перехід до скейлінгу.</li>
+        </ul>
+      </section>
+
+      <section id="sec-params">
+        <h2><span class="roman">xi.</span>Параметри</h2>
+        <table class="params">
+          <thead><tr><th>параметр</th><th>діапазон</th><th>зміст</th></tr></thead>
+          <tbody>
+            <tr><td>L</td><td>64 – 512, крок 2</td><td>Вузлів уздовж сторони, будь-яке парне число (ШПФ змішаної основи). Фізичний розмір — L·h.</td></tr>
+            <tr><td>T</td><td>0 – 2.2</td><td>Температура ґраткових моделей, J/k<sub>B</sub>.</td></tr>
+            <tr><td>m₀</td><td>−0.6 – 0.6</td><td>Середнє стартової конфігурації (асиметрія фаз).</td></tr>
+            <tr><td>R₀</td><td>0.08 – 0.4</td><td>Радіус краплі як частка L.</td></tr>
+            <tr><td>h</td><td>0.25 – 1</td><td>Крок сітки поля в одиницях довжини φ⁴-теорії (ширина стінки √2).</td></tr>
+            <tr><td>Δt</td><td>0.01 – 0.9</td><td>Крок часу польових рівнянь.</td></tr>
+                      </tbody>
+        </table>
+        <p class="muted">Після «Старт» фізичні параметри, сценарій, динаміка і початковий стан заблоковані; розблоковує їх лише «Скинути». Швидкість часу і перемикачі виглядів доступні завжди. Обмеження тривалості немає: прогін іде, доки не натиснуто «Пауза», а сам зупиняється, лише коли система наситилась (ℓ<sub>C</sub> &gt; L/4, лишилась одна фаза або ріст зупинився — система застигла в смугах: лишилось до восьми областей, і за останню чверть часу ℓ<sub>I</sub> зросла менш ніж на 5 %) чи зникла крапля — тоді спливає вікно з поясненням.</p>
+      </section>
+
+      <section id="sec-limits">
+        <h2><span class="roman">xii.</span>Обмеження</h2>
+        <ul class="bullet-list">
+          <li><b>Двовимірність.</b> У 3D показники ті самі (1/2 і 1/3), але морфологія інша (модель 1.3).</li>
+          <li><b>Немає гідродинаміки.</b> У рідинних сумішах потік речовини прискорює коарсенінг (модель H: ℓ ~ t, t<sup>2/3</sup>). Тут лише дифузія.</li>
+          <li><b>Немає дефектів і пружності.</b> У реальних магнетиках і сплавах межі закріплюються на домішках, а пружні напруження змінюють форму доменів. Коарсенінг там сповільнюється аж до логарифмічного.</li>
+          <li><b>Анізотропія ґратки.</b> На квадратній ґратці при низьких T межі воліють іти вздовж осей. Звідси квадратні краплі Глаубера і застигання в смугах при T = 0.</li>
+          <li><b>Скінченний розмір і час.</b> Вікно скейлінгу обмежене зверху L/8, знизу — перехідною стадією. Тому для надійного n потрібні фіт із затравочною довжиною, аналіз Хюза і повторні прогони. Для Кавасакі в браузері досяжні 10⁵–10⁶ MCS, а показник 1/3 у прямому фіті з'являється на довших часах.</li>
+          <li><b>Стала рухливість.</b> У рівнянні Кана–Хілліарда рухливість стала, тож речовина переноситься через об'єм. Якщо рухливість залежить від складу, наприклад 1 − φ², переважає дифузія вздовж меж і ріст сповільнюється до t<sup>1/4</sup>.</li>
+          <li><b>Сильна асиметрія.</b> При великому |m₀| неконсервативна система швидко переходить в одну фазу без тривалого режиму ℓ ~ t<sup>1/2</sup>. ℓ<sub>C</sub> тоді перестає бути визначеною.</li>
+        </ul>
+      </section>
+
+      <section id="sec-refs">
+        <h2><span class="roman">xiii.</span>Джерела</h2>
+        <p class="muted">Усі джерела — з відкритим доступом: повні тексти доступні у PDF.</p>
+        <ol class="ref-list">
+          <li>A. J. Bray, <em>Theory of phase ordering kinetics</em>, Adv. Phys. <b>43</b>, 357 (1994). <a href="https://arxiv.org/pdf/cond-mat/9501089" target="_blank" rel="noopener">arXiv:cond-mat/9501089</a>
+            <span class="why">Основний огляд теорії коарсенінгу. §2.1 (с. 5) — гіпотеза динамічного скейлінгу для C(r, t) і S(k, t); §2.3 (с. 7) — рівняння Аллена–Кана, рух межі зі швидкістю, пропорційною кривині, і закон t<sup>1/2</sup>; §2.4 (с. 9) — консервативне поле, рівняння Кана–Хілліарда; §2.5–2.6 (с. 11) — закони росту й теорія Ліфшиця–Сльозова–Вагнера, t<sup>1/3</sup>; §3.3 (с. 20) — закон Порода S(k) ∝ k<sup>−(d+1)</sup>. → розділи i–iv, vi, vii.</span></li>
+          <li>L. F. Cugliandolo, <em>Coarsening phenomena</em>, C. R. Physique <b>16</b>, 257 (2015). <a href="https://comptes-rendus.academie-sciences.fr/physique/articles/10.1016/j.crhy.2015.02.005/" target="_blank" rel="noopener">comptes-rendus.academie-sciences.fr</a> · <a href="https://arxiv.org/pdf/1412.0855" target="_blank" rel="noopener">arXiv:1412.0855</a>
+            <span class="why">Короткий сучасний вступ до кінетики впорядкування. Розд. 3 (с. 259–260) — два класи динаміки, неконсервативна і консервативна, ґраткові моделі й польові рівняння; розд. 4 (с. 260–261) — динамічний скейлінг, z = 2 для неконсервативної динаміки, t<sup>1/3</sup> для консервативної і t<sup>1/4</sup> від поверхневої дифузії на малих масштабах; розд. 5 (с. 261–262) — близькість до критичної перколяції на ранній стадії, застигання в смугах при T = 0, повільне зникнення смуги в неперервній моделі, повне застрягання динаміки Кавасакі при T = 0. → розділи i, ii, iv, vii, x.</span></li>
+          <li>S. Majumder, S. K. Das, <em>Domain coarsening in two dimensions: conserved dynamics and finite-size scaling</em>, Phys. Rev. E <b>81</b>, 050102(R) (2010). <a href="https://arxiv.org/pdf/1001.3985" target="_blank" rel="noopener">arXiv:1001.3985</a>
+            <span class="why">Монте-Карло з динамікою Кавасакі для 2D-моделі Ізінга складу 50:50 — та сама ґратка й склад, що в цій моделі; температура в статті нижча, T = 0.6T<sub>c</sub> ≈ 1.36 (у сценарії моделі T = 1.8 ≈ 0.79T<sub>c</sub>). Тепловий шум прибирається правилом більшості; скейлінг C(r/ℓ) і скінченний розмір (рис. 2–3); миттєвий показник проти 1/ℓ′, де ℓ′ = ℓ − ℓ<sub>s</sub>, з перетином 1/3 (рис. 4, рівн. 10) — варіант аналізу Хюза з урахуванням затравочної довжини. Показник 0.334 ± 0.004. → розділи iv, v, ix, xii.</span></li>
+          <li>S. Majumder, S. K. Das, <em>Diffusive domain coarsening: early time dynamics and finite-size effects</em>, Phys. Rev. E <b>84</b>, 021110 (2011). <a href="https://arxiv.org/pdf/1101.4524" target="_blank" rel="noopener">arXiv:1101.4524</a>
+            <span class="why">Динаміка Кавасакі у 2D і 3D, у 2D при T = 0.85T<sub>c</sub> — близько до сценарію моделі. §II.A: правило більшості за вузлом і чотирма сусідами проти теплового шуму (рис. 1), три еквівалентні міри довжини — розподіл довжин доменів, нуль C(r), перший момент S(k) (рівн. 10–13, рис. 3), скейлінг C і S та закон Порода S ∝ k<sup>−(d+1)</sup> (рис. 2). Пояснено, чому ранні роботи отримували «аномальні» показники 0.15–0.25: тепловий шум і затравочна довжина ℓ(t₀), а не повільний вихід на 1/3. → розділи iv, viii, ix.</span></li>
+          <li>V. Spirin, P. L. Krapivsky, S. Redner, <em>Freezing in Ising ferromagnets</em>, Phys. Rev. E <b>65</b>, 016119 (2002). <a href="https://arxiv.org/pdf/cond-mat/0105037" target="_blank" rel="noopener">arXiv:cond-mat/0105037</a>
+            <span class="why">Загартування до T = 0 з динамікою Глаубера: у 2D на квадратній ґратці система застигає в смугастому стані з імовірністю ≈ 0.315 (екстраполяція до L → ∞, рис. 2) і доходить до основного стану в решті випадків. Розд. IV: при малих T &gt; 0 (приблизно до 0.2T<sub>c</sub>) релаксація двостадійна, смуга зникає за час ~ L³e<sup>4J/k<sub>B</sub>T</sup> (рис. 17). → розділи v, x, xii.</span></li>
+          <li>J. Kim, S. Lee, Y. Choi, S.-M. Lee, D. Jeong, <em>Basic principles and practical applications of the Cahn–Hilliard equation</em>, Math. Probl. Eng. <b>2016</b>, 9532608 (2016). <a href="https://doi.org/10.1155/2016/9532608" target="_blank" rel="noopener">doi:10.1155/2016/9532608</a>
+            <span class="why">Огляд рівняння Кана–Хілліарда. §1, рівн. (1)–(2): вільна енергія з потенціалом ¼(φ² − 1)², хімічний потенціал μ = δE/δφ і виведення рівняння із закону збереження; рухливість, що залежить від φ. §2: спінодальний розпад і укрупнення — при φ̄ = 0 лабіринт, при φ̄ = −0.4 краплі (рис. 2). → розділи vi, x.</span></li>
+          <li>S. Yoon, D. Jeong, C. Lee, H. Kim, S. Kim, H. G. Lee, J. Kim, <em>Fourier-spectral method for the phase-field equations</em>, Mathematics <b>8</b>, 1385 (2020). <a href="https://www.mdpi.com/2227-7390/8/8/1385" target="_blank" rel="noopener">mdpi.com/2227-7390/8/8/1385</a>
+            <span class="why">Фур'є-спектральний метод із кодом MATLAB. §2: лінійно стабілізована схема (Айр) — для Аллена–Кана рівн. (12)–(14), для Кана–Хілліарда рівн. (16)–(18); остання збігається зі схемою цієї моделі при a = 2. §3.1–3.2: рух межі за кривиною, укрупнення і монотонне спадання вільної енергії (рис. 6–11). → розділ vi.1.</span></li>
+        </ol>
+      </section>
+    </article>
+  </div>
+</div>
+
+</div>
+<script src="../js/models/model-1_4-domain-kinetics.js"></script>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

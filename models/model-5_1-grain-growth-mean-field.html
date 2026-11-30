@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ріст зерен: Хіллерт і Гусак–Ту · лабораторія</title>
+<!-- meta:start -->
+<meta name="description" content="Теорії Хіллерта і Гусака–Ту у 2D і 3D: кінетика й розподіл розмірів.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Ріст зерен: Хіллерт і Гусак–Ту · лабораторія">
+<meta property="og:description" content="Теорії Хіллерта і Гусака–Ту у 2D і 3D: кінетика й розподіл розмірів.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/models/model-5_1-grain-growth-mean-field.html">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/models/model-5_1-grain-growth-mean-field.css">
+
+</head>
+<body>
+<div class="app">
+
+<nav class="top-nav">
+  <a class="home-link" href="../index.html" aria-label="Повернутися на головну сторінку">← На головну</a>
+  <div class="top-nav-tabs" aria-label="Перемикання сторінок моделі">
+    <button id="tab-sim" class="active" data-page="sim"><span class="nav-title">Симуляція</span></button>
+    <button id="tab-docs" data-page="docs"><span class="nav-title">Документація</span></button>
+  </div>
+</nav>
+
+<div class="page active" id="page-sim">
+
+<header>
+  <div class="title-block">
+    <h1>Ріст зерен: <em>середнє поле</em></h1>
+    <p class="subtitle">ІНТЕРАКТИВНА ЛАБОРАТОРІЯ · ТЕОРІЯ ХІЛЛЕРТА (1965) · ТЕОРІЯ ГУСАКА–ТУ (2003) · 2D І 3D · РОЗПОДІЛ РОЗМІРІВ · КІНЕТИКА СЕРЕДНЬОГО РОЗМІРУ</p>
+  </div>
+  <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusLabel">PAUSE</span></div>
+</header>
+
+<div class="panels">
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">i.</span>розподіл розмірів <span class="sub" id="histSub">· гістограма і теорія</span></div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="histToggle">
+            <button data-view="cr" class="active">R/R<sub>cr</sub></button>
+            <button data-view="mean">R/⟨R⟩</button>
+          </div>
+          <button class="icon-btn" id="pngHistBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas hist-canvas" id="histGraph"></canvas>
+      <div class="caption" id="histCaption"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">ii.</span>рух у нормованому просторі <span class="sub">· du²/dτ від u = R/R<sub>cr</sub></span></div>
+        <div class="panel-header-right"><button class="icon-btn" id="pngRateBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="graph-canvas hist-canvas" id="rateGraph"></canvas>
+      <div class="caption" id="rateCaption"></div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iii.</span>керування</div></div>
+      <div class="panel-body">
+        <div class="button-row">
+          <button class="primary" id="startBtn">▶ Старт</button>
+          <button id="pauseBtn">‖ Пауза</button>
+          <button class="danger" id="resetBtn">↻ Скинути</button>
+          <button id="csvBtn">↓ CSV</button>
+        </div>
+        <div class="select-group" style="margin-top:14px;"><label>Сценарій</label><div id="scenMount"></div></div>
+        <div class="select-group"><label>Теорія</label><div id="modelMount"></div></div>
+        <div class="select-group" style="margin-top:0"><label>Вимірність</label><div id="dimMount"></div></div>
+        <div class="select-group" style="margin-top:0"><label>Початок</label><div id="initMount"></div></div>
+        <div class="controls-grid" style="margin-top:16px;">
+          <div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="N">N₀ · початкова кількість зерен</span><span class="value" id="N_val">—</span></div>
+              <input type="range" id="N_slider" min="0" max="7" step="1" value="3">
+            </div>
+          </div>
+          <div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="speed">швидкість часу</span><span class="value" id="speed_val">1×</span></div>
+              <input type="range" id="speed_slider" min="0" max="6" step="1" value="3">
+            </div>
+          </div>
+        </div>
+        <div class="progress-line" id="progressLine">—</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iv.</span>спостереження</div></div>
+      <div class="panel-body">
+        <div class="stat-grid">
+          <div class="stat accent"><div class="label" data-info="st_t"><span class="sym">t</span>час, R₀²/Mσ</div><div class="value" id="st_t">0</div></div>
+          <div class="stat accent"><div class="label" data-info="st_N"><span class="sym">N</span>зерен лишилось</div><div class="value" id="st_N">—</div></div>
+          <div class="stat"><div class="label" data-info="st_rc"><span class="sym">R</span><sub>cr</sub> / R<sub>cr</sub>(0)</div><div class="value sm" id="st_rc">—</div></div>
+          <div class="stat"><div class="label" data-info="st_mean">⟨R⟩/R<sub>cr</sub> · теорія</div><div class="value sm" id="st_mean">—</div></div>
+          <div class="stat"><div class="label" data-info="st_max">R<sub>max</sub>/R<sub>cr</sub> · теорія</div><div class="value sm" id="st_max">—</div></div>
+          <div class="stat"><div class="label" data-info="st_slope">dR<sub>cr</sub>²/dt · теорія</div><div class="value sm" id="st_slope">—</div></div>
+          <div class="stat exact"><div class="label" data-info="st_L1">відхилення від теорії, L₁</div><div class="value sm" id="st_L1">—</div></div>
+          <div class="stat"><div class="label" data-info="st_gamma"><span class="sym">γ</span> (Хіллерт, ф. 18)</div><div class="value sm" id="st_gamma">—</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">v.</span>кінетика <span class="sub">· середній розмір</span></div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="kinToggle">
+            <button data-view="r2" class="active">R<sub>cr</sub>²(t)</button>
+            <button data-view="rate">dR<sub>cr</sub>²/dt</button>
+            <button data-view="n">N(t)</button>
+          </div>
+          <button class="icon-btn" id="pngKinBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="kinGraph" style="height:320px;"></canvas>
+      <div class="caption" id="kinCaption"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">vi.</span>траєкторії зерен <span class="sub">· u = R/R<sub>cr</sub> від τ = ln(R<sub>cr</sub>²/R<sub>cr0</sub>²)</span></div>
+        <div class="panel-header-right"><button class="icon-btn" id="pngTrajBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="graph-canvas" id="trajGraph" style="height:320px;"></canvas>
+      <div class="caption" id="trajCaption"></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="page" id="page-docs">
+  <div class="docs-layout">
+    <aside class="docs-toc">
+      <div class="docs-toc-title">Зміст</div>
+      <ul class="docs-toc-list" id="docsTocList">
+        <li><a href="#sec-intro"><span class="roman">i.</span>Нормальний ріст зерен</a></li>
+        <li><a href="#sec-hill"><span class="roman">ii.</span>Модель Хіллерта</a></li>
+        <li><a href="#sec-steady"><span class="roman">iii.</span>Стаціонарний стан</a></li>
+        <li><a href="#sec-gt"><span class="roman">iv.</span>Модель Гусака–Ту</a></li>
+        <li><a href="#sec-cmp"><span class="roman">v.</span>Порівняння двох теорій</a></li>
+        <li><a href="#sec-num"><span class="roman">vi.</span>Як рахує модель</a></li>
+        <li><a href="#sec-exp"><span class="roman">vii.</span>Досліди</a></li>
+        <li><a href="#sec-params"><span class="roman">viii.</span>Параметри</a></li>
+        <li><a href="#sec-limits"><span class="roman">ix.</span>Обмеження</a></li>
+        <li><a href="#sec-refs"><span class="roman">x.</span>Джерела</a></li>
+      </ul>
+    </aside>
+
+    <article class="docs-content">
+      <h1>Ріст зерен: <em>середнє поле</em></h1>
+      <p class="lede">Полікристал зменшує сумарну енергію меж: викривлена межа рухається до свого центра кривини, тож великі зерна поглинають дрібні, середній розмір росте, а кількість зерен падає. Середньопольовий підхід відкидає геометрію мережі: кожне зерно описується лише своїм розміром, а все оточення замінюється ефективним середовищем із критичним радіусом — зерна, менші за нього, стискаються, більші ростуть. Модель рахує два різні варіанти такого наближення у двох і трьох вимірах і порівнює їх: кінетику росту середнього розміру й стаціонарний розподіл зерен за обезрозміреними радіусами. Як швидко ансамбль виходить на цей розподіл і чи виходить на нього взагалі, залежить від хвоста початкового розподілу — модель показує і це. Пряме моделювання самих меж, без усереднення, — модель 5.2.</p>
+
+      <section id="sec-intro">
+        <h2><span class="roman">i.</span>Нормальний ріст зерен</h2>
+        <p>Рушійна сила росту зерен в однофазному матеріалі — енергія меж. Межа рухається до центру своєї кривини зі швидкістю, пропорційною тиску, який створює кривина (Хіллерт, ф. 3):</p>
+        <div class="formula-block" data-tex="v = M\,\Delta P = M\sigma\Bigl(\frac{1}{\rho_1}+\frac{1}{\rho_2}\Bigr)"><span class="formula-fallback">v = MΔP = Mσ(1/ρ₁ + 1/ρ₂)</span></div>
+        <p>Тут M — рухливість межі, σ — її енергія на одиницю площі, ρ₁, ρ₂ — головні радіуси кривини. Сума розмірів зерен (площ у 2D, об'ємів у 3D) стала, тож ріст одних зерен означає зникнення інших. При <em class="acc">нормальному</em> рості розподіл розмірів зберігає форму, а середній розмір росте за параболічним законом R̄² − R̄₀² = Aσt. При <em class="acc">аномальному</em> рості кілька зерен швидко з'їдають решту.</p>
+        <p>Розмір зерна задаємо радіусом R круга (2D) або кулі (3D) тієї самої площі чи об'єму. Одиниці моделі: Mσ = 1, початковий R<sub>cr</sub> ≈ 1, час — у одиницях R₀²/Mσ.</p>
+      </section>
+
+      <section id="sec-hill">
+        <h2><span class="roman">ii.</span>Модель Хіллерта</h2>
+        <p>Хіллерт (1965) переносить на ріст зерен метод Ліфшиця–Сльозова для коалесценції. Середня по всіх зернах розміру R кривина замінюється найпростішим виразом, що додатний для великих зерен і від'ємний для малих (ф. 5–6):</p>
+        <div class="formula-block" data-tex="\frac{dR}{dt} = \alpha M\sigma\Bigl(\frac{1}{R_{cr}} - \frac{1}{R}\Bigr)"><span class="formula-fallback">dR/dt = αMσ(1/R_cr − 1/R)</span></div>
+        <p>Критичний радіус R<sub>cr</sub> — розмір, який не росте і не зменшується. Він визначається умовою сталості суми розмірів:</p>
+        <div class="formula-block" data-tex="\text{2D: }\;\sum R\,\frac{dR}{dt}=0\;\Rightarrow\;R_{cr}=\langle R\rangle,\qquad \text{3D: }\;\sum R^2\,\frac{dR}{dt}=0\;\Rightarrow\;R_{cr}=\frac{\langle R^2\rangle}{\langle R\rangle}"><span class="formula-fallback">2D: R_cr = ⟨R⟩; 3D: R_cr = ⟨R²⟩/⟨R⟩</span></div>
+        <p>Безрозмірна стала α оцінюється з геометрії. У 2D точний результат фон Неймана–Маллінза dA/dt = (π/3)Mσ(n − 6) у змінній R дає dR/dt = (Mσ/R)(n/6 − 1) (ф. 8); порівняння з формулою Хіллерта означає n = 6 + 6α(R/R<sub>cr</sub> − 1). Зерно, що зникає, має не менше трьох сусідів (n = 3 при R = 0), звідки α = ½ (ф. 9–11). У 3D тетраедричне зерно перед зникненням дає α ≈ 1. Модель бере саме ці значення.</p>
+        <p class="muted">Закон фон Неймана–Маллінза — класичний результат для 2D-мережі, де межі рухаються за кривиною і сходяться під кутами 120°; на ньому побудовані оцінка α тут і пряме моделювання Беенаккера (1988). Гусак і Ту (2003, додаток A) ставлять під сумнів його точність на прикладі тристороннього зерна. Питання не вважаємо закритим: модель 5.2 перевіряє закон прямим моделюванням меж, а в середньому полі він використовується лише для оцінки сталої α.</p>
+        <p>У змінній s = R² рівняння не має особливості при R → 0: ds/dt = 2αMσ(R/R<sub>cr</sub> − 1). Зерно зникає, щойно s стає ≤ 0.</p>
+      </section>
+
+      <section id="sec-steady">
+        <h2><span class="roman">iii.</span>Стаціонарний стан</h2>
+        <p>У відносному розмірі u = R/R<sub>cr</sub> і «часі» τ = ln R<sub>cr</sub>² рівняння зводиться до (ф. 12–18):</p>
+        <div class="formula-block" data-tex="\frac{du^2}{d\tau} = \gamma\,(u-1) - u^2,\qquad \gamma = 2\alpha M\sigma\,\frac{dt}{dR_{cr}^2}"><span class="formula-fallback">du²/dτ = γ(u − 1) − u², γ = 2αMσ dt/dR_cr²</span></div>
+        <p>Якщо γ &lt; 4, усі зерна зменшуються відносно R<sub>cr</sub> і зрештою зникли б; якщо γ &gt; 4, рівняння має два корені u₁ &lt; u₂ (наприклад, 1.38 і 3.62 при γ = 5), і зерна з u між ними прямують до u₂ &gt; 2 — тобто ростуть відносно R<sub>cr</sub> і виходять за межу 2R<sub>cr</sub>, а абсолютний розмір таких зерен росте необмежено (Хіллерт, розд. 3). Стаціонарний стан можливий лише при γ₀ = 4: тоді du²/dτ = −(u − 2)² ≤ 0, крива торкається нуля в точці u₀ = 2 (рис. 1 Хіллерта, панель ii моделі). Звідси два висновки: середній розмір росте параболічно,</p>
+        <div class="formula-block" data-tex="\frac{dR_{cr}^2}{dt} = \tfrac12\,\alpha M\sigma \qquad (\text{2D: } 0.25\,M\sigma,\;\; \text{3D: } 0.5\,M\sigma)"><span class="formula-fallback">dR_cr²/dt = ½αMσ</span></div>
+        <p>і в стаціонарному стані немає зерен, більших за 2R<sub>cr</sub>. Відносний розмір u кожного зерна при цьому лише спадає (повільно біля u = 2), хоча абсолютний розмір великих зерен росте. Розв'язок рівняння неперервності в просторі розмірів (додаток Хіллерта, ф. A12) дає розподіл</p>
+        <div class="formula-block" data-tex="P(u) = (2e)^{\beta}\,\frac{\beta u}{(2-u)^{2+\beta}}\,\exp\!\Bigl(-\frac{2\beta}{2-u}\Bigr),\qquad 0<u<2,\quad \beta = 2\;(\text{2D}),\;3\;(\text{3D})"><span class="formula-fallback">P(u) = (2e)^β βu/(2 − u)^(2+β) · exp(−2β/(2 − u))</span></div>
+        <p>Середнє ū = 1 у 2D (R̄ = R<sub>cr</sub>) і ū = 8/9 у 3D (ф. A13–A14).</p>
+        <p>Якщо початковий розподіл ширший за стаціонарний, частина зерен має u &gt; 2. Хіллерт (розд. 3) міркує так: при γ = 4 du²/dτ = −(u − 2)², тож зерно з u &gt; 2 зменшує свій <i>відносний</i> розмір і наближається до u = 2 зверху, але ніколи не проходить цю точку — отже, його <i>абсолютний</i> розмір R ріс би необмежено, що неможливо. Звідси висновок: у стаціонарі зерен, більших за 2R<sub>cr</sub>, немає, а якщо початковий розподіл заширокий, «частина великих зерен росте аномальним чином, доки не поглине всі інші», і лише потім настає стаціонар. У середньому полі це виглядає так: R<sub>cr</sub> підлаштовується під увесь ансамбль, і поки великих зерен багато, R<sub>cr</sub>² росте швидше за теорію, γ &lt; 4, du²/dτ &lt; 0 для всіх u — великі зерна зменшуються відносно R<sub>cr</sub> (панель vi), хоча абсолютно ростуть і поглинають решту. Сценарій «Широкий старт» (логнормальний, σ = 0.8) показує цей довгий перехідний режим: спершу найбільші зерна в 15–30 разів перевищують R<sub>cr</sub>, γ лишається помітно меншим за 4, а останні зерна за межею 2R<sub>cr</sub> зникають лише при τ ≈ 10, коли γ ще не дійшло до 4. З N₀ = 30 000 досяжне лише τ ≈ 5, тож видно тільки шлях до стаціонару; щоб пройти далі, поставте N₀ = 10 млн (прогін триває кілька хвилин). Урок: швидкість виходу на автомодельний режим визначається хвостом початкового розподілу.</p>
+      </section>
+
+      <section id="sec-gt">
+        <h2><span class="roman">iv.</span>Модель Гусака–Ту</h2>
+        <p>Гусак і Ту (2003) розглядають «центральне» зерно і «резервуар» з решти N − 1 зерен. У звичайному просторі зміна розміру одного зерна змінює розміри всіх інших (через сталість об'єму), і рушійна сила містить внески і від зерна, і від резервуару. Ключова ідея — перейти до <em class="acc">нормованого простору розмірів</em> r̃ = r/R(t), де R ∝ середній розмір. Нормована вільна енергія (ф. 4–5)</p>
+        <div class="formula-block" data-tex="\tilde F = \frac{F}{R^2} = \tfrac12\,\gamma q_3\Bigl(\tilde r^{\,2} + (N-1)\langle\tilde r^{\,2}\rangle\Bigr)"><span class="formula-fallback">F̃ = F/R² = ½γq₃(r̃² + (N − 1)⟨r̃²⟩)</span></div>
+        <p>і другий доданок сталий, тож зміна енергії «центрального» зерна від резервуару не залежить («розчеплення»). Підхід Бьорка–Тернбала в нормованому просторі з рухливістю M̃ = M/R² дає однакову для всіх зерен швидкість (ф. 6–9):</p>
+        <div class="formula-block" data-tex="\frac{d\tilde r^{\,2}}{dt} = -\frac{k}{R^2(t)},\qquad k_3 = M\sigma\,\frac{q_3}{2\pi} = 2M\sigma\;(\text{3D}),\qquad k_2 = M\sigma\,\frac{q_2}{2\pi} = M\sigma\;(\text{2D})"><span class="formula-fallback">dr̃²/dt = −k/R²(t); k₃ = 2Mσ, k₂ = Mσ</span></div>
+        <p>Повернення до звичайного простору зі сталістю об'єму (площі) дає закони росту (ф. 14a, 24a):</p>
+        <div class="formula-block" data-tex="\text{3D: }\;\frac{dr^2}{dt} = k_3\Bigl(\frac{r^2\langle r\rangle}{\langle r^3\rangle}-1\Bigr),\qquad \text{2D: }\;\frac{dr^2}{dt} = k_2\Bigl(\frac{r^2}{\langle r^2\rangle}-1\Bigr)"><span class="formula-fallback">3D: dr²/dt = k₃(r²⟨r⟩/⟨r³⟩ − 1); 2D: dr²/dt = k₂(r²/⟨r²⟩ − 1)</span></div>
+        <p>Асимптотичний розподіл — релеївський (ф. 15a, 25), однаковий за формою у 2D і 3D у змінній x = r/⟨r⟩:</p>
+        <div class="formula-block" data-tex="f(x) = \frac{\pi}{2}\,x\,\exp\!\Bigl(-\frac{\pi x^2}{4}\Bigr),\qquad \text{2D: }\langle r^2\rangle = k_2 t,\qquad \text{3D: }\langle r^2\rangle = \tfrac23 k_3 t"><span class="formula-fallback">f(x) = (π/2)x·exp(−πx²/4); ⟨r²⟩ = k₂t (2D), (2/3)k₃t (3D)</span></div>
+        <p>У моделі критичний радіус для Гусака–Ту — розмір, що не змінюється: R<sub>cr</sub>² = ⟨r²⟩ у 2D і R<sub>cr</sub>² = ⟨r³⟩/⟨r⟩ у 3D. Для релеївського розподілу ⟨r³⟩/⟨r⟩ = 1.5⟨r²⟩, тож dR<sub>cr</sub>²/dt = k₃ = 2Mσ у 3D і k₂ = Mσ у 2D.</p>
+      </section>
+
+      <section id="sec-cmp">
+        <h2><span class="roman">v.</span>Порівняння двох теорій</h2>
+        <p>Обидві теорії детерміновані й середньопольові, але відрізняються принципово, і це видно на панелі ii.</p>
+        <ul class="bullet-list">
+          <li><b>Хіллерт:</b> du²/dτ = γ(u − 1) − u² залежить від u нелінійно. Стаціонарний стан <em class="acc">відбирається</em>: γ → 4, і точка u = 2 недосяжна, тому розподіл обрізаний при 2R<sub>cr</sub>.</li>
+          <li><b>Гусак–Ту:</b> у загальному випадку du²/dτ = k(u² − 1)/(dR<sub>cr</sub>²/dt) − u²; в асимптотичному режимі, коли dR<sub>cr</sub>²/dt = k, це дає du²/dτ = −1 для всіх зерен. Розподіл u² просто зсувається як ціле, обрізання немає, і хвіст релеївського розподілу тягнеться до великих розмірів. Експериментальні розподіли зазвичай не мають різкого обрізання.</li>
+        </ul>
+        <p>Наслідок, який модель показує прямо: у теорії Гусака–Ту форма асимптотичного розподілу визначається хвостом початкового. Зсув зберігає експоненційну залежність від u², тож релеївський розподіл виходить, якщо початковий має гаусів (або близький до нього) хвіст, як «Вузький» старт. Логнормальний старт має важчий хвіст, і розподіл наближається до релеївського лише частково; рівномірний (компактний) зовсім не стає релеївським. У Хіллерта відбір сильніший, але з компактного старту стаціонарний стан теж досягається дуже повільно (слабкий відбір, як у теорії коалесценції Ліфшиця–Сльозова–Вагнера).</p>
+        <p class="muted">Гусак і Ту також пропонують, як отримати логнормально-подібний розподіл, додавши стохастичний доданок (дифузію в просторі розмірів, дод. B), і як модифікувати модель Хіллерта, щоб вона давала релеївський розподіл (ф. 29–30). Ці варіанти в модель не входять.</p>
+      </section>
+
+      <section id="sec-num">
+        <h2><span class="roman">vi.</span>Як рахує модель</h2>
+        <ol class="ref-list" style="list-style:decimal;">
+          <li>Генерується N₀ зерен з початковим розподілом розмірів (вузький гаусів, логнормальний σ = 0.35 або 0.8, рівномірний).</li>
+          <li>На кожному кроці рахуються ⟨R⟩, ⟨R²⟩, ⟨R³⟩ і R<sub>cr</sub> з умови збереження площі чи об'єму.</li>
+          <li>Для кожного зерна s = R² оновлюється явним методом Ейлера: s ← s + Δt·ds/dt. Крок Δt = 0.002·R<sub>cr</sub>², тобто R<sub>cr</sub>² змінюється на ~0.2 % за крок (в одиницях Mσ = 1).</li>
+          <li>Зерна з s ≤ 0 вилучаються. Явний крок і вилучення зерен через нуль зберігають суму ΣR² (2D) чи ΣR³ (3D) лише наближено: без поправки за прогін вона зростає на 0.4–1 % при цьому кроці (0.8–2 % при вдвічі більшому). Тому після кожного кроку всі R домножуються на один спільний множник, що повертає суму до початкової. Накопичена поправка (≈ −0.2…−0.33 % до R, тобто −0.4…−0.65 % до R², за весь прогін) показана в спостереженнях; її вплив на нахили R<sub>cr</sub>² малий — до 0.2 %.</li>
+          <li>Симуляція зупиняється, коли лишається 300 зерен, і коротке спливне повідомлення про це нагадує: щоб пройти далі за τ, потрібне більше N₀.</li>
+        </ol>
+        <h3><span class="num">1.</span>Що показують панелі</h3>
+        <ul class="bullet-list">
+          <li><b>i. Розподіл розмірів</b> — гістограма R/R<sub>cr</sub> або R/⟨R⟩ з кривими Хіллерта і Релея. Вісь підлаштовується під найбільше зерно (від 3 до 8); якщо частина зерен усе ж за межею, її частку показано в підписі, і L₁ її враховує. Сірі стовпчики — початковий розподіл.</li>
+          <li><b>ii. Рух у нормованому просторі</b> — du²/dτ від u для обох теорій з виміряною і теоретичною швидкістю росту R<sub>cr</sub>².</li>
+          <li><b>v. Кінетика</b> — R<sub>cr</sub>²(t) з теоретичним нахилом, нормована швидкість росту за τ, N(t) у подвійному логарифмічному масштабі з прямою нахилу −d/2 і виміряним нахилом. Нахил −d/2 випливає зі сталості суми площ (у 3D — об'ємів): N⟨R<sup>d</sup>⟩ = const, тож при ⟨R⟩² ∝ t маємо N ∝ t<sup>−d/2</sup>. Це асимптотика, тому на скінченному прогоні нахил встановлюється не одразу (Хіллерт 2D, 30 000 зерен: −1.00; Гусак–Ту 3D: −1.65 — тут за доступне τ ще не встановилися ні швидкість росту R<sub>cr</sub>², ні стаціонарна нормована форма; релеївська автомодельна форма існує, але вихід на неї залежить від початкового розподілу).</li>
+          <li><b>vi. Траєкторії</b> — u(τ) для 40 зерен. Їх вибрано так, щоб моменти зникнення рівномірно покривали весь прогін: від дрібних зерен, що зникають одразу, до найбільших, які доживають майже до кінця. Тому лінії заповнюють графік за будь-якого N₀.</li>
+        </ul>
+      </section>
+
+      <section id="sec-exp">
+        <h2><span class="roman">vii.</span>Досліди</h2>
+        <ul class="bullet-list">
+          <li><b>П. 1.1 — 2D Хіллерт.</b> Сценарій «Хіллерт 2D», N₀ = 100 000. Через τ ≈ 3 гістограма R/R<sub>cr</sub> лягає на криву Хіллерта з β = 2, R<sub>max</sub>/R<sub>cr</sub> &lt; 2, нахил R<sub>cr</sub>² ≈ 0.25–0.27, γ → 4.</li>
+          <li><b>П. 1.2 — 3D Хіллерт.</b> Сценарій «Хіллерт 3D»: ⟨R⟩/R<sub>cr</sub> → 8/9, нахил ≈ 0.5.</li>
+          <li><b>Порівняння з Гусаком–Ту.</b> Сценарії «Гусак–Ту 2D/3D»: розподіл R/⟨R⟩ наближається до релеївського, без обрізання (вихід на асимптотику повільний: при зупинці на 300 зернах з N₀ = 30 000 швидкість росту R<sub>cr</sub>² ще на 13–14 % нижча за теоретичну, а наскільки близько розподіл підходить до релеївського, залежить від старту і тривалості прогону); на панелі vi траєкторії — однакові «зсуви».</li>
+          <li><b>Вплив початкового розподілу.</b> Перемикайте «Початок» при тій самій теорії. Порівняйте L₁ і R<sub>max</sub>/R<sub>cr</sub>: у Хіллерта широкий старт проходить через аномальний ріст, компактний застрягає нижче 2R<sub>cr</sub>; у Гусака–Ту логнормальний і рівномірний старт дають інші асимптотики.</li>
+          <li><b>Два нормування.</b> Перемикач R/R<sub>cr</sub> ↔ R/⟨R⟩: експеримент вимірює лише ⟨R⟩, тож для порівняння з ним потрібна друга вісь.</li>
+        </ul>
+      </section>
+
+      <section id="sec-params">
+        <h2><span class="roman">viii.</span>Параметри</h2>
+        <p>Одиниці моделі: Mσ = 1 (рухливість межі × її енергія), початкові радіуси порядку 1, тож R<sub>cr</sub>(0) ≈ 1; час — в одиницях R₀²/Mσ. Після «Старт» сценарій, теорія, вимірність, початок і N₀ заблоковані, щоб дослід не змінився посеред прогону; розблоковує їх лише «Скинути». Швидкість часу й перемикачі графіків доступні завжди.</p>
+        <table class="params">
+          <thead><tr><th>параметр</th><th>значення</th><th>зміст</th></tr></thead>
+          <tbody>
+            <tr><td>сценарій</td><td>6 готових дослідів, власні параметри</td><td>Готові поєднання теорії, вимірності й початку для пунктів теми. Будь-яка ручна зміна переводить у «Власні параметри».</td></tr>
+            <tr><td>теорія</td><td>Хіллерт, Гусак–Ту</td><td>Закон росту окремого зерна: dR/dt = αMσ(1/R<sub>cr</sub> − 1/R) або однаковий для всіх зерен зсув у нормованому просторі (розд. ii, iv).</td></tr>
+            <tr><td>вимірність</td><td>2D, 3D</td><td>Що зберігається — сума площ ΣR² чи об'ємів ΣR³; задає α = ½ або 1 (Хіллерт) і k₂ = Mσ або k₃ = 2Mσ (Гусак–Ту).</td></tr>
+            <tr><td>початок</td><td>вузький гаусів (8 %), логнормальний σ = 0.35, широкий логнормальний σ = 0.8, рівномірний 0.2…1.8</td><td>Початковий розподіл радіусів. Від його хвоста залежить, як швидко й чи взагалі ансамбль виходить на стаціонарний розподіл.</td></tr>
+            <tr><td>N₀</td><td>3 000 – 10 млн, типово 100 000</td><td>Початкова кількість зерен. Прогін іде, доки не лишиться 300 зерен, тож досяжне τ росте з N₀ приблизно як (2/d)·ln(N₀/300).</td></tr>
+            <tr><td>швидкість часу</td><td>0.15× – 8×</td><td>Кроків інтегрування за кадр (1× — 30). Крок Δt = 0.002·R<sub>cr</sub>²/Mσ від неї не залежить, тож на фізику вона не впливає.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="sec-limits">
+        <h2><span class="roman">ix.</span>Обмеження</h2>
+        <ul class="bullet-list">
+          <li><b>Середнє поле.</b> Зерна не мають сусідів і форми; усі зерна одного розміру поводяться однаково. Реальне зерно того самого розміру може мати різне число сторін і рости по-різному (у 2D — за законом фон Неймана–Маллінза, модель 5.2).</li>
+          <li><b>Стала α.</b> Значення α = ½ (2D) і 1 (3D) — оцінки Хіллерта з граничних випадків, а не точні величини.</li>
+          <li><b>Без стохастичного доданку і без частинок другої фази.</b> Ефект Зенера (ф. 22–27 Хіллерта) і стохастичний варіант Гусака–Ту (дод. B) не реалізовано.</li>
+          <li><b>Повільний вихід на стаціонар.</b> Відбір стаціонарного розподілу йде за τ = ln R<sub>cr</sub>², тому навіть 10⁵ зерен дають лише τ ≈ 4–5. Залишкові відхилення від теорії — переважно наслідок цього.</li>
+        </ul>
+      </section>
+
+      <section id="sec-refs">
+        <h2><span class="roman">x.</span>Джерела</h2>
+        <p class="muted">Джерела 3–6 — з відкритим доступом: повні тексти доступні у PDF або на сторінці сайту. Джерела 1 і 2 відкритого доступу не мають; вони лишаються в списку, бо модель прямо використовує їхні формули.</p>
+        <ol class="ref-list">
+          <li>M. Hillert, <em>On the theory of normal and abnormal grain growth</em>, Acta Metall. <b>13</b>, 227–238 (1965). <a href="https://doi.org/10.1016/0001-6160(65)90200-2" target="_blank" rel="noopener">doi:10.1016/0001-6160(65)90200-2</a>. <i>Без відкритого доступу.</i>
+            <span class="why">Основне джерело п. 1. Розд. 2 (с. 228–229) — рівняння росту окремого зерна, ф. 3 і 5–6, критичний радіус; ф. 8–11 — оцінка α = ½ у 2D із закону фон Неймана–Маллінза. Розд. 3 (с. 230–231) — стаціонарний стан γ₀ = 4, u₀ = 2, швидкість росту (ф. 18). Додаток (с. 237–238, ф. A12) — розподіл P(u) для 2D і 3D. Ф. 22–27 — ефект частинок другої фази, який модель не реалізує. → розділи i–iii, viii.</span></li>
+          <li>A. M. Gusak, K. N. Tu, <em>Theory of normal grain growth in normalized size space</em>, Acta Mater. <b>51</b>, 3895–3904 (2003). <a href="https://doi.org/10.1016/S1359-6454(03)00214-3" target="_blank" rel="noopener">doi:10.1016/S1359-6454(03)00214-3</a>. <i>Без відкритого доступу.</i>
+            <span class="why">Друга теорія для порівняння. Розд. 2 (с. 3897) — 3D, розд. 3 (с. 3898–3899) — 2D: рух у нормованому просторі розмірів і релеївський розподіл. Розд. 4 (с. 3899–3900) — порівняння з експериментом, ф. 29–30. Додаток B (с. 3902–3903) — стохастичний доданок, який модель не реалізує. → розділи iv, v, viii.</span></li>
+          <li>M. Roth, B. Flipon, N. Bozzolo, M. Bernacki, <em>Comparison of grain growth mean-field models regarding predicted grain size distributions</em>, arXiv:2310.18317 (2023). <a href="https://arxiv.org/pdf/2310.18317" target="_blank" rel="noopener">arXiv:2310.18317</a>
+            <span class="why">Сучасний виклад середньопольових моделей. Розд. 1 — середній радіус і розподіл розмірів у 2D і 3D; розд. 2.2 — рівняння моделі Хіллерта для довільної вимірності d (ф. 5), розд. 2.3–2.4 — його розвиток для 2D і 3D. → розділи i, ii, vi.</span></li>
+          <li>T. Breithaupt, L. N. Hansen, S. Toppaladoddi, R. F. Katz, <em>The role of grain-environment heterogeneity in normal grain growth: a stochastic approach</em>, Acta Mater. (2021), відкритий доступ; arXiv:2102.01798. <a href="https://arxiv.org/pdf/2102.01798" target="_blank" rel="noopener">arXiv:2102.01798</a>
+            <span class="why">Розд. 1.1 — класичні моделі росту зерен і припущення моделі Хіллерта; розд. 3 і 4.1 (рис. 2–3) — автомодельний розподіл Хіллерта порівняно з ширшими розподілами, які дають експеримент і пряме моделювання. → розділи iii, v, viii.</span></li>
+          <li>C. W. J. Beenakker, <em>Numerical simulation of a coarsening two-dimensional network</em>, Phys. Rev. A <b>37</b>, 1697–1702 (1988). <a href="https://scholarlypublications.universiteitleiden.nl/access/item%3A2716266/view" target="_blank" rel="noopener">scholarlypublications.universiteitleiden.nl</a> · <a href="https://doi.org/10.1103/PhysRevA.37.1697" target="_blank" rel="noopener">doi:10.1103/PhysRevA.37.1697</a>
+            <span class="why">Розд. III (рис. 2) — пряме 2D-моделювання дає показник росту 0.50, тобто параболічний закон середньопольових теорій, і масштабну інваріантність розподілу. → розділи i, v.</span></li>
+          <li><em>Statistical Mean-Field Theory</em>, сторінка сайту про моделювання росту зерен (Otto-von-Guericke-Universität Magdeburg). <a href="https://www-e.ovgu.de/dzoellne/simulation/theory.htm" target="_blank" rel="noopener">www-e.ovgu.de/dzoellne/simulation/theory.htm</a>
+            <span class="why">Зв'язок теорії Ліфшиця–Сльозова–Вагнера (коалесценції) з моделлю Хіллерта: рівняння неперервності в просторі розмірів і його автомодельний розв'язок для 2D і 3D; зауваження, що розподіл Хіллерта в експериментах і моделюванні не спостерігається. → розділи ii, iii, viii.</span></li>
+        </ol>
+      </section>
+    </article>
+  </div>
+</div>
+</div>
+<script src="../js/models/model-5_1-grain-growth-mean-field.js"></script>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

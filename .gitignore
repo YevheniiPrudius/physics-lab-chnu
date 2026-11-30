@@ -1,0 +1,22 @@
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local working folders (not part of the site)
+_backup/
+_source/
+_to_delete/
+для-рецензента/
+
+# Archives and deploy bundles
+*.zip
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Misc
+ziSOR1uB
+node_modules/

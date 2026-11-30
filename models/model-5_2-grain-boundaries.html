@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Рух меж зерен і стиків · лабораторія</title>
+<!-- meta:start -->
+<meta name="description" content="2D-мережа меж: контроль кривиною чи стиками, перевірка закону НМ.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Рух меж зерен і стиків · лабораторія">
+<meta property="og:description" content="2D-мережа меж: контроль кривиною чи стиками, перевірка закону НМ.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/models/model-5_2-grain-boundaries.html">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/models/model-5_2-grain-boundaries.css">
+
+</head>
+<body>
+<div class="app">
+
+<nav class="top-nav">
+  <a class="home-link" href="../index.html" aria-label="Повернутися на головну сторінку">← На головну</a>
+  <div class="top-nav-tabs" aria-label="Перемикання сторінок моделі">
+    <button id="tab-sim" class="active" data-page="sim"><span class="nav-title">Симуляція</span></button>
+    <button id="tab-docs" data-page="docs"><span class="nav-title">Документація</span></button>
+  </div>
+</nav>
+
+<div class="page active" id="page-sim">
+
+<header>
+  <div class="title-block">
+    <h1>Рух меж зерен <em>і стиків</em></h1>
+    <p class="subtitle">ІНТЕРАКТИВНА ЛАБОРАТОРІЯ · 2D-ПОЛІКРИСТАЛ · МЕЖІ З КРИВИНОЮ · РУХЛИВІСТЬ ПОТРІЙНИХ СТИКІВ · ТЕОРЕМА ФОН НЕЙМАНА–МАЛЛІНЗА</p>
+  </div>
+  <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusLabel">PAUSE</span></div>
+</header>
+
+<div class="panels">
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">i.</span>мікроструктура <span class="sub" id="microSub">· періодичний квадрат</span></div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="colToggle">
+            <button data-view="n" class="active">Сторони</button>
+            <button data-view="a">Розмір</button>
+            <button data-view="k">Кривина</button>
+            <button data-view="none">Межі</button>
+          </div>
+          <button class="icon-btn" id="pngMicroBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="micro-canvas" id="microCanvas"></canvas>
+      <div class="nleg" id="nLegend"></div>
+      <div class="caption" id="microCaption"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">ii.</span>фон Нейман–Маллінз <span class="sub">· dA/dt від числа сторін n</span></div>
+        <div class="panel-header-right"><button class="icon-btn" id="pngNMBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="graph-canvas" id="nmGraph" style="height:420px;"></canvas>
+      <div class="caption" id="nmCaption"></div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iii.</span>керування</div></div>
+      <div class="panel-body">
+        <div class="button-row">
+          <button class="primary" id="startBtn">▶ Старт</button>
+          <button id="pauseBtn">‖ Пауза</button>
+          <button class="danger" id="resetBtn">↻ Скинути</button>
+          <button id="csvBtn">↓ CSV</button>
+        </div>
+        <div class="select-group" style="margin-top:14px;"><label>Сценарій</label><div id="scenMount"></div></div>
+        <div class="select-group" style="margin-top:0"><label>Початок</label><div id="layoutMount"></div></div>
+        <div class="slider-block" style="margin-top:14px">
+          <div class="slider-label"><span class="name" data-info="lam"><span class="greek">Λ</span>₀ · рухливість стиків</span><span class="value" id="lam_val">∞</span></div>
+          <input type="range" id="lam_slider" min="0" max="7" step="1" value="7">
+        </div>
+        <div class="controls-grid" style="margin-top:6px;">
+          <div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="N">N₀ · зерен на старті</span><span class="value" id="N_val">—</span></div>
+              <input type="range" id="N_slider" min="200" max="2000" step="2" value="1000">
+            </div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="h">дрібність сітки меж</span><span class="value" id="h_val">—</span></div>
+              <input type="range" id="h_slider" min="0" max="2" step="1" value="1">
+            </div>
+          </div>
+          <div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="speed">швидкість часу</span><span class="value" id="speed_val">1×</span></div>
+              <input type="range" id="speed_slider" min="0" max="6" step="1" value="3">
+            </div>
+          </div>
+        </div>
+        <div class="progress-line" id="progressLine">—</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iv.</span>спостереження</div></div>
+      <div class="panel-body">
+        <div class="stat-grid">
+          <div class="stat accent"><div class="label" data-info="st_t"><span class="sym">t</span>час, ⟨A₀⟩/Mσ</div><div class="value" id="st_t">0</div></div>
+          <div class="stat accent"><div class="label" data-info="st_N"><span class="sym">N</span>зерен</div><div class="value" id="st_N">—</div></div>
+          <div class="stat exact"><div class="label" data-info="st_slope">нахил dA/dt від n · НМ</div><div class="value sm" id="st_slope">—</div></div>
+          <div class="stat"><div class="label" data-info="st_n0">n₀ (dA/dt = 0) · НМ</div><div class="value sm" id="st_n0">—</div></div>
+          <div class="stat"><div class="label" data-info="st_ang">⟨|θ − 120°|⟩ при стиках</div><div class="value sm" id="st_ang">—</div></div>
+          <div class="stat"><div class="label" data-info="st_lam"><span class="sym">Λ</span> = m⟨D⟩/M зараз</div><div class="value sm" id="st_lam">—</div></div>
+          <div class="stat"><div class="label" data-info="st_A">⟨A⟩/⟨A₀⟩</div><div class="value sm" id="st_A">—</div></div>
+          <div class="stat"><div class="label" data-info="st_ev">події T1 / T2</div><div class="value sm" id="st_ev">—</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">v.</span>кінетика <span class="sub" id="kinSub">· середня площа</span></div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="kinToggle">
+            <button data-view="A" class="active">⟨A⟩(t)</button>
+            <button data-view="sqrt">√⟨A⟩(t)</button>
+            <button data-view="tri">трикутник</button>
+            <button data-view="grain">зерно</button>
+          </div>
+          <button class="icon-btn" id="pngKinBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="kinGraph" style="height:320px;"></canvas>
+      <div class="caption" id="kinCaption"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">vi.</span>розподіли <span class="sub">· розмірів і числа сторін</span></div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="distToggle">
+            <button data-view="R" class="active">R/⟨R⟩</button>
+            <button data-view="n">p(n)</button>
+          </div>
+          <button class="icon-btn" id="pngDistBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="distGraph" style="height:320px;"></canvas>
+      <div class="caption" id="distCaption"></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="page" id="page-docs">
+  <div class="docs-layout">
+    <aside class="docs-toc">
+      <div class="docs-toc-title">Зміст</div>
+      <ul class="docs-toc-list" id="docsTocList">
+        <li><a href="#sec-intro"><span class="roman">i.</span>Пряме моделювання меж</a></li>
+        <li><a href="#sec-eq"><span class="roman">ii.</span>Рівняння руху</a></li>
+        <li><a href="#sec-nm"><span class="roman">iii.</span>Теорема фон Неймана–Маллінза</a></li>
+        <li><a href="#sec-tri"><span class="roman">iv.</span>Тристороннє зерно</a></li>
+        <li><a href="#sec-tj"><span class="roman">v.</span>Контроль стиками</a></li>
+        <li><a href="#sec-num"><span class="roman">vi.</span>Чисельна схема</a></li>
+        <li><a href="#sec-exp"><span class="roman">vii.</span>Досліди</a></li>
+        <li><a href="#sec-params"><span class="roman">viii.</span>Параметри</a></li>
+        <li><a href="#sec-limits"><span class="roman">ix.</span>Обмеження</a></li>
+        <li><a href="#sec-refs"><span class="roman">x.</span>Джерела</a></li>
+      </ul>
+    </aside>
+
+    <article class="docs-content">
+      <h1>Рух меж зерен <em>і стиків</em></h1>
+      <p class="lede">Те саме укрупнення зерен, що описує модель 5.1, але без усереднення: межі тут рухаються самі, а геометрія мережі зберігається. Кожна межа — ламана, кожна ділянка якої повзе зі швидкістю, пропорційною власній кривині; у точках, де сходяться три зерна, стоять потрійні стики, і вони мають власну скінченну рухливість. Саме співвідношення двох рухливостей вирішує, що стримує ріст: якщо стики вільні, процес обмежений рухом викривлених меж, якщо повільні — самими стиками, і кінетика змінюється. Модель дає перейти між цими режимами й перевірити точний закон, за яким швидкість зміни площі двовимірного зерна залежить лише від кількості його сторін.</p>
+
+      <section id="sec-intro">
+        <h2><span class="roman">i.</span>Пряме моделювання меж</h2>
+        <p>У середньопольових теоріях зерно має лише розмір. У реальній 2D-мікроструктурі в нього є форма, число сусідів n і межі різної кривини; зерна одного розміру з різним n поводяться по-різному. Пряме моделювання стежить саме за межами: мікроструктура — мережа ліній, що сходяться по три в потрійних стиках. Такі моделі називають vertex dynamics або front tracking (огляд — Bernacki, 2025). На відміну від моделі Поттса (модель 1.5), тут межі неперервні й гладкі, рухливість межі і стику задаються окремо, а час фізичний.</p>
+        <p>Одиниці: рухливість межі M = 1, енергія межі σ = 1, сторона періодичного квадрата 1. Час показано в одиницях ⟨A₀⟩/Mσ (⟨A₀⟩ — початкова середня площа зерна), швидкість зміни площі — в одиницях Mσ.</p>
+      </section>
+
+      <section id="sec-eq">
+        <h2><span class="roman">ii.</span>Рівняння руху</h2>
+        <p><b>Межа.</b> Кожна точка межі рухається по нормалі до центру кривини зі швидкістю, пропорційною кривині (Маллінз, 1956):</p>
+        <div class="formula-block" data-tex="v_n = M\sigma\kappa"><span class="formula-fallback">v_n = Mσκ</span></div>
+        <p><b>Потрійний стик.</b> На стик діє сума натягів трьох меж, σΣt<sub>i</sub>, де t<sub>i</sub> — одиничні дотичні, напрямлені від стику. Якщо стик має власну рухливість m, його швидкість v = m·σΣt<sub>i</sub>. Рівновага (Σt<sub>i</sub> = 0) — це три кути по 120°. Безрозмірний критерій Готтштайна–Швіндлермана</p>
+        <div class="formula-block" data-tex="\Lambda = \frac{m\,\langle D\rangle}{M}"><span class="formula-fallback">Λ = m⟨D⟩/M</span></div>
+        <p>порівнює рухливість стику з рухливістю межі на масштабі зерна D. При Λ ≫ 1 стики встигають за межами і кути близькі до 120° — ріст контролюють межі. При Λ ≲ 1 стики гальмують межі, кути відхиляються від 120° — ріст контролюють стики. Оскільки m — стала матеріалу, Λ росте разом із зернами. Саме таку модель (рух меж за кривиною, стик зі швидкістю ∝ Σt<sub>i</sub>) розглядають і Zhao, Jiang, Srolovitz, Bao (2016).</p>
+      </section>
+
+      <section id="sec-nm">
+        <h2><span class="roman">iii.</span>Теорема фон Неймана–Маллінза</h2>
+        <p>Швидкість зміни площі зерна дорівнює інтегралу нормальної швидкості по його межі. Якщо всюди v<sub>n</sub> = Mσκ (κ &gt; 0, коли межа опукла назовні від зерна),</p>
+        <div class="formula-block" data-tex="\frac{dA}{dt} = -M\sigma\oint\kappa\,ds"><span class="formula-fallback">dA/dt = −Mσ ∮ κ ds</span></div>
+        <p>Інтеграл кривини — це повний поворот дотичної вздовж гладких ділянок межі. Обійшовши зерно, дотична повертається на 2π; частину повороту «забирають» стрибки в n стиках, по π − θ<sub>k</sub> у кожному (θ<sub>k</sub> — внутрішній кут зерна в стику). Отже, для будь-якої форми меж</p>
+        <div class="formula-block" data-tex="\frac{dA}{dt} = -M\sigma\Bigl[2\pi - \sum_{k=1}^{n}(\pi-\theta_k)\Bigr]"><span class="formula-fallback">dA/dt = −Mσ[2π − Σ(π − θ_k)]</span></div>
+        <p>При рівноважних кутах θ<sub>k</sub> = 2π/3 це закон фон Неймана–Маллінза:</p>
+        <div class="formula-block" data-tex="\frac{dA}{dt} = \frac{\pi}{3}\,M\sigma\,(n-6)"><span class="formula-fallback">dA/dt = (π/3)Mσ(n − 6)</span></div>
+        <p>Виведення спирається лише на закон v<sub>n</sub> = Mσκ і кути 120°. Воно не вимагає, щоб межі були дугами кіл або щоб кожна межа рухалась як ціле з однаковою швидкістю: кривина може змінюватися вздовж межі, інтеграл від цього не залежить. Модель перевіряє закон напряму (панель ii) — для кожного зерна вимірюється dA/dt між двома знімками, і результати групуються за n.</p>
+        <p>Для порівняння на панелі ii нанесено й залежність з роботи Гусака–Ту (ф. 28), dA/dt = (π/9)Mσ·n(n − 6). Вона отримана в середньопольовій теорії (ф. 24a) з напівемпіричним зв'язком n ≈ 3(1 + r/R) і зберігає роль n − 6, але дає інший нахил.</p>
+      </section>
+
+      <section id="sec-tri">
+        <h2><span class="roman">iv.</span>Тристороннє зерно</h2>
+        <p>У додатку A статті Гусака–Ту розглянуто симетричне тристороннє зерно. За теоремою НМ dA/dt = −πMσ. Автори дають і пряму оцінку: якщо межі — дуги кіл з радіусом, рівним стороні a трикутника на вершинах, A = ½(π − √3)a² і da/dt = −2Mσ/a, звідки dA/dt = −2(π − √3)Mσ ≈ −0.897πMσ. Розбіжність близько 10 % автори пояснюють тим, що умови рівноваги кутів і однорідного руху всіх точок межі несумісні.</p>
+        <p>Сценарій «Тристороннє зерно» ставить цей дослід чисельно: у майже правильній гексагональній мережі один стик замінено малим трикутним зерном, межі дрібно розбиті (h = 0.004 при стороні зерна ≈ 0.06), і вимірюється нахил A(t) між 80 % і 20 % початкової площі. Результат при зменшенні кроку сітки h:</p>
+        <table class="params">
+          <thead><tr><th>h</th><th>dA/dt, у одиницях −πMσ</th></tr></thead>
+          <tbody>
+            <tr><td>0.012</td><td>1.043</td></tr>
+            <tr><td>0.006</td><td>1.022</td></tr>
+            <tr><td>0.003</td><td>1.010</td></tr>
+          </tbody>
+        </table>
+        <p>Відхилення зменшується пропорційно h, тобто прямує до 1.000 — значення фон Неймана–Маллінза; значення 0.897 моделювання не дає. Форма меж пояснює, чому оцінка через дуги кіл відрізняється: коли площа зерна зменшилась удвічі, кривина межі біля стиків приблизно на 20 % більша, ніж посередині (κ<sub>середина</sub>/κ<sub>край</sub> ≈ 0.84). Межі не лишаються дугами кіл і рухаються нерівномірно — саме так, як і зауважують Гусак і Ту наприкінці дод. A, — але інтеграл кривини від цього не залежить. Отже, пряме розв'язання рівнянь руху підтримує закон фон Неймана–Маллінза, а не оцінку через дуги кіл.</p>
+      </section>
+
+      <section id="sec-tj">
+        <h2><span class="roman">v.</span>Контроль стиками</h2>
+        <p>Загальна формула розд. iii з реальними кутами θ<sub>k</sub> лишається точною і при скінченній рухливості стиків — змінюються лише кути. Готтштайн і Швіндлерман показали, що гальмування стиками змінює закон фон Неймана–Маллінза і кінетику росту (огляд — Gottstein, Shvindlerman, 2004). У моделі це видно так:</p>
+        <ul class="bullet-list">
+          <li>нахил залежності dA/dt від n падає: при Λ₀ = 10, 1, 0.3, 0.1 і 0.03 він становить ≈ 0.84, 0.30, 0.11, 0.04 і 0.01 від (π/3)Mσ (500 зерен, прогін до 20 зерен);</li>
+          <li>середнє відхилення кутів від 120° росте (≈ 6–7° при Λ₀ ≥ 10, з яких частина — похибка сітки, і 13–20° при Λ₀ = 0.3…0.03);</li>
+          <li>кінетика змінюється від лінійного росту площі (контроль межами: ⟨A⟩ = a + bt, параболічний ріст розміру) до лінійного росту розміру (контроль стиками: √⟨A⟩ = a + bt). Тому порівнюємо, наскільки лінійні ⟨A⟩(t) і √⟨A⟩(t) на ділянці після t₁ (вкладки «⟨A⟩(t)» і «√⟨A⟩(t)», відхилення від прямої — rms залишку, поділене на розмах), а показник p визначаємо в законі ⟨A⟩ = (a + bt)<sup>p</sup> з вільним a: це p, при якому ⟨A⟩<sup>1/p</sup> найлінійніше залежить від t (максимум R² на сітці 0.5…3). Для точних законів ⟨A⟩ = a + bt і ⟨A⟩ = (a + bt)² метод дає 1.00 і 2.00 при будь-якому a.</li>
+        </ul>
+      </section>
+
+      <section id="sec-num">
+        <h2><span class="roman">vi.</span>Чисельна схема</h2>
+        <ol class="ref-list" style="list-style:decimal;">
+          <li><b>Початок.</b> Діаграма Вороного для N₀ випадкових зародків у періодичному квадраті, згладжена двома ітераціями Ллойда. Кожне ребро — межа між двома зернами, кожна вершина — потрійний стик.</li>
+          <li><b>Межі.</b> Межа — ламана з вузлами через h ≈ 0.25√⟨A⟩. Внутрішній вузол рухається зі швидкістю v = 2Mσ(t₊ − t₋)/(l₋ + l₊), де t± — одиничні вектори сусідніх сегментів, l± — їхні довжини. Це дискретна форма v = Mσκ·n.</li>
+          <li><b>Стики.</b> Тертя стику — тензор Z = I/m + Σ<sub>i</sub>(l<sub>i</sub>/2M)·n<sub>i</sub>n<sub>i</sub><sup>T</sup>, де n<sub>i</sub> — нормаль до першого сегмента гілки i, а швидкість v = Z<sup>−1</sup>σΣt<sub>i</sub>. Половина кожного прилеглого сегмента дисипує енергію лише при русі по нормалі до нього, а ковзання стику вздовж гілки нічого не коштує. Ця тензорна форма важлива: зі звичайним скалярним тертям Σl<sub>i</sub>/2M стики відстають і кути відхиляються від 120° на величину ∝ h, а якщо ставити стик щокроку в точку Ферма трьох сусідніх вузлів, площі змінюються надто швидко.</li>
+          <li><b>Крок.</b> Явний метод Ейлера з Δt = 0.12·h<sub>min</sub>²/(Mσ).</li>
+          <li><b>Перерозбиття.</b> Якщо сегмент коротший за 0.4h або довший за 1.6h, межа рівномірно перерозбивається. З ростом зерен h збільшується.</li>
+          <li><b>Топологія.</b> T1: межа між двома стиками коротша за 0.25h — сусіди перемикаються (зерна по обидва боки межі втрачають по стороні, два інші — отримують). T2: тристороннє зерно, що зникає, замінюється одним стиком. Якщо при T1 одне з зерен мало б лише дві сторони, натомість виконується T2.</li>
+          <li><b>Площа</b> рахується формулою шнурування по замкненому контуру зерна: межі зшиваються в обхід послідовно, кожна наступна — продовженням попередньої, тож періодичність ураховано узгоджено навіть для великих зерен. Сума площ усіх зерен перевіряється при кожному вимірюванні; якщо вона відхилиться від 1 більше ніж на 10⁻⁶, симуляція зупиняється з повідомленням. Окрім суми, перевіряється кожен контур: він має замкнутися в ту саму точку (а не в періодичний образ), площа — бути додатною. Якщо хоч один контур не склався, площа цього зерна не підміняється іншим методом, а симуляція зупиняється з повідомленням.</li>
+          <li><b>Вимірювання НМ.</b> Через кожні 0.02⟨A⟩/Mσ площі всіх зерен порівнюються з попереднім знімком; якщо між знімками зерно не брало участі в жодній події T1 чи T2 (кожна подія збільшує лічильник у всіх зерен, яких вона торкається), (A − A<sub>попер</sub>)/Δt додається до вибірки для його n. Так відкидаються й випадки, коли зерно змінило сусідів і повернулося до того самого n.</li>
+        </ol>
+      </section>
+
+      <section id="sec-exp">
+        <h2><span class="roman">vii.</span>Досліди</h2>
+        <ul class="bullet-list">
+          <li><b>П. 2.1 — контроль кривиною.</b> Сценарій «Контроль кривиною» (Λ = ∞). Медіани dA/dt для n = 4…9 лягають на пряму (π/3)Mσ(n − 6): нахил і n₀ у статистиці — 1.00–1.02 і 6.0. ⟨A⟩ росте приблизно лінійно з часом.</li>
+          <li><b>П. 2.2 — контроль стиками.</b> Сценарії «Змішаний» і «Контроль стиками», повзунок Λ₀. Нахил залежності від n падає в рази, кути відхиляються від 120°, показник p у ⟨A⟩ = (a + bt)<sup>p</sup> росте від 1 до 2, а лінійнішою стає вже не ⟨A⟩(t), а √⟨A⟩(t). Якщо змінити Λ₀ посеред прогону, ділянка для підгонки починається не раніше моменту зміни; цей момент зберігається як час, а не як номер запису, бо історія при подовженні проріджується вдвічі.</li>
+          <li><b>П. 2.3 — порівняння з теоремою НМ.</b> Панель ii (усі n) і сценарій «Тристороннє зерно» (n = 3, порівняння з дод. A Гусака–Ту).</li>
+          <li><b>Одне зерно.</b> Клацніть на будь-яке зерно на мікроструктурі: воно виділиться, а вкладка «зерно» на панелі v покаже його площу A(t). Між подіями T1/T2 число сторін стале, і площа змінюється прямою з нахилом (π/3)Mσ(n − 6): п'ятикутник зменшується, семикутник росте. Коли сусід зникає або перемикається, n змінюється, і нахил стрибає. При гальмуванні стиками нахил менший за закон.</li>
+          <li><b>Кривина меж.</b> Режим «Кривина» на панелі i фарбує кожну межу за її кривиною κ·√⟨A⟩. Порівняйте сценарії «Контроль кривиною» (межі вигнуті, найсильніше біля малих зерен) і «Контроль стиками» (межі майже прямі: ріст визначає рух стиків, а не кривина).</li>
+          <li><b>Зв'язок з п. 1.</b> Панель vi порівнює розподіл R/⟨R⟩ мережі з розподілами Хіллерта і Гусака–Ту; у підписі панелі v виміряна швидкість d⟨A⟩/dt порівнюється з передбаченнями обох середньопольових теорій.</li>
+        </ul>
+      </section>
+
+      <section id="sec-params">
+        <h2><span class="roman">viii.</span>Параметри</h2>
+        <p>Одиниці моделі: рухливість межі M = 1, енергія межі σ = 1, сторона періодичного квадрата 1. Час — в одиницях ⟨A₀⟩/Mσ, швидкість зміни площі — в одиницях Mσ. Після «Старт» сценарій, початок, N₀ і дрібність сітки заблоковані; розблоковує їх лише «Скинути». Λ₀, швидкість часу й перемикачі графіків доступні завжди.</p>
+        <table class="params">
+          <thead><tr><th>параметр</th><th>значення</th><th>зміст</th></tr></thead>
+          <tbody>
+            <tr><td>сценарій</td><td>4 готові досліди, власні параметри</td><td>Поєднання початку й Λ₀ для пунктів теми. Ручна зміна переводить у «Власні параметри».</td></tr>
+            <tr><td>початок</td><td>діаграма Вороного; тристороннє зерно в шестикутниках</td><td>Випадкова мережа для статистики або тест з одним тристороннім зерном (дод. A Гусака–Ту).</td></tr>
+            <tr><td>Λ₀</td><td>0.03 – 30, ∞</td><td>Безрозмірна рухливість стиків на старті, Λ = m⟨D⟩/M. Можна змінювати під час прогону.</td></tr>
+            <tr><td>N₀</td><td>200 – 2000 з кроком 2, типово 1000</td><td>Зерен на старті. Прогін іде до 20 зерен.</td></tr>
+            <tr><td>дрібність сітки</td><td>h = 0.35, 0.25, 0.18·√⟨A⟩</td><td>Цільова довжина сегмента межі. Дрібніша сітка точніша, але крок Δt ∝ h², тож повільніша. У тесті з трикутником h = 0.004 стале.</td></tr>
+            <tr><td>швидкість часу</td><td>0.15× – 8×</td><td>Кроків за кадр (1× — 30). На фізику не впливає.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="sec-limits">
+        <h2><span class="roman">ix.</span>Обмеження</h2>
+        <ul class="bullet-list">
+          <li><b>Лише 2D.</b> У 3D немає точного аналога закону НМ для зерна з довільною формою, а мережа граней набагато складніша. Тривимірний ріст — лише в середньопольовій моделі 5.1.</li>
+          <li><b>Ізотропні межі.</b> Енергія σ і рухливість M однакові для всіх меж, рухливість m однакова для всіх стиків.</li>
+          <li><b>Скінченна дрібність сітки.</b> Похибка нахилу НМ на грубій сітці ≈ 2 %, у тесті з трикутником — ∝ h. Дуже малі зерна (n = 3) перед зникненням описуються кількома вузлами, тому їхні dA/dt шумніші.</li>
+          <li><b>Пороги T1/T2</b> (0.25h) — чисельні параметри; вони впливають на поведінку лише в момент топологічної події.</li>
+          <li><b>Скінченний квадрат.</b> Симуляція зупиняється при 20 зернах: далі зерна порівнянні з розміром періодичної коробки.</li>
+        </ul>
+      </section>
+
+      <section id="sec-refs">
+        <h2><span class="roman">x.</span>Джерела</h2>
+        <p class="muted">Джерела 4–8 — з відкритим доступом: повні тексти доступні у PDF або на сторінці сайту. Джерела 1–3 відкритого доступу не мають; вони лишаються в списку, бо модель прямо використовує їхні формули й результати.</p>
+        <ol class="ref-list">
+          <li>M. Hillert, <em>On the theory of normal and abnormal grain growth</em>, Acta Metall. <b>13</b>, 227–238 (1965). <a href="https://doi.org/10.1016/0001-6160(65)90200-2" target="_blank" rel="noopener">doi:10.1016/0001-6160(65)90200-2</a>. <i>Без відкритого доступу.</i>
+            <span class="why">Розд. 2 (с. 228–229, ф. 8–11) — закон фон Неймана–Маллінза в змінній R і оцінка α = ½; стаціонарний розподіл для 2D (додаток, ф. A12), з яким порівнюється панель vi. → розділи iii, vii.</span></li>
+          <li>A. M. Gusak, K. N. Tu, <em>Theory of normal grain growth in normalized size space</em>, Acta Mater. <b>51</b>, 3895–3904 (2003). <a href="https://doi.org/10.1016/S1359-6454(03)00214-3" target="_blank" rel="noopener">doi:10.1016/S1359-6454(03)00214-3</a>. <i>Без відкритого доступу.</i>
+            <span class="why">Розд. 4 (с. 3899, ф. 28) — залежність dA/dt від n у середньопольовому наближенні (панель ii). Додаток A (с. 3901–3902) — симетричне тристороннє зерно, з яким порівнюється однойменний дослід. → розділи iii, iv, vii.</span></li>
+          <li>G. Gottstein, L. S. Shvindlerman, <em>Kinematics of connected grain boundaries in 2D</em>, Int. J. Mater. Res. (Z. Metallkd.) <b>95</b>(4), 219–222 (2004). <a href="https://doi.org/10.3139/ijmr-2004-0045" target="_blank" rel="noopener">doi:10.3139/ijmr-2004-0045</a>. <i>Без відкритого доступу.</i>
+            <span class="why">Гальмування межі потрійним стиком у три- й полікристалах Al і Zn: кути при стику відхиляються від рівноважних; критерій Λ = m<sub>tj</sub>·a/m<sub>b</sub>; при гальмуванні стиками зв'язок швидкості росту з числом сторін перестає бути однозначним. → розділи ii, v.</span></li>
+          <li>C. W. J. Beenakker, <em>Numerical simulation of a coarsening two-dimensional network</em>, Phys. Rev. A <b>37</b>, 1697–1702 (1988). <a href="https://scholarlypublications.universiteitleiden.nl/access/item%3A2716266/view" target="_blank" rel="noopener">scholarlypublications.universiteitleiden.nl</a> · <a href="https://doi.org/10.1103/PhysRevA.37.1697" target="_blank" rel="noopener">doi:10.1103/PhysRevA.37.1697</a>
+            <span class="why">Розд. II — теорема площ Маллінза dA/dt = (π/3)M(n − 6) і алгоритм для 2D-мережі зі зникненням зерен і топологічними перемиканнями; розд. III (рис. 2) — параболічний ріст (показник 0.50) і масштабна інваріантність. → розділи iii, vi, vii.</span></li>
+          <li>Q. Zhao, W. Jiang, D. J. Srolovitz, W. Bao, <em>Triple junction drag effects during topological changes in the evolution of polycrystalline microstructures</em>, arXiv:1611.09449 (2016). <a href="https://arxiv.org/pdf/1611.09449" target="_blank" rel="noopener">arXiv:1611.09449</a>
+            <span class="why">Та сама постановка, що в моделі: рух меж за кривиною і стик зі швидкістю, пропорційною сумі натягів. Безрозмірна рухливість стику керує нерівноважними кутами під час подій T1 і T3; при великій рухливості відновлюється dS/dt = (π/3)(n − 6). → розділи ii, v.</span></li>
+          <li>K. Barmak, A. Dunca, Y. Epshteyn, C. Liu, M. Mizuno, <em>Grain growth and the effect of different time scales</em>, у кн.: <em>Research in Mathematics of Materials Science</em>, AWM Series <b>31</b>, 33–58 (Springer, 2022). <a href="https://par.nsf.gov/servlets/purl/10430860" target="_blank" rel="noopener">par.nsf.gov/servlets/purl/10430860</a> · <a href="https://doi.org/10.1007/978-3-031-04496-0_2" target="_blank" rel="noopener">doi:10.1007/978-3-031-04496-0_2</a>
+            <span class="why">Розд. 2 — один потрійний стик зі скінченною рухливістю в моделі з кривиною меж; розд. 3 — перенесення на мережу меж; розд. 4.2 — чисельні досліди: спад енергії і ріст середньої площі зерна при різній рухливості стиків. → розділи ii, v, vii.</span></li>
+          <li>M. Bernacki, <em>Vertex and front-tracking methods for the modeling of microstructure evolution at the solid state: a brief review</em>, arXiv:2510.21818 (2025). <a href="https://arxiv.org/pdf/2510.21818" target="_blank" rel="noopener">arXiv:2510.21818</a>
+            <span class="why">Огляд методу, яким працює модель: vertex-моделі та front tracking із явно заданими межами, історія закону фон Неймана–Маллінза, обробка топологічних подій і їхні труднощі. → розділи i, vi.</span></li>
+          <li><em>Statistical Mean-Field Theory</em>, сторінка сайту про моделювання росту зерен (Otto-von-Guericke-Universität Magdeburg). <a href="https://www-e.ovgu.de/dzoellne/simulation/theory.htm" target="_blank" rel="noopener">www-e.ovgu.de/dzoellne/simulation/theory.htm</a>
+            <span class="why">Історія закону: фон Нейман (1952) для 2D-піни і Маллінз (1956) для меж зерен — швидкість зміни площі залежить лише від числа сторін, шестисторонні зерна стаціонарні. → розділ iii.</span></li>
+        </ol>
+      </section>
+    </article>
+  </div>
+</div>
+</div>
+<script src="../js/models/model-5_2-grain-boundaries.js"></script>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

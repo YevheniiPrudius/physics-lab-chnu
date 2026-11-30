@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Колмогоров–Аврамі · кристалізація · лабораторія</title>
+<!-- meta:start -->
+<meta name="description" content="Класична кінетика кристалізації: від випадкових зародків до показника Аврамі й мозаїки зерен.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Колмогоров–Аврамі · кристалізація · лабораторія">
+<meta property="og:description" content="Класична кінетика кристалізації: від випадкових зародків до показника Аврамі й мозаїки зерен.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/models/model-3_1-kjma.html">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/models/model-3_1-kjma.css">
+</head>
+<body>
+<div class="app">
+
+<nav class="top-nav">
+  <a class="home-link" href="../index.html" aria-label="Повернутися на головну сторінку">← На головну</a>
+  <div class="top-nav-tabs" aria-label="Перемикання сторінок моделі">
+    <button id="tab-sim" class="active" data-page="sim"><span class="nav-title">Симуляція</span></button>
+    <button id="tab-docs" data-page="docs"><span class="nav-title">Документація</span></button>
+  </div>
+</nav>
+
+<div class="page active" id="page-sim">
+
+<header>
+  <div class="title-block">
+    <h1>Кристалізація · <em>модель Колмогорова–Аврамі</em></h1>
+    <p class="subtitle">ІНТЕРАКТИВНА ЛАБОРАТОРІЯ · ЗАРОДЖЕННЯ І РІСТ · ІМПІНДЖМЕНТ · РІВНЯННЯ KJMA · ПОКАЗНИК АВРАМІ · МОЗАЇКА ДЖОНСОНА–МЕЛА</p>
+  </div>
+  <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusLabel">PAUSE</span></div>
+</header>
+
+<div class="panels">
+
+  <div class="panel spin-panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">i.</span>мікроструктура</div>
+      <div class="panel-header-right">
+        <div class="view-toggle" id="viewToggle">
+          <button data-view="grains" class="active">Зерна</button>
+          <button data-view="phase">Фази</button>
+          <button data-view="final">Мозаїка</button>
+        </div>
+        <div class="spin-legend">
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="showNuclei" checked style="accent-color:var(--accent);"> зародки
+          </label>
+        </div>
+        <button class="icon-btn" id="pngMainBtn">↓ PNG</button>
+      </div>
+    </div>
+    <canvas class="spin-canvas" id="mainCanvas" style="height:520px;"></canvas>
+    <div class="time-row">
+      <span class="gauge-label" style="font-family:var(--font-display);font-style:italic;">t</span>
+      <input type="range" id="time_slider" min="0" max="1000" step="1" value="0">
+      <span class="tval" id="timeVal">t = 0</span>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">ii.</span>керування</div></div>
+      <div class="panel-body">
+        <div class="button-row">
+          <button class="primary" id="startBtn">▶ Старт</button>
+          <button id="pauseBtn">‖ Пауза</button>
+          <button class="danger" id="resetBtn">↻ Скинути</button>
+          <button id="csvBtn">↓ CSV</button>
+        </div>
+        <div class="select-group" style="margin-top:14px;"><label>Зародження</label><div id="nucMount"></div></div>
+        <div class="select-group"><label>Закон росту</label><div id="growMount"></div></div>
+        <p class="mode-note" id="modeNote"></p>
+        <div class="controls-grid" style="margin-top:18px;">
+          <div>
+            <div class="slider-block" id="blk_N">
+              <div class="slider-label"><span class="name" data-info="N">N · зародків одразу</span><span class="value" id="N_val">80</span></div>
+              <input type="range" id="N_slider" min="5" max="600" step="5" value="80">
+            </div>
+            <div class="slider-block" id="blk_I">
+              <div class="slider-label"><span class="name" data-info="I">I · інтенсивність зародження</span><span class="value" id="I_val">300</span></div>
+              <input type="range" id="I_slider" min="10" max="3000" step="10" value="300">
+            </div>
+            <div class="slider-block" id="blk_G">
+              <div class="slider-label"><span class="name" data-info="G">G · швидкість росту</span><span class="value" id="G_val">0.25</span></div>
+              <input type="range" id="G_slider" min="0.02" max="1" step="0.01" value="0.25">
+            </div>
+            <div class="slider-block" id="blk_D">
+              <div class="slider-label"><span class="name" data-info="D">D · коефіцієнт дифузії</span><span class="value" id="D_val">0.020</span></div>
+              <input type="range" id="D_slider" min="0.002" max="0.2" step="0.002" value="0.02">
+            </div>
+          </div>
+          <div>
+            <div class="slider-block" id="blk_M">
+              <div class="slider-label"><span class="name" data-info="M">роздільність растру</span><span class="value" id="M_val">288</span></div>
+              <input type="range" id="M_slider" min="0" max="3" step="1" value="1">
+            </div>
+            <div class="slider-block" id="blk_reps">
+              <div class="slider-label"><span class="name" data-info="reps">реалізацій в ансамблі</span><span class="value" id="reps_val">8</span></div>
+              <input type="range" id="reps_slider" min="1" max="30" step="1" value="8">
+            </div>
+            <div class="slider-block" id="blk_phantom">
+              <div class="slider-label"><span class="name" data-info="phantom">фантомні зародки</span><span class="value" id="phantom_val">вимкнені</span></div>
+              <input type="range" id="phantom_slider" min="0" max="1" step="1" value="0">
+            </div>
+            <div class="slider-block" id="blk_speed">
+              <div class="slider-label"><span class="name" data-info="speed">швидкість часу</span><span class="value" id="speed_val">1×</span></div>
+              <input type="range" id="speed_slider" min="0" max="6" step="1" value="3">
+            </div>
+          </div>
+        </div>
+        <div class="progress-line" id="progressLine">—</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iii.</span>спостереження</div></div>
+      <div class="panel-body">
+        <div class="stat-grid">
+          <div class="stat accent"><div class="label"><span class="sym">t</span>час</div><div class="value" id="st_t">0</div></div>
+          <div class="stat accent"><div class="label"><span class="sym">X</span>частка перетвореного</div><div class="value" id="st_X">0.000</div></div>
+          <div class="stat"><div class="label"><span class="sym">X</span><sub>KJMA</sub> теорія</div><div class="value" id="st_Xth">0.000</div></div>
+          <div class="stat"><div class="label"><span class="sym">dX</span>/dt швидкість</div><div class="value" id="st_rate">0.000</div></div>
+          <div class="stat"><div class="label"><span class="sym">N</span><sub>з</sub> реальних зерен</div><div class="value" id="st_grains">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">N</span><sub>ф</sub> фантомів відкинуто</div><div class="value" id="st_phantom">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">⟨A⟩</span>середня площа зерна</div><div class="value sm" id="st_area">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">⟨R⟩</span>еквівалентний радіус</div><div class="value sm" id="st_rad">—</div></div>
+
+          <div class="stat-group-title">підгонка Аврамі за ансамблем · вікно 0.05 &lt; X &lt; 0.95</div>
+          <div class="stat"><div class="label"><span class="sym">n</span>показник Аврамі</div><div class="value" id="st_n">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">k</span>константа швидкості</div><div class="value" id="st_k">—</div></div>
+          <div class="stat exact"><div class="label"><span class="sym">n</span>теорія</div><div class="value" id="st_nth">—</div></div>
+          <div class="stat exact"><div class="label"><span class="sym">k</span>теорія</div><div class="value" id="st_kth">—</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">iv.</span>кінетика <span style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· X(t)</span></div>
+        <div class="panel-header-right">
+          <div class="legend">
+            <span class="legend-item" data-info="obs_X"><span class="legend-swatch" style="background:#0066cc;"></span><span class="legend-name">X</span> симуляція</span>
+            <span class="legend-item" data-info="obs_Xth"><span class="legend-swatch" style="background:transparent;border-top:2px dashed #1d8348;height:0;"></span>KJMA</span>
+            <span class="legend-item" data-info="obs_rate"><span class="legend-swatch" style="background:#b7791f;"></span>dX/dt</span>
+          </div>
+          <button class="icon-btn" id="pngXBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="xGraph" style="height:300px;"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">v.</span>графік Аврамі <span style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· ln(−ln(1−X))</span></div>
+        <div class="panel-header-right">
+          <div class="legend">
+            <span class="legend-item" data-info="obs_av"><span class="legend-swatch" style="background:#0066cc;"></span>дані</span>
+            <span class="legend-item" data-info="obs_fit"><span class="legend-swatch" style="background:transparent;border-top:2px dashed #b7791f;height:0;"></span>фіт</span>
+            <span class="legend-item" data-info="obs_avth"><span class="legend-swatch" style="background:transparent;border-top:2px dashed #1d8348;height:0;"></span>теорія</span>
+          </div>
+          <button class="icon-btn" id="pngABtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="aGraph" style="height:300px;"></canvas>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">vi.</span>розподіл зерен і перевірка</div>
+      <div class="panel-header-right"><button class="icon-btn" id="pngHBtn">↓ PNG</button></div>
+    </div>
+    <div class="panel-body" style="padding:14px 18px 0;">
+      <table class="params" style="width:100%;font-size:12.5px;">
+        <thead><tr><th>величина</th><th>виміряно</th><th>теорія</th><th>зміст</th></tr></thead>
+        <tbody id="checkBody"><tr><td colspan="4">натисніть «Прорахувати»</td></tr></tbody>
+      </table>
+    </div>
+    <canvas class="graph-canvas" id="hGraph" style="height:280px;"></canvas>
+    <div class="panel-body" style="padding:10px 18px 14px;font-size:11.5px;color:var(--text-mute);line-height:1.6;" id="hCaption"></div>
+  </div>
+
+</div>
+</div>
+
+<div class="page" id="page-docs">
+  <div class="docs-layout">
+    <aside class="docs-toc">
+      <div class="docs-toc-title">Зміст</div>
+      <ul class="docs-toc-list" id="docsTocList">
+        <li><a href="#sec-what"><span class="roman">i.</span>Що описує модель</a></li>
+        <li><a href="#sec-ext"><span class="roman">ii.</span>Розширений об'єм</a></li>
+        <li><a href="#sec-n"><span class="roman">iii.</span>Показник Аврамі</a></li>
+        <li><a href="#sec-impl"><span class="roman">iv.</span>Як це пораховано</a></li>
+        <li><a href="#sec-meas"><span class="roman">v.</span>Вимірювання</a></li>
+        <li><a href="#sec-mosaic"><span class="roman">vi.</span>Мозаїка зерен</a></li>
+        <li><a href="#sec-exp"><span class="roman">vii.</span>Досліди</a></li>
+        <li><a href="#sec-params"><span class="roman">viii.</span>Параметри</a></li>
+        <li><a href="#sec-limits"><span class="roman">ix.</span>Обмеження</a></li>
+        <li><a href="#sec-refs"><span class="roman">x.</span>Джерела</a></li>
+      </ul>
+    </aside>
+    <article class="docs-content">
+      <h1>Кристалізація · <em>модель Колмогорова–Аврамі</em></h1>
+      <p class="lede">Перетворення, що йде через зародження і ріст — кристалізація розплаву, рекристалізація деформованого металу, виділення другої фази — розвивається у два етапи: спершу де-не-де виникають зародки нової фази, потім вони ростуть, доки не зіткнуться. Складність у тому, що зростаючі області перекриваються, і просте додавання їхніх об'ємів дає більше за одиницю. Класичний прийом обходить це через поняття розширеного об'єму й дає рівняння з показником, що прямо вказує на механізм: чи зародки з'явилися всі одразу, чи виникають безперервно, і чи обмежений ріст процесами на межі розділу, чи дифузією. Модель розкидає зародки випадково, точно враховує перекриття і вимірює показник із розрахунку, замість постулювати його.</p>
+
+      <section id="sec-what">
+        <h2><span class="roman">i.</span>Що описує модель</h2>
+        <p>Переохолоджений розплав або пересичений твердий розчин перетворюється не одразу. Спочатку десь виникають зародки нової фази, потім кожен з них росте, і нарешті зростаючі зерна стикаються й перестають рости на спільних межах. Останнє називають <em class="acc">імпінджментом</em> — саме він робить задачу нетривіальною: без нього перетворена частка просто додавалася б.</p>
+        <p>Модель задається трьома припущеннями:</p>
+        <ul class="bullet-list">
+          <li><b>Зародки випадкові й однорідні</b> — пуассонівський процес у просторі (і в часі, якщо зародження безперервне).</li>
+          <li><b>Ріст ізотропний</b> — кожне зерно було б колом (у 3D — кулею), якби йому не заважали сусіди.</li>
+          <li><b>Закон росту однаковий для всіх</b> — або R = G·t (контроль на межі), або R = √(D·t) (контроль дифузією).</li>
+        </ul>
+        <p>Модель одночасно й проста, і напрочуд точна: у своїх припущеннях вона дає <em>точний</em>, а не наближений результат.</p>
+      </section>
+
+      <section id="sec-ext">
+        <h2><span class="roman">ii.</span>Розширений об'єм і трюк Колмогорова</h2>
+        <p>Прямо порахувати площу об'єднання перекривних кіл важко. Колмогоров і, незалежно, Джонсон з Мелом та Аврамі обійшли це так. Спершу рахують <em class="acc">розширену</em> частку X<sub>ext</sub> — суму площ усіх зерен, ніби вони ростуть крізь одне одного й крізь межі:</p>
+        <div class="formula-block" data-tex="X_{\text{ext}}(t) = \int_0^t I(t')\,A\bigl(t-t'\bigr)\,dt'"><span class="formula-fallback">X_ext(t) = ∫₀ᵗ I(t')·A(t − t') dt'</span></div>
+        <p>де A(τ) — площа окремого зерна віком τ. Далі ключове міркування: якщо зародки утворюють пуассонівський процес, то ймовірність того, що <em>дана точка</em> не накрита жодним зерном, дорівнює ймовірності відсутності точок пуассонівського процесу у відповідній області простору-часу, тобто exp(−X<sub>ext</sub>). Звідси</p>
+        <div class="formula-block" data-tex="X(t) = 1 - e^{-X_{\text{ext}}(t)} = 1 - e^{-k t^{\,n}}"><span class="formula-fallback">X(t) = 1 − exp(−X_ext) = 1 − exp(−k tⁿ)</span></div>
+        <div class="callout">Тонкий момент — <b>фантомні зародки</b>. У розширений об'єм входять і ті зародки, що випали в уже перетворену область, хоча фізично вони не виникають. Саме таке «нечесне» врахування і робить формулу точною: воно перетворює задачу на бульову модель випадкових кіл, для якої ймовірність порожнечі відома точно. Аврамі ввів фантоми свідомо, і цей крок досі обговорюють у літературі.</div>
+      </section>
+
+      <section id="sec-n">
+        <h2><span class="roman">iii.</span>Показник Аврамі та його зміст</h2>
+        <p>Показник складається з двох внесків: розмірності росту й того, чи додаються нові зародки з часом.</p>
+        <div class="formula-block" data-tex="n = \underbrace{d\cdot p}_{\text{ріст}} + \underbrace{a}_{\text{зародження}},\qquad p = 1\ (\text{лінійний}),\ \ p = \tfrac12\ (\text{дифузійний})"><span class="formula-fallback">n = d·p + a; p = 1 (лінійний ріст), p = 1/2 (дифузійний); a = 0 (миттєве зародження), a = 1 (безперервне)</span></div>
+        <p>де d — розмірність (тут 2), a = 0 при миттєвому зародженні та a = 1 при безперервному. Для двовимірної комірки одиничної площі:</p>
+        <table class="params">
+          <thead><tr><th>зародження</th><th>ріст</th><th>n</th><th>k</th></tr></thead>
+          <tbody>
+            <tr><td class="plain">миттєве, N зародків</td><td class="plain">R = Gt</td><td>2</td><td>πNG²</td></tr>
+            <tr><td class="plain">безперервне, інтенсивність I</td><td class="plain">R = Gt</td><td>3</td><td>πIG²/3</td></tr>
+            <tr><td class="plain">миттєве, N зародків</td><td class="plain">R = √(Dt)</td><td>1</td><td>πND</td></tr>
+            <tr><td class="plain">безперервне, інтенсивність I</td><td class="plain">R = √(Dt)</td><td>2</td><td>πID/2</td></tr>
+          </tbody>
+        </table>
+        <p>У тривимірному випадку кожне «d» додає одиницю: 3 і 4 для лінійного росту, 3/2 і 5/2 для дифузійного. Саме тому в експерименті з дробовим n (скажімо, 2.4) роблять висновок про змішаний механізм: наприклад, зародження, що вичерпується з часом, або анізотропний ріст.</p>
+        <p class="muted">Константа k залежить від температури через G та I, і зазвичай обидві — експоненційні функції температури з протилежними тенденціями. Звідси характерні C-подібні діаграми ізотермічних перетворень: при малому переохолодженні бракує рушійної сили, при великому — рухливості.</p>
+      </section>
+
+      <section id="sec-impl">
+        <h2><span class="roman">iv.</span>Як це пораховано</h2>
+        <p>Модель не робить кроків у часі. Замість цього один раз будується <em class="acc">поле часу перетворення</em> τ(r) — момент, коли точка r стає частиною нової фази:</p>
+        <div class="formula-block" data-tex="\tau(\mathbf r) = \min_k \Bigl[\,t_k + \frac{|\mathbf r - \mathbf r_k|}{G}\Bigr]\quad\text{або}\quad \tau(\mathbf r) = \min_k \Bigl[\,t_k + \frac{|\mathbf r - \mathbf r_k|^2}{D}\Bigr]"><span class="formula-fallback">τ(r) = min по зародках [t_k + |r − r_k|/G] або [t_k + |r − r_k|²/D]</span></div>
+        <p>Мінімум точний, бо перетворена область у будь-який момент — це просто об'єднання кіл навколо зародків. Звідси три переваги: X(t) виходить точним для растру, без накопичення похибки; анімація зводиться до порогу вже готового поля, тому час можна вільно перемотувати; площі зерен беруться з того самого поля.</p>
+        <p>Комірка замкнена в тор, відстані рахуються за правилом мінімального образу. Растр M×M задає роздільність: 288² — це 83 тисячі точок.</p>
+        <h3><span class="num">1.</span>Фантоми в програмі</h3>
+        <p>За замовчуванням фантомні зародки відкидаються: якщо в момент t<sub>k</sub> точка зародка вже перетворена, зародок не створюється. Перемикач дозволяє ввімкнути їх і подивитися, що зміниться. Тут є красивий факт:</p>
+        <ul class="bullet-list">
+          <li><b>Лінійний ріст.</b> Фантом не впливає <em>взагалі ні на що</em>. Фронт, що вже дійшов до його точки, дійде до будь-якої іншої точки раніше за нього, бо швидкості однакові. Перевірка в програмі дає збіг часів перетворення до останнього знака.</li>
+          <li><b>Дифузійний ріст.</b> Фантом уже може виграти: його фронт стартує з нуля й спершу росте швидко (похідна √t нескінченна на старті), тоді як старий фронт уже сповільнився. Тому реальний процес трохи відрізняється від класичної формули KJMA — це відома поправка, пов'язана з просторовою кореляцією зародків.</li>
+        </ul>
+      </section>
+
+      <section id="sec-meas">
+        <h2><span class="roman">v.</span>Вимірювання і підгонка</h2>
+        <p>X(t) — частка комірок растру з τ ≤ t, усереднена за ансамблем незалежних реалізацій. Показник знаходиться лінійною підгонкою в координатах Аврамі:</p>
+        <div class="formula-block" data-tex="\ln\bigl[-\ln(1-X)\bigr] = n\ln t + \ln k"><span class="formula-fallback">ln(−ln(1 − X)) = n·ln t + ln k</span></div>
+        <p>Вікно підгонки 0.05 &lt; X &lt; 0.95. Хвости відкидаються свідомо: на початку заважає дискретність растру (перші зерна менші за комірку), у кінці — скінченний розмір системи, бо останні незаймані ділянки порівнянні з коміркою.</p>
+        <div class="callout">Формула KJMA точна для нескінченної системи й у середньому по ансамблю. Одна реалізація з невеликим числом зародків систематично дає завищений показник: при N = 60 виходить n ≈ 2.1 замість 2. Причина не в коді, а в статистиці: флуктуації числа й розташування зародків роблять криву крутішою. Збільшення N до 600 або усереднення за 20 реалізаціями повертає n = 1.99–2.00.</div>
+      </section>
+
+      <section id="sec-mosaic">
+        <h2><span class="roman">vi.</span>Мозаїка зерен</h2>
+        <p>Коли перетворення завершене, кожна точка належить тому зародку, чий фронт дійшов першим. Виходить розбиття площини, яке залежить від режиму зародження:</p>
+        <ul class="bullet-list">
+          <li><b>Миттєве зародження, лінійний ріст</b> — це точно <em class="acc">діаграма Вороного</em>: усі фронти стартують разом з однаковою швидкістю, тож межа між сусідами — серединний перпендикуляр. Середня площа зерна дорівнює 1/N, розподіл вузький.</li>
+          <li><b>Безперервне зародження</b> — <em class="acc">мозаїка Джонсона–Мела</em>. Ранні зародки встигають вирости великими, пізні затиснуті між ними, межі стають дугами. Розподіл площ помітно ширший і асиметричний.</li>
+        </ul>
+        <p>Панель vi показує гістограму площ у одиницях середньої площі, а таблиця перевіряє очевидне, але корисне співвідношення ⟨A⟩·N<sub>з</sub> = 1: зерна замощують комірку без проміжків.</p>
+      </section>
+
+      <section id="sec-exp">
+        <h2><span class="roman">vii.</span>Досліди</h2>
+        <ul class="bullet-list">
+          <li><b>Показник як відбиток механізму.</b> Пройдіть усі чотири комбінації зародження і росту з ансамблем 15: виміряні n мають дати 2, 3, 1, 2.</li>
+          <li><b>Чому одна реалізація обманює.</b> Поставте ансамбль 1 і N = 40, потім N = 400. Подивіться, як n наближається до 2.</li>
+          <li><b>Фантоми.</b> Дифузійний ріст, безперервне зародження: порівняйте кількість зерен і криву X(t) з увімкненими й вимкненими фантомами. При лінійному рості різниці не буде.</li>
+          <li><b>Вороний проти Джонсона–Мела.</b> Вигляд «Мозаїка» для миттєвого та безперервного зародження, потім порівняйте гістограми площ.</li>
+          <li><b>Масштабування.</b> Подвойте G при незмінному N: крива X(t) стискається вдвічі по часу, а k росте вчетверо, бо k ∝ G².</li>
+          <li><b>Дрібне зерно.</b> Збільшуйте N або I: перетворення прискорюється, а середній розмір зерна падає — це і є класичний рецепт подрібнення структури модифікаторами.</li>
+        </ul>
+      </section>
+
+      <section id="sec-params">
+        <h2><span class="roman">viii.</span>Параметри</h2>
+        <table class="params">
+          <thead><tr><th>параметр</th><th>діапазон</th><th>зміст</th></tr></thead>
+          <tbody>
+            <tr><td>N</td><td>5 – 600</td><td>Число зародків при миттєвому зародженні (комірка має одиничну площу).</td></tr>
+            <tr><td>I</td><td>10 – 3000</td><td>Інтенсивність безперервного зародження, зародків на одиницю площі за одиницю часу.</td></tr>
+            <tr><td>G</td><td>0.02 – 1</td><td>Швидкість росту межі при лінійному законі.</td></tr>
+            <tr><td>D</td><td>0.002 – 0.2</td><td>Стала параболічного росту R = √(Dt).</td></tr>
+            <tr><td>растр</td><td>224 – 448</td><td>Роздільність поля τ(r).</td></tr>
+            <tr><td>реалізацій</td><td>1 – 30</td><td>Розмір ансамблю для X(t) і підгонки.</td></tr>
+            <tr><td>фантоми</td><td>вимкнені / враховані</td><td>Чи створювати зародки в уже перетвореній області.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="sec-limits">
+        <h2><span class="roman">ix.</span>Обмеження</h2>
+        <ul class="bullet-list">
+          <li><b>Двовимірність.</b> Показники в 3D на одиницю більші; якісно все те саме.</li>
+          <li><b>Ізотропний ріст.</b> Реальні кристали ростуть швидше вздовж певних напрямів, і зерна виходять огранованими. Це змінює форму мозаїки, хоча показник n часто лишається.</li>
+          <li><b>Немає теплового та дифузійного зв'язку.</b> Прихована теплота нагріває розплав і гальмує ріст, а дифузійні поля сусідніх виділень перекриваються. У моделі кожне зерно росте так, ніби воно єдине.</li>
+          <li><b>Однорідне зародження.</b> Насправді зародки сидять на домішках, границях і дефектах, тобто корельовані в просторі. Це помітно змінює кінетику і є темою окремої літератури.</li>
+          <li><b>Скінченна комірка й растр.</b> Звідси завищений показник при малому числі зародків і обмеження вікна підгонки.</li>
+        </ul>
+      </section>
+
+      <section id="sec-refs">
+        <h2><span class="roman">x.</span>Джерела</h2>
+        <ol class="ref-list">
+          <li>А. Н. Колмогоров, <em>К статистической теории кристаллизации металлов</em>, Изв. АН СССР, сер. матем. <b>3</b>, 355 (1937).
+            <span class="why">Першоджерело: строгий геометричний вивід формули для випадкових зародків.</span></li>
+          <li>W. A. Johnson, R. F. Mehl, <em>Reaction kinetics in processes of nucleation and growth</em>, Trans. AIME <b>135</b>, 416 (1939).
+            <span class="why">Незалежний вивід і застосування до перетворень у сталях.</span></li>
+          <li>M. Avrami, <em>Kinetics of Phase Change. I. General Theory</em>, J. Chem. Phys. <b>7</b>, 1103 (1939). <a href="https://doi.org/10.1063/1.1750380" target="_blank" rel="noopener">doi:10.1063/1.1750380</a>
+            <span class="why">Загальна теорія; тут уводяться фантомні зародки.</span></li>
+          <li>M. Avrami, <em>Kinetics of Phase Change. II</em>, J. Chem. Phys. <b>8</b>, 212 (1940). <a href="https://doi.org/10.1063/1.1750631" target="_blank" rel="noopener">doi:10.1063/1.1750631</a>
+            <span class="why">Випадковий розподіл зародків, зв'язок X і розширеного об'єму.</span></li>
+          <li>M. Avrami, <em>Kinetics of Phase Change. III. Granulation, Phase Change and Microstructure</em>, J. Chem. Phys. <b>9</b>, 177 (1941). <a href="https://doi.org/10.1063/1.1750872" target="_blank" rel="noopener">doi:10.1063/1.1750872</a>
+            <span class="why">Мікроструктура та розподіл зерен після перетворення.</span></li>
+          <li>M. Fanfoni, M. Tomellini, <em>The Johnson–Mehl–Avrami–Kolmogorov model: a brief review</em>, Il Nuovo Cimento D <b>20</b>, 1171 (1998). <a href="https://doi.org/10.1007/BF03185527" target="_blank" rel="noopener">doi:10.1007/BF03185527</a>
+            <span class="why">Компактний сучасний огляд моделі та меж її застосовності.</span></li>
+          <li>M. Tomellini, M. Fanfoni, <em>Why phantom nuclei must be considered in the Johnson–Mehl–Avrami–Kolmogoroff kinetics</em>, Phys. Rev. B <b>55</b>, 14071 (1997). <a href="https://doi.org/10.1103/PhysRevB.55.14071" target="_blank" rel="noopener">doi:10.1103/PhysRevB.55.14071</a>
+            <span class="why">Роль фантомних зародків, яку перевіряє перемикач у цій моделі.</span></li>
+          <li>M. Tomellini, M. Fanfoni, <em>Connection between phantom and spatial correlation in the Kolmogorov–Johnson–Mehl–Avrami model: a brief review</em>, Physica A <b>590</b>, 126748 (2022). <a href="https://arxiv.org/abs/2106.06336" target="_blank" rel="noopener">arXiv:2106.06336</a>
+            <span class="why">Сучасний огляд відхилень від KJMA через просторову кореляцію зародків.</span></li>
+        </ol>
+      </section>
+    </article>
+  </div>
+</div>
+
+</div>
+<script src="../js/models/model-3_1-kjma.js"></script>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

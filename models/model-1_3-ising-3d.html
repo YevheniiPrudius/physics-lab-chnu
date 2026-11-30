@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Монте-Карло 3D · модель Ізінга · лабораторія</title>
+<!-- meta:start -->
+<meta name="description" content="Тривимірний варіант моделі з аналізом просторового впорядкування.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Монте-Карло 3D · модель Ізінга · лабораторія">
+<meta property="og:description" content="Тривимірний варіант моделі з аналізом просторового впорядкування.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/models/model-1_3-ising-3d.html">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/models/model-1_3-ising-3d.css">
+</head>
+<body>
+<div class="app">
+
+<nav class="top-nav">
+  <a class="home-link" href="../index.html" aria-label="Повернутися на головну сторінку">← На головну</a>
+  <div class="top-nav-tabs" aria-label="Перемикання сторінок моделі">
+    <button id="tab-sim" class="active" data-page="sim"><span class="nav-title">Симуляція</span></button>
+    <button id="tab-docs" data-page="docs"><span class="nav-title">Документація</span></button>
+  </div>
+</nav>
+
+<!-- ====================================================== СИМУЛЯЦІЯ -->
+<div class="page active" id="page-sim">
+
+<header>
+  <div class="title-block">
+    <h1>Монте-Карло 3D · <em>модель Ізінга</em></h1>
+    <p class="subtitle">ІНТЕРАКТИВНА ЛАБОРАТОРІЯ · ПРОСТА КУБІЧНА ҐРАТКА · ПЕРІОДИЧНІ МЕЖІ · METROPOLIS · ГЛАУБЕР · WOLFF · СКІНЧЕННИЙ СКЕЙЛІНГ І КРИТИЧНІ ПОКАЗНИКИ</p>
+  </div>
+  <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusLabel">PAUSE</span></div>
+</header>
+
+<div class="panels">
+
+  <!-- i. ҐРАТКА -->
+  <div class="panel spin-panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">i.</span>просторова конфігурація</div>
+      <div class="panel-header-right">
+        <div class="view-toggle" id="latToggle">
+          <button data-view="cube" class="active">Куб</button>
+          <button data-view="slices">Зрізи</button>
+          <button data-view="minority">Меншість 3D</button>
+          <button data-view="cluster">Кластер Wolff</button>
+        </div>
+        <div class="spin-legend">
+          <span class="sw" style="background:#0066cc"></span> +1
+          <span class="sw" style="background:#d9e1ea"></span> −1
+        </div>
+        <button class="icon-btn" id="pngLatBtn">↓ PNG</button>
+      </div>
+    </div>
+    <canvas class="spin-canvas" id="latCanvas" style="height:520px;"></canvas>
+    <div class="gauge">
+      <span class="gauge-label">розріз</span>
+      <input type="range" id="cut_slider" min="1" max="24" step="1" value="24" style="flex:1;">
+      <span class="gauge-val" id="cut_val">24 / 24</span>
+    </div>
+    <div class="gauge">
+      <span class="gauge-label">m</span>
+      <canvas id="gaugeCanvas"></canvas>
+      <span class="gauge-val" id="gaugeVal">0.000</span>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <!-- ii. КЕРУВАННЯ -->
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">ii.</span>керування</div></div>
+      <div class="panel-body">
+        <div class="button-row">
+          <button class="primary" id="startBtn">▶ Старт</button>
+          <button id="pauseBtn">‖ Пауза</button>
+          <button class="danger" id="resetBtn">↻ Скинути</button>
+          <button id="csvBtn">↓ CSV</button>
+        </div>
+        <div class="select-group" style="margin-top:14px;"><label>Режим</label><div id="modeMount"></div></div>
+        <div class="select-group"><label>Алгоритм</label><div id="algoMount"></div></div>
+        <div class="select-group"><label>Початок</label><div id="initMount"></div></div>
+        <div class="select-group"><label>Взаємодія</label><div id="interMount"></div></div>
+
+        <div class="controls-grid" style="margin-top:18px;">
+          <div>
+            <div class="slider-block" id="blk_L">
+              <div class="slider-label"><span class="name" data-info="L">L · ґратка L×L×L</span><span class="value" id="L_val">16</span></div>
+              <input type="range" id="L_slider" min="0" max="7" step="1" value="2">
+            </div>
+            <div class="slider-block" id="blk_T">
+              <div class="slider-label"><span class="name" data-info="T"><span class="greek">T</span> · температура, J/k<sub>B</sub></span><span class="value" id="T_val">4.00 · T/T꜀ = 0.89</span></div>
+              <div class="tc-track"><input type="range" id="T_slider" min="0" max="10" step="0.01" value="4"><div class="tc-mark" aria-hidden="true"><span>T꜀</span></div></div>
+              <button class="icon-btn" id="tcBtn" style="margin-top:6px;font-size:11px;">T = T<sub>c</sub> = 4.5115</button>
+            </div>
+            <div class="slider-block" id="blk_h">
+              <div class="slider-label"><span class="name" data-info="h"><span class="greek">h</span> · поле, J</span><span class="value" id="h_val">0.000</span></div>
+              <input type="range" id="h_slider" min="-1" max="1" step="0.005" value="0">
+            </div>
+            <div class="slider-block" id="blk_therm">
+              <div class="slider-label"><span class="name" data-info="therm">термалізація, sweeps</span><span class="value" id="therm_val">500</span></div>
+              <input type="range" id="therm_slider" min="0" max="5000" step="50" value="500">
+            </div>
+            <div class="slider-block" id="blk_speed">
+              <div class="slider-label"><span class="name" data-info="speed">швидкість часу</span><span class="value" id="speed_val">0.2×</span></div>
+              <input type="range" id="speed_slider" min="0" max="9" step="1" value="1">
+            </div>
+          </div>
+          <div>
+            <div class="slider-block" id="blk_T1">
+              <div class="slider-label"><span class="name" data-info="T1"><span class="greek">T</span><sub>поч</sub> · скан</span><span class="value" id="T1_val">6.00</span></div>
+              <input type="range" id="T1_slider" min="1" max="10" step="0.05" value="6">
+            </div>
+            <div class="slider-block" id="blk_T2">
+              <div class="slider-label"><span class="name" data-info="T2"><span class="greek">T</span><sub>кін</sub> · скан</span><span class="value" id="T2_val">3.00</span></div>
+              <input type="range" id="T2_slider" min="1" max="10" step="0.05" value="3">
+            </div>
+            <div class="slider-block" id="blk_dT">
+              <div class="slider-label"><span class="name" data-info="dT">Δ<span class="greek">T</span> · крок скану</span><span class="value" id="dT_val">0.20</span></div>
+              <input type="range" id="dT_slider" min="0.02" max="1" step="0.01" value="0.2">
+            </div>
+            <div class="slider-block" id="blk_neq">
+              <div class="slider-label"><span class="name" data-info="neq">термалізація точки, sweeps</span><span class="value" id="neq_val">300</span></div>
+              <input type="range" id="neq_slider" min="20" max="5000" step="20" value="300">
+            </div>
+            <div class="slider-block" id="blk_nmeas">
+              <div class="slider-label"><span class="name" data-info="nmeas">вимірювання точки, sweeps</span><span class="value" id="nmeas_val">2000</span></div>
+              <input type="range" id="nmeas_slider" min="200" max="20000" step="100" value="2000">
+            </div>
+            <div class="slider-block" id="blk_Lmax">
+              <div class="slider-label"><span class="name" data-info="Lmax">L<sub>max</sub> · скейлінг</span><span class="value" id="Lmax_val">24</span></div>
+              <input type="range" id="Lmax_slider" min="2" max="7" step="1" value="4">
+            </div>
+          </div>
+        </div>
+        <div class="progress-line" id="progressLine">—</div>
+      </div>
+    </div>
+
+    <!-- iii. СПОСТЕРЕЖЕННЯ -->
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iii.</span>спостереження</div></div>
+      <div class="panel-body">
+        <div class="stat-grid">
+          <div class="stat accent"><div class="label"><span class="sym">t</span>sweeps</div><div class="value" id="st_t">0</div></div>
+          <div class="stat"><div class="label"><span class="sym">T</span>зараз · <span class="sym">h</span></div><div class="value sm" id="st_Th">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">e</span>енергія / спін</div><div class="value" id="st_e">—</div></div>
+          <div class="stat"><div class="label" id="st_m_lbl"><span class="sym">m</span>намагніченість</div><div class="value" id="st_m">—</div></div>
+          <div class="stat"><div class="label" id="st_acc_lbl"><span class="sym">A</span>прийняття</div><div class="value sm" id="st_acc">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">n</span>вимірювань у середньому</div><div class="value sm" id="st_n">0</div></div>
+
+          <div class="stat-group-title">середнє за вимірюваннями ± похибка (jackknife)</div>
+          <div class="stat"><div class="label"><span class="sym">⟨e⟩</span></div><div class="value sm" id="av_e">—</div></div>
+          <div class="stat"><div class="label" id="av_m_lbl"><span class="sym">⟨|m|⟩</span></div><div class="value sm" id="av_m">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">c</span>теплоємність / спін</div><div class="value sm" id="av_c">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">χ</span>сприйнятливість</div><div class="value sm" id="av_chi">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">U</span><sub>4</sub> кумулянт Біндера</div><div class="value sm" id="av_U">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">ξ</span><sub>2</sub>/L кореляційна довжина</div><div class="value sm" id="av_xi">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">τ</span><sub>int</sub> для |m|, sweeps</div><div class="value sm" id="av_tau">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">⟨|C|⟩</span>/T покращена оцінка χ</div><div class="value sm" id="av_imp">—</div></div>
+
+          <div class="stat-group-title">довідкові значення, L → ∞, h = 0 (точного розв'язку в 3D немає)</div>
+          <div class="stat exact"><div class="label"><span class="sym">e</span>ряд / T<sub>c</sub></div><div class="value" id="ex_u">—</div></div>
+          <div class="stat exact"><div class="label"><span class="sym">m</span><sub>0</sub> низькотемп. ряд</div><div class="value" id="ex_m">—</div></div>
+          <div class="stat exact"><div class="label"><span class="sym">χ</span>високотемп. ряд</div><div class="value" id="ex_c">—</div></div>
+          <div class="stat exact"><div class="label"><span class="sym">T</span><sub>c</sub> · ξ ~ |t|<sup>−ν</sup></div><div class="value" id="ex_xi">4.5115</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- iv / v -->
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">iv.</span>енергія <span style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· e(t)</span></div>
+        <div class="panel-header-right">
+          <div class="legend">
+            <span class="legend-item" data-info="obs_e"><span class="legend-swatch" style="background:#0066cc;"></span><span class="legend-name">e</span></span>
+            <span class="legend-item" data-info="obs_u"><span class="legend-swatch" style="background:transparent;border-top:2px dashed #1d8348;height:0;"></span><span class="legend-name">u</span> ряд</span>
+          </div>
+          <button class="icon-btn" id="pngEBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="eGraph"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">v.</span>намагніченість <span style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· m(t)</span></div>
+        <div class="panel-header-right">
+          <div class="legend">
+            <span class="legend-item" data-info="obs_m"><span class="legend-swatch" style="background:#0066cc;"></span><span class="legend-name">m</span></span>
+            <span class="legend-item" data-info="obs_m0"><span class="legend-swatch" style="background:transparent;border-top:2px dashed #1d8348;height:0;"></span><span class="legend-name">±m</span><sub>0</sub> ряд</span>
+          </div>
+          <button class="icon-btn" id="pngMBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="mGraph"></canvas>
+    </div>
+  </div>
+
+  <!-- vi / vii -->
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">vi.</span>розподіл <span style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· P(m)</span></div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="histToggle">
+            <button data-view="P" class="active">P(m)</button>
+            <button data-view="F">−ln P / N</button>
+          </div>
+          <button class="icon-btn" id="pngHBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="hGraph"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">vii.</span>кореляції <span style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· G(r)</span></div>
+        <div class="panel-header-right">
+          <div class="legend">
+            <span class="legend-item" data-info="obs_G"><span class="legend-swatch" style="background:#0066cc;"></span><span class="legend-name">G</span>(r)</span>
+            <span class="legend-item" data-info="obs_xi"><span class="legend-swatch" style="background:transparent;border-top:2px dashed #1d8348;height:0;"></span>e<sup>−r/ξ₂</sup></span>
+          </div>
+          <button class="icon-btn" id="pngGBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="gGraph"></canvas>
+    </div>
+  </div>
+
+  <!-- viii. СКАН -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">viii.</span>термодинаміка · скан по T</div>
+      <div class="panel-header-right">
+        <div class="series-legend" id="seriesLegend"></div>
+        <div class="view-toggle" id="scanToggle">
+          <button data-view="m" class="active">⟨|m|⟩</button>
+          <button data-view="e">⟨e⟩</button>
+          <button data-view="c">c</button>
+          <button data-view="chi">χ</button>
+          <button data-view="U">U₄</button>
+          <button data-view="xi">ξ₂/L</button>
+        </div>
+        <button class="icon-btn" id="clearScanBtn">очистити</button>
+        <button class="icon-btn" id="pngScanBtn">↓ PNG</button>
+      </div>
+    </div>
+    <canvas class="graph-canvas" id="scanGraph" style="height:360px;"></canvas>
+    <div class="panel-body" style="padding:10px 18px 14px;font-size:11.5px;color:var(--text-mute);line-height:1.6;" id="scanCaption"></div>
+  </div>
+
+  <!-- ix. СКІНЧЕННИЙ СКЕЙЛІНГ -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">ix.</span>скінченний скейлінг · критичні показники</div>
+      <div class="panel-header-right">
+        <div class="view-toggle" id="fssToggle">
+          <button data-view="chi" class="active">χ(L)</button>
+          <button data-view="m">⟨|m|⟩(L)</button>
+          <button data-view="U">U₄, ξ₂/L</button>
+          <button data-view="e">e(L)</button>
+        </div>
+        <button class="icon-btn" id="pngFssBtn">↓ PNG</button>
+      </div>
+    </div>
+    <div class="panel-body" style="padding:14px 18px 0;">
+      <table class="params" style="width:100%;font-size:12.5px;">
+        <thead><tr><th>величина</th><th>виміряно</th><th>теорія (конформний бутстреп / МК)</th><th>зміст</th></tr></thead>
+        <tbody id="fssBody"><tr><td colspan="4">оберіть режим «Скінченний скейлінг» і натисніть «Старт»</td></tr></tbody>
+      </table>
+    </div>
+    <canvas class="graph-canvas" id="fssGraph" style="height:320px;"></canvas>
+    <div class="panel-body" style="padding:10px 18px 14px;font-size:11.5px;color:var(--text-mute);line-height:1.6;" id="fssCaption"></div>
+  </div>
+
+</div><!-- /panels -->
+</div><!-- /page-sim -->
+
+<div class="page" id="page-docs">
+  <div class="docs-layout">
+    <aside class="docs-toc">
+      <div class="docs-toc-title">Зміст</div>
+      <ul class="docs-toc-list" id="docsTocList">
+        <li><a href="#sec-model"><span class="roman">i.</span>Модель у 3D</a></li>
+        <li><a href="#sec-ref"><span class="roman">ii.</span>Довідкові значення</a></li>
+        <li><a href="#sec-series"><span class="roman">iii.</span>Розклади в ряди</a></li>
+        <li><a href="#sec-algo"><span class="roman">iv.</span>Алгоритми</a></li>
+        <li><a href="#sec-obs"><span class="roman">v.</span>Спостережувані</a></li>
+        <li><a href="#sec-space"><span class="roman">vi.</span>Просторове впорядкування</a></li>
+        <li><a href="#sec-fss"><span class="roman">vii.</span>Скінченний скейлінг</a></li>
+        <li><a href="#sec-dim"><span class="roman">viii.</span>1D · 2D · 3D · MF</a></li>
+        <li><a href="#sec-modes"><span class="roman">ix.</span>Режими і досліди</a></li>
+        <li><a href="#sec-limits"><span class="roman">x.</span>Обмеження</a></li>
+        <li><a href="#sec-refs"><span class="roman">xi.</span>Джерела</a></li>
+      </ul>
+    </aside>
+    <article class="docs-content">
+      <h1>Монте-Карло 3D · <em>модель Ізінга</em></h1>
+      <p class="lede">Проста кубічна ґратка, у кожному вузлі спін ±1, взаємодія лише з шістьма найближчими сусідами — найпростіша модель одновісного феромагнетика або бінарного сплаву, схильного до розшарування. На відміну від площини, де працює модель 1.2, точного розв'язку для трьох вимірів не існує, тому Монте-Карло тут не ілюстрація теорії, а основний інструмент вимірювання. Симуляція рахує ланцюжок систем різного розміру й користується тим, що поблизу критичної точки результат залежить від розміру за передбачуваним законом: зі скінченного скейлінгу видобуваються температура переходу й критичні показники, які потім звіряються з найточнішими сучасними значеннями.</p>
+
+      <section id="sec-model">
+        <h2><span class="roman">i.</span>Модель на простій кубічній ґратці</h2>
+        <div class="formula-block" data-tex="\mathcal{H} = -J\sum_{\langle i,j\rangle} s_i s_j - H\sum_i s_i,\qquad s_i = \pm1,\quad N = L^3,\quad z = 6"><span class="formula-fallback">𝓗 = −J Σ⟨ij⟩ sᵢsⱼ − H Σ sᵢ,  N = L³,  z = 6</span></div>
+        <p>Кожен вузол має 6 сусідів, на вузол припадає 3 зв'язки, тож основний стан має енергію e = −3J. Межі періодичні: ґратка замкнена в тривимірний тор. Одиниці J = k<sub>B</sub> = 1.</p>
+        <p>Онзагер розв'язав 2D-модель, звівши її до вільних ферміонів. Для 3D подібного перетворення не знайдено попри 80 років спроб. Усе, що відомо про критичну точку, отримано чисельно (Монте-Карло, ряди, ренормгрупа) або методом конформного бутстрепу.</p>
+      </section>
+
+      <section id="sec-ref">
+        <h2><span class="roman">ii.</span>Довідкові значення</h2>
+        <table class="params">
+          <thead><tr><th>величина</th><th>значення</th><th>джерело</th></tr></thead>
+          <tbody>
+            <tr><td>K<sub>c</sub> = J/k<sub>B</sub>T<sub>c</sub></td><td>0.221 654 626(5) → T<sub>c</sub> = 4.511 523</td><td class="plain">МК, L до 1024³ (Ferrenberg, Xu, Landau 2018)</td></tr>
+            <tr><td>ν</td><td>0.629 971(4)</td><td class="plain">конформний бутстреп (Kos et al. 2016)</td></tr>
+            <tr><td>η</td><td>0.036 298(2)</td><td class="plain">там само</td></tr>
+            <tr><td>β = ν(1 + η)/2</td><td>0.326 42</td><td class="plain">скейлінгове співвідношення</td></tr>
+            <tr><td>γ = ν(2 − η)</td><td>1.237 08</td><td class="plain">скейлінгове співвідношення</td></tr>
+            <tr><td>α = 2 − 3ν</td><td>0.110 09</td><td class="plain">гіперскейлінг</td></tr>
+            <tr><td>ω (поправки)</td><td>0.832(6)</td><td class="plain">МК, скінченний скейлінг (Hasenbusch 2010)</td></tr>
+            <tr><td>U₄* (тор)</td><td>0.465 48</td><td class="plain">Hasenbusch 2010</td></tr>
+            <tr><td>(ξ₂/L)* (тор)</td><td>0.6431</td><td class="plain">Hasenbusch 2010</td></tr>
+            <tr><td>e<sub>c</sub></td><td>−0.990 63(4)</td><td class="plain">FSS-аналіз МК (Nerattini et al. 2014)</td></tr>
+          </tbody>
+        </table>
+        <p>Показники універсальні: ті самі значення мають будь-які одновісні феромагнетики, бінарні сплави, суміші рідин і точка «рідина–пара», якщо вони належать до класу 3D Ізінга. Натомість K<sub>c</sub> і e<sub>c</sub> неуніверсальні — вони залежать від мікроскопічної ґратки. U₄* і (ξ₂/L)* універсальні в межах класу, але залежать від форми системи та граничних умов (тут — куб із періодичними межами), а не від деталей ґратки.</p>
+      </section>
+
+      <section id="sec-series">
+        <h2><span class="roman">iii.</span>Розклади в ряди: точні границі</h2>
+        <h3><span class="num">1.</span>Низькі температури</h3>
+        <p>Збудження упорядкованого стану — перевернуті спіни. Один перевернутий спін розриває 6 зв'язків (ΔE = 12J), два сусідні — 10 зв'язків (ΔE = 20J), таких пар 3 на вузол. З u = e<sup>−4K</sup>:</p>
+        <div class="formula-block" data-tex="m_0 = 1 - 2u^3 - 12u^5 + O(u^6),\qquad e = -3 + 12u^3 + 60u^5 + O(u^6)"><span class="formula-fallback">m₀ = 1 − 2u³ − 12u⁵ + …,  e = −3 + 12u³ + 60u⁵ + …</span></div>
+        <p>Показано при T ≤ 2.6, де відкинуті члени менші за 10⁻³.</p>
+        <h3><span class="num">2.</span>Високі температури</h3>
+        <p>З v = tanh K приведена сприйнятливість — це сума по блуканнях на ґратці. Коефіцієнти дорівнюють кількості зв'язних шляхів з поправками на петлі:</p>
+        <div class="formula-block" data-tex="k_BT\chi = 1 + 6v + 30v^2 + 150v^3 + 726v^4 + 3510v^5 + 16710v^6 + 79494v^7 + 375174v^8 + \dots"><span class="formula-fallback">k_BTχ = 1 + 6v + 30v² + 150v³ + 726v⁴ + …</span></div>
+        <p>6 = z сусідів; 30 = 6·5 кроків без повернення; 726 = 6·5³ − 24, бо віднімаються квадратні петлі. Енергія з урахуванням петель довжини 4 і 6 (3 квадрати і 22 шестикутники на вузол):</p>
+        <div class="formula-block" data-tex="e = -\Bigl[3v + (1 - v^2)\bigl(12v^3 + 132v^5\bigr)\Bigr] + O(v^7)"><span class="formula-fallback">e = −[3v + (1 − v²)(12v³ + 132v⁵)] + …</span></div>
+        <p>Показано лише при T ≥ 8. Перевірка показала, що ближче до T<sub>c</sub> обрізаний ряд систематично відхиляється від МК: при T = 7 енергія на 0.7 % (6σ), при T = 5.5 сприйнятливість на 23 %. Відношення v/v<sub>c</sub> там близьке до 1, і дев'яти членів замало. Між 2.6 і 8 довідкою служать дані МК і значення e<sub>c</sub> у самій T<sub>c</sub>.</p>
+      </section>
+
+      <section id="sec-algo">
+        <h2><span class="roman">iv.</span>Алгоритми</h2>
+        <p>Метрополіс і Глаубер — як у моделі 1.2, але ΔE = 2sᵢ(Σ₆sⱼ + h) набуває 7 значень. Для Вольффа P<sub>add</sub> = 1 − e<sup>−2K</sup> не залежить від розмірності. Під час вимірювань «sweep» Вольффа — фіксована кількість кластерів n<sub>c</sub> ≈ N/⟨|C|⟩. Правило «поки не перевернуто N спінів» зміщує вибірку, це показано в моделі 1.2.</p>
+        <p>Для Вольффа при h = 0 діє <em class="acc">покращена оцінка</em> (improved estimator):</p>
+        <div class="formula-block" data-tex="\langle |C|\rangle_{\text{Wolff}} = N\langle m^2\rangle = k_BT\,\chi"><span class="formula-fallback">⟨|C|⟩ = N⟨m²⟩ = k_BTχ</span></div>
+        <p>Вона випливає з представлення Фортюїна–Кастелейна: у ньому ймовірність того, що вузли i та j опиняться в одному кластері, дорівнює ⟨sᵢsⱼ⟩, тож середній розмір кластера, вирощеного з випадкового вузла, ⟨|C|⟩ = Σⱼ⟨sᵢsⱼ⟩ = N⟨m²⟩ = k<sub>B</sub>Tχ — повна сприйнятливість. На панелі iii обидві величини показано поруч — це незалежна перевірка алгоритму. Критичне сповільнення: Метрополіс z ≈ 2.02, Вольфф z ≈ 0.3 для 3D.</p>
+      </section>
+
+      <section id="sec-obs">
+        <h2><span class="roman">v.</span>Спостережувані</h2>
+        <div class="formula-block" data-tex="\frac{c}{k_B} = \frac{N(\langle e^2\rangle - \langle e\rangle^2)}{(k_BT)^2},\quad \chi' = \frac{N(\langle m^2\rangle - \langle|m|\rangle^2)}{k_BT},\quad \chi = \frac{N\langle m^2\rangle}{k_BT},\quad U_4 = 1 - \frac{\langle m^4\rangle}{3\langle m^2\rangle^2}"><span class="formula-fallback">c, χ′, χ, U₄ — як у моделі 1.2</span></div>
+        <p>Нове порівняно з 2D — <em class="acc">кореляційна довжина другого моменту</em>. Вона обчислюється зі структурного фактора на найменшому ненульовому хвильовому векторі k<sub>min</sub> = 2π/L, усередненому по трьох осях:</p>
+        <div class="formula-block" data-tex="F = \frac{1}{N}\Bigl\langle\Bigl|\sum_j s_j e^{i k_{\min} x_j}\Bigr|^2\Bigr\rangle,\qquad \xi_2 = \frac{1}{2\sin(\pi/L)}\sqrt{\frac{\chi_0}{F} - 1}"><span class="formula-fallback">ξ₂ = √(χ₀/F − 1) / (2 sin(π/L))</span></div>
+        <p>Це скінченнорозмірне узагальнення формули Орнштейна–Церніке S(k) ∝ 1/(1 + k²ξ²). Чисельник χ₀ = N⟨m²⟩ при h = 0; при h ≠ 0 програма бере зв'язний варіант χ₀ = N(⟨m²⟩ − ⟨m⟩²), бо там ⟨m⟩ ≠ 0 і повний ⟨m²⟩ завищував би довжину. ξ₂ має зміст довжини при T ≥ T<sub>c</sub>; нижче переходу N⟨m²⟩ містить внесок m₀², і величина росте як L<sup>d/2</sup>, тож слугує лише для пошуку перетину. У T<sub>c</sub> відношення ξ₂/L — універсальне число. Похибки рахуються методом jackknife на 20 блоках, як у моделі 1.2.</p>
+      </section>
+
+      <section id="sec-space">
+        <h2><span class="roman">vi.</span>Аналіз просторового впорядкування</h2>
+        <ul class="bullet-list">
+          <li><b>Куб.</b> Три видимі грані ґратки в ізометрії. Повзунок «розріз» вирізає куб c×c×c і показує внутрішні шари.</li>
+          <li><b>Зрізи.</b> Три ортогональні площини xy, xz, yz через вершину розрізу. Порівняйте з картинками моделі 1.2: у зрізі 3D-системи при T<sub>c</sub>(3D) &gt; T<sub>c</sub>(2D) плями менші й дрібніші.</li>
+          <li><b>Меншість 3D.</b> Хмара спінів меншості (протилежних до знаку m), від далеких до близьких. Нижче T<sub>c</sub> це ізольовані краплі-флуктуації. Біля T<sub>c</sub> вони зливаються у фрактальні скупчення. Вище T<sub>c</sub> «меншість» займає майже половину об'єму і перколює.</li>
+          <li><b>Кластер Wolff.</b> Найбільший кластер Фортюїна–Кастелейна, перевернутий за останній sweep. У T<sub>c</sub> це фрактал з розмірністю d<sub>F</sub> = d − β/ν ≈ 2.48, тож середній кластер ∝ L<sup>γ/ν</sup>.</li>
+          <li><b>G(r).</b> Кореляційна функція вздовж трьох осей: вище T<sub>c</sub> спадає ∝ e<sup>−r/ξ</sup> (пунктир — нахил з виміряного ξ₂), при T<sub>c</sub> — степенево, ∝ r<sup>−(1+η)</sup>. При h = 0 віднімається ⟨|m|⟩², а не точно нульове ⟨m⟩², тому в парамагнітній фазі крива зсунута донизу — докладне застереження про цей вибір див. у документації моделі 1.2; при h ≠ 0 віднімається звичайне ⟨m⟩².</li>
+          <li><b>P(m) і −ln P/N.</b> Виміряна ефективна вільна енергія Ландау. При T<sub>c</sub> розподіл має характерну двогорбу форму з універсальним профілем.</li>
+        </ul>
+      </section>
+
+      <section id="sec-fss">
+        <h2><span class="roman">vii.</span>Скінченний скейлінг і вимірювання показників</h2>
+        <p>У T<sub>c</sub> кореляційна довжина нескінченна, і єдиним масштабом скінченної системи стає L. Тоді будь-яка величина з показником x (∝ ξ<sup>x/ν</sup>) масштабується як L<sup>x/ν</sup>:</p>
+        <div class="formula-block" data-tex="\chi(L) \propto L^{\gamma/\nu}\bigl(1 + b\,L^{-\omega}\bigr),\qquad \langle|m|\rangle(L)\propto L^{-\beta/\nu}\bigl(1 + b'L^{-\omega}\bigr)"><span class="formula-fallback">χ ∝ L^(γ/ν), ⟨|m|⟩ ∝ L^(−β/ν)</span></div>
+        <div class="formula-block" data-tex="e(L) = e_c + a\,L^{-(d - 1/\nu)},\qquad U_4(L)\to U_4^*,\qquad \xi_2/L \to (\xi_2/L)^*"><span class="formula-fallback">e(L) = e_c + a·L^(−(d − 1/ν)),  U₄ → U₄*,  ξ₂/L → 0.6431</span></div>
+        <p>Режим «Скінченний скейлінг» проходить L = 8, 12, 16, … до L<sub>max</sub> при фіксованій T. Нахили знаходяться зваженим МНК у log-log, e<sub>c</sub> — лінійною екстраполяцією за x = L<sup>−1.41</sup>. Для L ≥ 32 кількість вимірювань автоматично зменшується, щоб розрахунок лишався розумним за часом.</p>
+        <p>Поправки до скейлінгу ∝ L<sup>−ω</sup> з ω ≈ 0.83 на ґратках L ≤ 32 ще помітні: γ/ν виходить ≈ 1.99 замість 1.964. У роботах з точністю до 10⁻⁴ ці поправки включають у фіт явно і беруть L до 1024.</p>
+      </section>
+
+      <section id="sec-dim">
+        <h2><span class="roman">viii.</span>Роль розмірності: 1D · 2D · 3D · середнє поле</h2>
+        <table class="params">
+          <thead><tr><th></th><th>1D</th><th>2D (модель 1.2)</th><th>3D (ця модель)</th><th>MF (модель 1.1)</th></tr></thead>
+          <tbody>
+            <tr><td>z</td><td>2</td><td>4</td><td>6</td><td>—</td></tr>
+            <tr><td>k<sub>B</sub>T<sub>c</sub>/J</td><td>0</td><td>2.269</td><td>4.512</td><td>z</td></tr>
+            <tr><td>T<sub>c</sub>/T<sub>c</sub><sup>MF</sup></td><td>0</td><td>0.567</td><td>0.752</td><td>1</td></tr>
+            <tr><td>β</td><td>—</td><td>1/8</td><td>0.326</td><td>1/2</td></tr>
+            <tr><td>γ</td><td>—</td><td>7/4</td><td>1.237</td><td>1</td></tr>
+            <tr><td>ν</td><td>—</td><td>1</td><td>0.630</td><td>1/2</td></tr>
+            <tr><td>α</td><td>—</td><td>0 (log)</td><td>0.110</td><td>0 (стрибок)</td></tr>
+            <tr><td>U₄* (тор)</td><td>—</td><td>0.611</td><td>0.465</td><td>—</td></tr>
+          </tbody>
+        </table>
+        <p>Із ростом d флуктуації слабшають. T<sub>c</sub> наближається до середньопольового значення, а показники — до 1/2, 1, 1/2, 0. При d ≥ 4 середнє поле стає точним (критерій Гінзбурга).</p>
+      </section>
+
+      <section id="sec-modes">
+        <h2><span class="roman">ix.</span>Режими і досліди</h2>
+        <ul class="bullet-list">
+          <li><b>Рівновага.</b> Сталі T і h, накопичення статистики. Спробуйте T = 3, 4.51, 6 з видом «Меншість 3D».</li>
+          <li><b>Скан по T.</b> 6.0 → 3.0 з кроком 0.2 для L = 8, 12, 16 (Вольфф). На вигляді «U₄» та «ξ₂/L» криві перетнуться біля 4.51.</li>
+          <li><b>Скінченний скейлінг.</b> T = T<sub>c</sub>, L<sub>max</sub> = 24 або 32. Таблиця панелі ix дає γ/ν, β/ν, e<sub>c</sub>, U₄* і ξ₂/L. Потім поставте T = 4.40 або 4.60: нахили «зламаються», а U₄ поповзе з L — так і знаходять T<sub>c</sub>.</li>
+          <li><b>Порівняння з 2D.</b> Та сама T/T<sub>c</sub> = 0.9 тут і в моделі 1.2: у 3D намагніченість ближча до 1, бо флуктуації слабші.</li>
+        </ul>
+        <table class="params">
+          <thead><tr><th>параметр</th><th>діапазон</th><th>зміст</th></tr></thead>
+          <tbody>
+            <tr><td>L</td><td>8 – 48</td><td>Ребро куба, N = L³ до 110 592.</td></tr>
+            <tr><td>T</td><td>0 – 10</td><td>Температура, J/k<sub>B</sub>; кнопка «T = T<sub>c</sub>».</td></tr>
+            <tr><td>h</td><td>−1 – 1</td><td>Поле, J.</td></tr>
+            <tr><td>n<sub>eq</sub></td><td>20 – 5000</td><td>Термалізація для точки скану або розміру в скейлінгу.</td></tr>
+            <tr><td>n<sub>meas</sub></td><td>200 – 20 000</td><td>Вимірювання для точки скану або розміру в скейлінгу.</td></tr>
+            <tr><td>L<sub>max</sub></td><td>16 – 48</td><td>Найбільший розмір серії скейлінгу.</td></tr>
+            <tr><td>розріз</td><td>1 – L</td><td>Розмір вирізаного куба у 3D-видах.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="sec-limits">
+        <h2><span class="roman">x.</span>Обмеження</h2>
+        <ul class="bullet-list">
+          <li><b>Малі L.</b> Браузер обмежує L ≤ 48. Точність показників залежить від діапазону L, тривалості прогонів і поправок ∝ L<sup>−0.83</sup>: на типових налаштуваннях відхилення від еталонів — порядку кількох відсотків, і строго воно не контролюється.</li>
+          <li><b>Без переважування гістограм.</b> Професійні дослідження інтерполюють дані між температурами (histogram reweighting). Тут кожна T моделюється окремо.</li>
+          <li><b>Ізінгові спіни, короткодіючий обмін.</b> Дипольна взаємодія, анізотропія кристала і домішки реальних магнетиків не враховані; вони можуть змінити клас універсальності.</li>
+          <li><b>Візуалізація.</b> 3D-види — проєкції. Для L = 48 хмара меншості може містити десятки тисяч точок, тож малюється через кадр.</li>
+        </ul>
+      </section>
+
+      <section id="sec-refs">
+        <h2><span class="roman">xi.</span>Джерела</h2>
+        <p class="muted">Усі джерела відкриті: повні тексти вільно доступні у PDF.</p>
+        <ol class="ref-list">
+          <li>A. M. Ferrenberg, J. Xu, D. P. Landau, <em>Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model</em>, Phys. Rev. E <b>97</b>, 043301 (2018). <a href="https://arxiv.org/abs/1806.03558" target="_blank" rel="noopener">arXiv:1806.03558</a>
+            <span class="why">Найточніше МК-значення K<sub>c</sub> = 0.221654626(5), тобто T<sub>c</sub> = 4.5115; алгоритм Вольффа на ґратках від 16³ до 1024³. → розділи ii, vii.</span></li>
+          <li>F. Kos, D. Poland, D. Simmons-Duffin, A. Vichi, <em>Precision islands in the Ising and O(N) models</em>, JHEP <b>08</b>, 036 (2016). <a href="https://arxiv.org/abs/1603.04436" target="_blank" rel="noopener">arXiv:1603.04436</a>
+            <span class="why">Критичні показники 3D Ізінга з конформного бутстрепу: ν і η з 6–7 знаками, з яких скейлінговими співвідношеннями отримано β, γ, α таблиці. → розділи ii, vii.</span></li>
+          <li>A. Pelissetto, E. Vicari, <em>Critical phenomena and renormalization-group theory</em>, Phys. Rep. <b>368</b>, 549 (2002). <a href="https://arxiv.org/abs/cond-mat/0012164" target="_blank" rel="noopener">arXiv:cond-mat/0012164</a>
+            <span class="why">Енциклопедичний огляд класу 3D Ізінга: критичні показники, амплітуди, високо- і низькотемпературні ряди, МК та експерименти. → розділи ii, iii, viii.</span></li>
+          <li>M. Hasenbusch, <em>Finite size scaling study of lattice models in the three-dimensional Ising universality class</em>, Phys. Rev. B <b>82</b>, 174433 (2010). <a href="https://arxiv.org/abs/1004.4486" target="_blank" rel="noopener">arXiv:1004.4486</a>
+            <span class="why">Універсальні U₄* і (ξ₂/L)* для тора, показник поправок до скейлінгу ω = 0.832(6). → розділи ii, v, vii.</span></li>
+          <li>R. Nerattini, A. Trombettoni, L. Casetti, <em>Critical energy density of O(n) models in d = 3</em>, J. Stat. Mech. (2014). <a href="https://arxiv.org/abs/1407.7966" target="_blank" rel="noopener">arXiv:1407.7966</a>
+            <span class="why">Енергія на вузол при T<sub>c</sub> з МК і скінченного скейлінгу: e<sub>c</sub> = −0.99063(4) — границя екстраполяції e(L). → розділи ii, vii.</span></li>
+          <li>J.-C. Walter, G. T. Barkema, <em>An introduction to Monte Carlo methods</em>, Physica A <b>418</b>, 78 (2015). <a href="https://arxiv.org/abs/1404.0209" target="_blank" rel="noopener">arXiv:1404.0209</a>
+            <span class="why">Вступ до Монте-Карло на прикладі моделі Ізінга: детальний баланс та ергодичність, Метрополіс (розд. 3), кластерний алгоритм Вольффа (розд. 4), термалізація і час автокореляції (розд. 7). → розділ iv.</span></li>
+          <li>M. Weigel, W. Janke, <em>Error estimation and reduction with cross correlations</em>, Phys. Rev. E <b>81</b>, 066701 (2010). <a href="https://arxiv.org/abs/1002.4517" target="_blank" rel="noopener">arXiv:1002.4517</a>
+            <span class="why">Похибки корельованих даних МК: блоки, jackknife і крос-кореляції між величинами з одного ряду вимірювань — метод, яким тут обчислено похибки c, χ, U₄ і ξ₂/L. → розділ v.</span></li>
+        </ol>
+      </section>
+    </article>
+  </div>
+</div>
+
+</div>
+<script src="../js/models/model-1_3-ising-3d.js"></script>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

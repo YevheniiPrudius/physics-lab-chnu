@@ -1,0 +1,20 @@
+Віртуальна лабораторія «Термодинаміка і кінетика»
+Copyright (c) 2026 Прудіус Є. О. (Yevhenii Prudius), Гусак А. М. (A. M. Gusak)
+Черкаський національний університет імені Богдана Хмельницького
+
+Усі матеріали цього проєкту — програмний код, сторінки моделей, документація,
+глосарій і рисунки — поширюються за ліцензією Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0).
+
+All materials in this project — source code, model pages, documentation,
+glossary and figures — are licensed under the Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0).
+
+Короткий виклад українською / Human-readable summary (Ukrainian):
+  https://creativecommons.org/licenses/by-nc-sa/4.0/deed.uk
+Повний юридичний текст / Full legal code:
+  https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+Винятки / Exceptions:
+  vendor/katex/      — KaTeX, MIT License (див. vendor/katex/LICENSE)
+  vendor/mp4-muxer/  — mp4-muxer, MIT License (див. vendor/mp4-muxer/LICENSE)

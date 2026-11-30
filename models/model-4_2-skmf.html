@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKMF · стохастична кінетична модель середнього поля · лабораторія</title>
+<!-- meta:start -->
+<meta name="description" content="Стохастична кінетична модель середнього поля: зародження в метастабільному сплаві та спінодальний розпад.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="SKMF · стохастична кінетична модель середнього поля · лабораторія">
+<meta property="og:description" content="Стохастична кінетична модель середнього поля: зародження в метастабільному сплаві та спінодальний розпад.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/models/model-4_2-skmf.html">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/models/model-4_2-skmf.css">
+</head>
+<body>
+<div class="app">
+
+<nav class="top-nav">
+  <a class="home-link" href="../index.html" aria-label="Повернутися на головну сторінку">← На головну</a>
+  <div class="top-nav-tabs" aria-label="Перемикання сторінок моделі">
+    <button id="tab-sim" class="active" data-page="sim"><span class="nav-title">Симуляція</span></button>
+    <button id="tab-docs" data-page="docs"><span class="nav-title">Документація</span></button>
+  </div>
+</nav>
+
+<div class="page active" id="page-sim">
+
+<header>
+  <div class="title-block">
+    <h1>SKMF · <em>стохастична кінетична модель середнього поля</em></h1>
+    <p class="subtitle">ІНТЕРАКТИВНА ЛАБОРАТОРІЯ · БІНАРНИЙ СПЛАВ A–B · КІНЕТИКА МАРТІНА + ШУМ ЛАНЖЕВЕНА · ЗАРОДЖЕННЯ В МЕТАСТАБІЛЬНІЙ ОБЛАСТІ · СПІНОДАЛЬНИЙ РОЗПАД</p>
+  </div>
+  <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusLabel">PAUSE</span></div>
+</header>
+
+<div class="panels">
+
+  <div class="row-two">
+    <div class="panel spin-panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">i.</span>поле концентрації</div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="viewToggle">
+            <button data-view="c" class="active">c(r)</button>
+            <button data-view="p">Виділення</button>
+          </div>
+          <button class="icon-btn" id="pngMainBtn">↓ PNG</button>
+          <button class="icon-btn" id="videoMainBtn" title="Завантажити збережену історію як відео (MP4); швидкість обирається в меню">↓ відео</button>
+        </div>
+      </div>
+      <canvas class="spin-canvas" id="mainCanvas" style="height:420px;"></canvas>
+      <div class="scrubber" id="scrubber">
+        <span class="scrubber-label">час</span>
+        <div class="scrubber-track" id="scrubberTrack">
+          <div class="scrubber-rail"></div>
+          <div class="scrubber-fill" id="scrubberFill"></div>
+          <div class="scrubber-thumb" id="scrubberThumb"></div>
+        </div>
+        <span class="scrubber-time" id="scrubberTime"><span class="live">live</span></span>
+        <button class="scrubber-back-btn" id="scrubberBackBtn" hidden>↻ live</button>
+      </div>
+      <div class="panel-body" style="padding:8px 18px 12px;font-size:11px;color:var(--text-mute);" id="mainCaption"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">ii.</span>фазова діаграма <span style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· клікніть, щоб обрати стан</span></div>
+        <div class="panel-header-right"><button class="icon-btn" id="pngPhaseBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="graph-canvas" id="phaseGraph" style="height:420px;cursor:crosshair;"></canvas>
+      <div class="panel-body" style="padding:8px 18px 12px;font-size:11px;color:var(--text-mute);line-height:1.6;" id="phaseCaption"></div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">iii.</span>керування</div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="backendToggle">
+            <button data-backend="auto" class="active">Авто</button>
+            <button data-backend="gpu">GPU</button>
+            <button data-backend="cpu">CPU</button>
+          </div>
+          <span class="backend-badge" id="backendBadge">—</span>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="button-row">
+          <button class="primary" id="startBtn">▶ Старт</button>
+          <button id="pauseBtn">‖ Пауза</button>
+          <button class="danger" id="resetBtn">↻ Скинути</button>
+          <button id="csvBtn">↓ CSV</button>
+        </div>
+        <div class="select-group" style="margin-top:14px;">
+          <label>Режим</label>
+          <div id="modeMount"></div>
+        </div>
+        <div class="controls-grid" style="margin-top:14px;">
+          <div>
+            <div class="slider-block" id="blk_L">
+              <div class="slider-label"><span class="name" data-info="L">L · ґратка L×L</span><span class="value" id="L_val">64</span></div>
+              <input type="range" id="L_slider" min="48" max="128" step="1" value="64">
+            </div>
+            <div class="slider-block" id="blk_T">
+              <div class="slider-label"><span class="name" data-info="T">T / T<sub>c</sub> · температура</span><span class="value" id="T_val">0.40</span></div>
+              <input type="range" id="T_slider" min="0.35" max="1.1" step="0.01" value="0.4">
+            </div>
+            <div class="slider-block" id="blk_c0">
+              <div class="slider-label"><span class="name" data-info="c0">c<sub>0</sub> · частка атомів A</span><span class="value" id="c0_val">0.500</span></div>
+              <input type="range" id="c0_slider" min="0.01" max="0.99" step="0.005" value="0.5">
+            </div>
+          </div>
+          <div>
+            <div class="slider-block" id="blk_An">
+              <div class="slider-label"><span class="name" data-info="An">A<sub>n</sub> · амплітуда шуму</span><span class="value" id="An_val">0.20</span></div>
+              <input type="range" id="An_slider" min="0" max="0.8" step="0.01" value="0.2">
+            </div>
+            <div class="slider-block" id="blk_M">
+              <div class="slider-label"><span class="name" data-info="M">M · дифузійна асиметрія</span><span class="value" id="M_val">0.00</span></div>
+              <input type="range" id="M_slider" min="-0.5" max="0.5" step="0.05" value="0">
+            </div>
+            <div class="slider-block" id="blk_speed">
+              <div class="slider-label"><span class="name" data-info="speed">швидкість часу</span><span class="value" id="speed_val">1×</span></div>
+              <input type="range" id="speed_slider" min="0" max="7" step="1" value="3">
+            </div>
+          </div>
+        </div>
+        <div class="progress-line" id="progressLine">—</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iv.</span>спостереження</div></div>
+      <div class="panel-body">
+        <div class="stat-grid">
+          <div class="stat accent"><div class="label"><span class="sym">t</span>час, 1/Γ₀</div><div class="value" id="st_t">0</div></div>
+          <div class="stat accent"><div class="label"><span class="sym">N</span>виділень</div><div class="value" id="st_np">0</div></div>
+          <div class="stat"><div class="label"><span class="sym">f</span>частка нової фази</div><div class="value" id="st_frac">0.000</div></div>
+          <div class="stat"><div class="label"><span class="sym">t</span><sub>інк</sub> перше виділення</div><div class="value" id="st_tinc">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">n</span><sub>max</sub> найбільше скупчення</div><div class="value sm" id="st_mean">—</div></div>
+          <div class="stat"><div class="label"><span class="sym">σ²</span>дисперсія c</div><div class="value sm" id="st_var">—</div></div>
+          <div class="stat exact"><div class="label"><span class="sym">c</span><sub>α</sub> / c<sub>β</sub> бінодаль</div><div class="value sm" id="st_bin">—</div></div>
+          <div class="stat exact"><div class="label"><span class="sym">c</span><sub>s</sub> спінодаль</div><div class="value sm" id="st_sp">—</div></div>
+        </div>
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--text-mute);line-height:1.75;" id="st_extra">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">v.</span>розподіл складу <span style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;">· P(c)</span></div>
+        <div class="panel-header-right">
+          <div class="legend"><span class="legend-item" data-info="obs_bin"><span class="legend-swatch" style="background:transparent;border-top:2px dashed #1d8348;height:0;"></span>c<sub>α</sub>, c<sub>β</sub></span></div>
+          <button class="icon-btn" id="pngHistBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="histGraph" style="height:280px;"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">vi.</span>кінетика розпаду</div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="kinToggle">
+            <button data-view="n" class="active">N(t), f(t)</button>
+            <button data-view="s">найбільше скупчення</button>
+            <button data-view="v">σ²(t)</button>
+          </div>
+          <button class="icon-btn" id="pngKinBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="kinGraph" style="height:280px;"></canvas>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="page" id="page-docs">
+  <div class="docs-layout">
+    <aside class="docs-toc">
+      <div class="docs-toc-title">Зміст</div>
+      <ul class="docs-toc-list" id="docsTocList">
+        <li><a href="#sec-idea"><span class="roman">i.</span>Навіщо SKMF</a></li>
+        <li><a href="#sec-eq"><span class="roman">ii.</span>Основне рівняння</a></li>
+        <li><a href="#sec-rates"><span class="roman">iii.</span>Частоти обміну</a></li>
+        <li><a href="#sec-thermo"><span class="roman">iv.</span>Рівновага і фазова діаграма</a></li>
+        <li><a href="#sec-noise"><span class="roman">v.</span>Шум Ланжевена</a></li>
+        <li><a href="#sec-num"><span class="roman">vi.</span>Чисельна схема</a></li>
+        <li><a href="#sec-regions"><span class="roman">vii.</span>Три області</a></li>
+        <li><a href="#sec-exp"><span class="roman">viii.</span>Досліди</a></li>
+        <li><a href="#sec-limits"><span class="roman">ix.</span>Обмеження</a></li>
+        <li><a href="#sec-refs"><span class="roman">x.</span>Джерела</a></li>
+      </ul>
+    </aside>
+    <article class="docs-content">
+      <h1>SKMF · <em>стохастична кінетична модель середнього поля</em></h1>
+      <p class="lede">Модель описує розпад бінарного сплаву A–B на квадратній ґратці. У кожному вузлі зберігається не конкретний атом, а ймовірність c, що там атом A; вона змінюється через обміни атомами з сусідами з частотами, які залежать від локального оточення (кінетичне середнє поле). Таке детерміноване рівняння відтворює рівновагу і спінодальний розпад, але не описує зародження: для нього потрібні флуктуації. Тому до частот обміну додано шум Ланжевена, і одна модель охоплює всі три області фазової діаграми — стабільну, метастабільну із зародженням і нестабільну зі спінодальним розпадом.</p>
+
+      <section id="sec-idea">
+        <h2><span class="roman">i.</span>Навіщо потрібен SKMF</h2>
+        <p>Є два крайні підходи до кінетики сплаву. <b>Кінетичне Монте-Карло</b> розігрує кожен стрибок кожного атома: воно фізично повне, зокрема саме зароджує нову фазу, але повільне. <b>Кінетика середнього поля</b> Мартіна (1990) замінює атоми ймовірностями і розв'язує систему звичайних диференціальних рівнянь: це швидко, але рівняння детерміновані.</p>
+        <p>Детермінованість і є проблемою. Зародження — це подолання бар'єра випадковою флуктуацією. Якщо флуктуацій немає, система в метастабільному стані ніколи не дізнається, що існує вигідніший стан. KMF у метастабільній області стоїть на місці скільки завгодно довго.</p>
+        <div class="callout">Ідея SKMF: залишити дешеві рівняння середнього поля, але повернути в них флуктуації — додати до частот обміну випадкову величину з нульовим середнім. Автори показали, що так модель відтворює результати кінетичного Монте-Карло, лишаючись значно дешевшою.</div>
+      </section>
+
+      <section id="sec-eq">
+        <h2><span class="roman">ii.</span>Основне рівняння</h2>
+        <p>Зміна частки A у вузлі i — це баланс обмінів з усіма Z сусідами:</p>
+        <div class="formula-block" data-tex="\frac{dc_i}{dt} = -\sum_{j=1}^{Z}\Bigl[c_i(1-c_j)\bigl(\Gamma_{ij} + \delta\Gamma^{\text{Lang}}_{ij}\bigr) - c_j(1-c_i)\bigl(\Gamma_{ji} + \delta\Gamma^{\text{Lang}}_{ji}\bigr)\Bigr]"><span class="formula-fallback">dc_i/dt = −Σ_j [c_i(1−c_j)(Γ_ij + δΓ_ij) − c_j(1−c_i)(Γ_ji + δΓ_ji)]</span></div>
+        <p>Множник c<sub>i</sub>(1 − c<sub>j</sub>) — імовірність того, що у вузлі i атом A, а в сусідньому j атом B, тобто обмін узагалі можливий. Γ<sub>ij</sub> — частота такого обміну в середньому полі, δΓ — шум. Сума побудована так, що кожен потік віднімається в одному вузлі й додається в сусідньому, тому повна кількість A зберігається точно.</p>
+      </section>
+
+      <section id="sec-rates">
+        <h2><span class="roman">iii.</span>Частоти обміну</h2>
+        <p>Частота обміну залежить від того, наскільки міцно атоми, що стрибають, зв'язані зі своїм оточенням. У середньому полі оточення описується сумою ймовірностей по сусідах S<sub>i</sub> = Σ c<sub>l</sub>. Для енергій пар V<sub>AA</sub>, V<sub>BB</sub>, V<sub>AB</sub> (від'ємних для притягання) виходить</p>
+        <div class="formula-block" data-tex="\Gamma_{ij} = \Gamma_0 \exp\Bigl[\frac{(M - V)\,S_i + (M + V)\,S_j}{k_BT}\Bigr],\qquad M = \frac{V_{AA}-V_{BB}}{2},\quad V = V_{AB} - \frac{V_{AA}+V_{BB}}{2}"><span class="formula-fallback">Γ_ij = Γ₀ exp{[(M − V)S_i + (M + V)S_j]/k_BT},  M = (V_AA − V_BB)/2,  V = V_AB − (V_AA + V_BB)/2</span></div>
+        <p>V — параметр регулярного розчину, пропорційний теплоті змішування: при V &gt; 0 зв'язки A–B невигідні, і сплав прагне розшаруватися. M визначає асиметрію дифузії: наскільки рухливість атомів залежить від складу оточення.</p>
+        <p class="muted">У статті-першоджерелі частота записана саме так: Γ<sub>i,j</sub> = Γ₀·exp(+Ê<sub>i,j</sub>/k<sub>B</sub>T), де Ê<sub>i,j</sub> = (M − V)Σc<sub>l</sub> + (M + V)Σc<sub>n</sub>, перша сума — по сусідах вузла i, друга — по сусідах вузла j. На сайті авторів у показнику стоїть мінус при тому самому Ê<sub>i,j</sub>; це розходиться і зі статтею, і з виведенням нижче. Показник легко отримати з енергій зв'язків, які треба розірвати: для атома A у вузлі i це Σ[c<sub>l</sub>V<sub>AA</sub> + (1 − c<sub>l</sub>)V<sub>AB</sub>], для атома B у вузлі j — Σ[c<sub>n</sub>V<sub>AB</sub> + (1 − c<sub>n</sub>)V<sub>BB</sub>]. Коефіцієнти дають (V<sub>AA</sub> − V<sub>AB</sub>) = M − V і (V<sub>AB</sub> − V<sub>BB</sub>) = M + V, а показник виходить <em>додатним</em>: сильніше зв'язаний атом стрибає рідше. Що правильний саме такий знак, видно і з самого Γ₀ = ν·exp[(−E₀ + Z(V<sub>AB</sub> + V<sub>BB</sub>))/k<sub>B</sub>T]: стала частина енергії початкового стану входить туди з плюсом, отже так само має входити й залежна від складу частина. Фізична перевірка: при V &gt; 0 цей знак дає розшарування з T<sub>c</sub> = ZV/2k<sub>B</sub>, а протилежний давав би впорядкування.</p>
+      </section>
+
+      <section id="sec-thermo">
+        <h2><span class="roman">iv.</span>Рівновага і фазова діаграма</h2>
+        <p>У рівновазі потоки через кожен зв'язок зникають. Підставивши частоти, отримуємо умову сталості хімічного потенціалу:</p>
+        <div class="formula-block" data-tex="\ln\frac{c_i}{1-c_i} - \frac{2V}{k_BT}\,S_i = \text{const}"><span class="formula-fallback">ln[c_i/(1 − c_i)] − (2V/k_BT)·S_i = const</span></div>
+        <p>Параметр M сюди не входить: він впливає лише на швидкість, а не на рівновагу. Для однорідної фази S = Zc, і з'являються класичні результати регулярного розчину в середньому полі:</p>
+        <div class="formula-block" data-tex="k_BT_c = \frac{ZV}{2},\qquad \text{бінодаль: }\ \ln\frac{c}{1-c} = \frac{ZV}{k_BT}\,(2c-1),\qquad \text{спінодаль: }\ c(1-c) = \frac{k_BT}{2ZV}"><span class="formula-fallback">k_BT_c = ZV/2;  бінодаль: ln[c/(1−c)] = (ZV/k_BT)(2c − 1);  спінодаль: c(1 − c) = k_BT/2ZV</span></div>
+        <p>Панель ii будує обидві криві, а клік по діаграмі переносить модель у вибрану точку.</p>
+      </section>
+
+      <section id="sec-noise">
+        <h2><span class="roman">v.</span>Шум Ланжевена</h2>
+        <p>У SKMF до кожної частоти на кожному кроці додається незалежна випадкова величина:</p>
+        <div class="formula-block" data-tex="\delta\Gamma^{\text{Lang}}_{ij} = \frac{A_n}{\sqrt{dt}}\,\sqrt{3}\,(2\xi - 1),\qquad \xi \in [0, 1)"><span class="formula-fallback">δΓ = (A_n/√dt)·√3·(2ξ − 1)</span></div>
+        <p>Множник √3(2ξ − 1) має нульове середнє й одиничний середній квадрат, а 1/√dt робить шум білим, тож у границі dt → 0 результат не залежить від кроку. При скінченному кроці явна схема має похибку дискретизації: у робочому діапазоні параметрів зменшення кроку вчетверо змінює дисперсію складу на кілька відсотків. A<sub>n</sub> — єдиний новий параметр. При A<sub>n</sub> = 0 модель зводиться до KMF, зі зростанням A<sub>n</sub> дисперсія складу зростає.</p>
+        <p class="muted">Амплітуда A<sub>n</sub> не виводиться з температури автоматично: це феноменологічний параметр моделі. Автори калібрують його, зіставляючи результати SKMF з кінетичним Монте-Карло для тих самих систем.</p>
+      </section>
+
+      <section id="sec-num">
+        <h2><span class="roman">vi.</span>Чисельна схема</h2>
+        <ol class="steps">
+          <li><b>Явний метод Ейлера.</b> На процесорі кожен зв'язок обробляється один раз: потік віднімається в одному вузлі й додається в іншому. Маса зберігається з машинною точністю (~10⁻¹⁶).</li>
+          <li><b>Автоматичний крок.</b> dt вибирається так, щоб частота разом із найбільшим можливим шумом не винесла з вузла забагато за один крок: Z·Γ<sub>max</sub>·dt + Z·√3·A<sub>n</sub>·√dt ≤ 0.9, де Γ<sub>max</sub> — найбільша можлива частота при даних T і M. Тому зі зростанням A<sub>n</sub> крок зменшується.</li>
+          <li><b>Обмежувач потоку.</b> При сильному шумі окремий крок міг би винести з вузла більше атомів A, ніж там є. Тому один зв'язок не може перенести більше чверті наявного — атомів A з джерела або вільних місць у приймачі. Після суми по чотирьох зв'язках c лишається в [0, 1]. Обмежувач потрібен лише тоді, коли шум робить зворотну частоту від'ємною, і спрацьовує на кількох десятих відсотка зв'язків.</li>
+          <li><b>Розрахунок на відеокарті.</b> Ту саму схему можна рахувати через WebGL2. Поле зберігається в текстурі, і крок робиться за два проходи: перший рахує для кожного вузла суму концентрацій по сусідах S(r) і одразу обидва множники частоти, exp(aS) і exp(bS), другий складає з них частоти й рахує нову концентрацію. На відеокарті кожен вузол сам підсумовує потоки з усіма чотирма сусідами й записує лише власне значення, тож кожен зв'язок рахується двічі, з обох кінців. Випадкові числа беруться як хеш від номерів двох вузлів зв'язку, номера кроку і ключа прогону: обидва кінці бачать однакові числа, потік виходить точно антисиметричним, а для прямого і зворотного обміну числа різні. Математично незалежність хешованих чисел не доведена, але збіг дисперсії складу з теорією показує, що помітних кореляцій між ними немає. Без шуму обидві гілки дають однакове поле з точністю одинарних чисел (~10⁻⁶), з шумом збігаються дисперсія складу, рівноважні склади й час інкубації в межах розкиду. У режимі «Авто» модель робить короткий замір і лишає швидшу гілку; на ґратці 128×128 відеокарта швидша приблизно у 20 разів, на 64×64 — у кілька разів, а на слабкій відеокарті може взяти гору процесор. Поле для вимірів і кадрів історії забирається відкладеним читанням (буфер PIXEL_PACK_BUFFER і fenceSync): розрахунок не зупиняється на кожному вимірі, а дані надходять за кадр-два з точним часом запиту.</li>
+        </ol>
+        <div class="callout">Чому саме так, а не простіше. Перша версія просто обрізала c до [0, 1] — і при сильному шумі маса змінювалася на десятки відсотків. Друга обрізала від'ємні частоти нулем — але це зміщує середнє шуму, обидві частоти в середньому зростають однаково, і шум починає діяти як нескінченна температура: сплав перемішувався і зародження зникало. Обмежувач потоку не чіпає частот, спрацьовує лише на кількох десятих відсотка зв'язків і зберігає масу точно.</div>
+      </section>
+
+      <section id="sec-regions">
+        <h2><span class="roman">vii.</span>Три області фазової діаграми</h2>
+        <ul class="bullet-list">
+          <li><b>Стабільна</b> (поза бінодаллю). Однорідний сплав — рівноважний. Шум створює флуктуації, але будь-яке скупчення атомів A розчиняється назад.</li>
+          <li><b>Метастабільна</b> (між бінодаллю і спінодаллю). Розпад вигідний, але малі флуктуації затухають: є бар'єр зародження. Без шуму сплав лишається однорідним назавжди. З шумом після часу інкубації з'являються окремі виділення, які потім ростуть. Час інкубації різко залежить від пересичення — та сама експоненційна чутливість, що в моделі 4.1.</li>
+          <li><b>Нестабільна</b> (усередині спінодалі). Бар'єра немає: будь-яка флуктуація певної довжини хвилі росте експоненційно. Розпад іде одразу по всьому об'єму, утворюючи характерну взаємопроникну структуру. Шум тут не потрібен.</li>
+        </ul>
+      </section>
+
+      <section id="sec-exp">
+        <h2><span class="roman">viii.</span>Досліди</h2>
+        <ul class="bullet-list">
+          <li><b>Навіщо шум.</b> Режим «Метастабільна: зародження», потім «Метастабільна без шуму (KMF)». Перший дає виділення, другий — ні, хоч скільки чекайте. Це головний аргумент на користь SKMF.</li>
+          <li><b>Зародження проти спінодалі.</b> Порівняйте режими «Метастабільна: зародження» і «Нестабільна: спінодальний розпад». У першому окремі круглі виділення з'являються не одночасно, у другому вся площа покривається лабіринтом майже одразу. На панелі vi це видно по дисперсії: стрибок після інкубації проти плавного експоненційного росту.</li>
+          <li><b>Докритичні скупчення і поріг виявлення зародка.</b> Режим «Метастабільна: зародження», вигляд «найбільше скупчення» на панелі vi. До інкубації видно зубці: скупчення до 10–14 вузлів з'являються і розчиняються. Щойно одне переростає ~15 вузлів, модель вважає зародок виявленим: у наших прогонах такі скупчення вже не розчинялися, а росли. Це робочий поріг виявлення, а не критичний розмір із теорії зародження — той залежить від температури, пересичення й міжфазної енергії. Саме подолання бар'єра в моделі 4.1 описувалося блуканням розміру кластера.</li>
+          <li><b>Час інкубації від пересичення.</b> T/T<sub>c</sub> = 0.6, A<sub>n</sub> = 0.45, L = 64, склад 0.14 → 0.15 → 0.16. Інкубація скорочується в рази: в окремих наших прогонах — близько 300, 200 і 80–100 одиниць часу. Це приклади, а не прогноз. Зародження — випадкова подія, тож від прогону до прогону час помітно розкидається, особливо при малому пересиченні; при складі 0.12 доведеться чекати тисячі одиниць часу.</li>
+          <li><b>Рівноважні склади.</b> Після розпаду гістограма (панель v) збирається біля зеленого пунктиру — бінодалі середнього поля.</li>
+          <li><b>Асиметрія M.</b> Змініть M при тих самих T і c: кінетика прискориться або сповільниться, рівноважні склади не зміняться.</li>
+          <li><b>Вище T<sub>c</sub>.</b> Поставте T/T<sub>c</sub> = 1.05: за будь-якого складу сплав лишається однорідним.</li>
+        </ul>
+      </section>
+
+      <section id="sec-limits">
+        <h2><span class="roman">ix.</span>Обмеження</h2>
+        <ul class="bullet-list">
+          <li><b>Двовимірна квадратна ґратка (Z = 4).</b> Оригінальний SKMF рахує тривимірну ГЦК-ґратку з Z = 12. Рівняння ті самі, але число сусідів входить і в критичну температуру T<sub>c</sub> = ZV/2k<sub>B</sub>, і в межі двофазної області, тож числові значення інші. Крім того, у 2D середнє поле грубіше: справжня T<sub>c</sub> двовимірної ґраткової моделі майже вдвічі нижча за середньопольову (у 0.57 раза) (порівняйте з точним розв'язком Онзагера в моделі 1.2), тоді як у 3D похибка середнього поля значно менша.</li>
+          <li><b>Середнє поле.</b> Кореляції між сусідами враховано лише через середні ймовірності, тому T<sub>c</sub> і бінодаль — середньопольові (порівняйте з точним 2D Ізінгом у моделі 1.2).</li>
+          <li><b>Феноменологічний шум.</b> A<sub>n</sub> не пов'язана з температурою співвідношенням флуктуацій і дисипації. Кількісні швидкості зародження потребують калібрування за KMC.</li>
+          <li><b>Обмежувач потоку замість перерозподілу.</b> Щоб концентрація лишалася в межах [0, 1], тут один зв'язок за крок не може перенести більше 1/Z наявного. В оригінальному SKMF автори роблять інакше: надлишок або нестачу перерозподіляють між сусідніми вузлами з вагою за їхнім складом. Наш обмежувач спрацьовує на кількох десятих відсотка зв'язків; окремо його вплив на дисперсію складу й час інкубації не досліджено.</li>
+          <li><b>Прямий обмін.</b> Атоми міняються місцями безпосередньо, без вакансій. Вакансійний механізм змінює кінетику, але не рівновагу.</li>
+          <li><b>Одинарна точність на відеокарті.</b> GPU рахує числами float32, тому маса дрейфує на рівні 10⁻⁸–10⁻⁷ за десятки тисяч кроків замість 10⁻¹⁶ на процесорі. Для фізики це неістотно.</li>
+          <li><b>Без пружності.</b> Різниця атомних радіусів і пружні напруження, важливі для реальних виділень, не враховані.</li>
+        </ul>
+      </section>
+
+      <section id="sec-refs">
+        <h2><span class="roman">x.</span>Джерела</h2>
+        <p class="muted">Усі джерела — з відкритим доступом: повні тексти доступні у PDF, опис моделі — на сайті авторів. Розрахунки в цих роботах тривимірні; рівняння ті самі, а відмінності двовимірної ґратки описано в розділі ix.</p>
+        <ol class="ref-list">
+          <li>Z. Erdélyi, M. Pasichnyy, V. Bezpalchuk, J. J. Tomán, B. Gajdics, A. M. Gusak, <em>Stochastic kinetic mean field model</em>, Comput. Phys. Commun. <b>204</b>, 31–37 (2016). <a href="http://eprints.cdu.edu.ua/2123/1/SKMF%202016.pdf" target="_blank" rel="noopener">eprints.cdu.edu.ua/2123</a> · <a href="https://doi.org/10.1016/j.cpc.2016.03.003" target="_blank" rel="noopener">doi:10.1016/j.cpc.2016.03.003</a>
+            <span class="why">Першоджерело SKMF. Розділ 2 (с. 32): рівняння балансу потоків (1), частоти обміну в середньому полі з параметрами V і M (2)–(3), шум Ланжевена (4). Розділ 4 (с. 34–35): зв’язок амплітуди шуму з дисперсією складу, порівняння з кінетичним Монте-Карло (рівн. (5)–(7)) і приклад зародження та розпаду в метастабільному твердому розчині. Розрахунки на ГЦК-ґратці. → розділи i, ii, iii, v, vii, ix.</span></li>
+          <li>SKMF — сайт моделі, сторінка <em>Short description of the model</em>. <a href="https://skmf.eu/skmf/" target="_blank" rel="noopener">skmf.eu/skmf</a>
+            <span class="why">Короткий опис моделі від авторів: рівняння балансу потоків, частота обміну Γ = Γ₀·exp(−Ê/k<sub>B</sub>T) через параметр регулярного розчину V і асиметрію дифузії M, шум з амплітудою A<sub>n</sub>/√dt; там само відкритий код (Downloads) і демонстрації. Звірку знакової угоди для Ê описано в розділі iii. → розділи ii, iii, v.</span></li>
+          <li>A. Gusak, T. Zaporozhets, <em>Martin’s kinetic mean-field model revisited — frequency noise approach versus Monte Carlo</em>, Metallofiz. Noveishie Tekhnol. <b>40</b>(11), 1415–1435 (2018). <a href="http://eprints.cdu.edu.ua/2132/1/MFiNT.40.1415.pdf" target="_blank" rel="noopener">eprints.cdu.edu.ua/2132</a> · <a href="https://doi.org/10.15407/mfint.40.11.1415" target="_blank" rel="noopener">doi:10.15407/mfint.40.11.1415</a>
+            <span class="why">Кінетична модель середнього поля Мартіна (1990) і її тривимірне узагальнення (розд. 1, с. 1416–1417, рівн. (3)–(5)); умова рівноваги через рівність хімічних потенціалів (розд. 2, с. 1418–1419, рівн. (6)–(10)); строге доведення, що без шуму модель лише зменшує вільну енергію і не може описати подолання бар’єра, зокрема зародження (розд. 3, с. 1419–1421); шум частот обміну з амплітудою A<sub>n</sub> (розд. 4, с. 1421–1422, рівн. (13)–(15)); флуктуації складу в ГЦК-розчині з ненульовою енергією змішування та порівняння з Монте-Карло (розд. 5, с. 1423–1433). → розділи i, iv, v, vii.</span></li>
+          <li>V. M. Pasichna, N. V. Storozhuk, A. M. Gusak, <em>Incubation time at decomposition of solid solution — stochastic kinetic mean-field versus Monte Carlo simulation</em>, Ukr. J. Phys. <b>65</b>(6), 488–499 (2020). <a href="https://ujp.bitp.kiev.ua/index.php/ujp/article/download/2019572/1621" target="_blank" rel="noopener">ujp.bitp.kiev.ua (PDF)</a> · <a href="https://doi.org/10.15407/ujpe65.6.488" target="_blank" rel="noopener">doi:10.15407/ujpe65.6.488</a>
+            <span class="why">Зародження в пересиченому регулярному твердому розчині на ГЦК-ґратці. Рівняння SKMF і шум (розд. 4.1, с. 495–496); час інкубації від амплітуди шуму: ln τ приблизно лінійний за 1/A<sub>n</sub><sup>2</sup> (розд. 4.2, с. 496); від пересичення за різних температур: ln τ лінійний за оберненим квадратом пересичення, як у класичній теорії зародження (розд. 4.3, с. 496–497); збіг із Монте-Карло після екстраполяції за амплітудою шуму (розд. 5, с. 497). → розділи v, vii, viii.</span></li>
+          <li>D. M. Fenech, M. O. Pasichnyy, A. M. Gusak, <em>Nucleation in metastable solid solution — stochastic kinetic mean field approach versus classical nucleation theory</em>, Вісник Черкаського університету. Сер. «Фізико-математичні науки», № 1, 60–67 (2018). <a href="http://eprints.cdu.edu.ua/6127/1/%D0%A4%D1%96%D0%B7%D0%B8%D0%BA%D0%B0%20%D0%90.%D0%9C.%D0%93%D1%83%D1%81%D0%B0%D0%BA%20%281%29.pdf" target="_blank" rel="noopener">eprints.cdu.edu.ua/6127</a> · <a href="https://doi.org/10.31651/2076-5851-2018-1-60-67" target="_blank" rel="noopener">doi:10.31651/2076-5851-2018-1-60-67</a>
+            <span class="why">Рівняння SKMF і шум (розд. 2, с. 62); критерій зародження за середньою концентрацією в 13-вузлових кластерах (розд. 3, с. 62); час інкубації від амплітуди шуму (п. 3.1, с. 63) і від пересичення (п. 3.2, с. 63–64); порівняння з класичною теорією зародження (розд. 4, с. 64). → розділи v, vii, viii.</span></li>
+          <li>T. V. Zaporozhets, A. Taranovskyy, G. Jáger, A. M. Gusak, Z. Erdélyi, J. J. Tomán, <em>The effect of introducing stochasticity to kinetic mean-field calculations: Comparison with lattice kinetic Monte Carlo in case of regular solid solutions</em>, Comput. Mater. Sci. <b>171</b>, 109251 (2020). <a href="http://eprints.cdu.edu.ua/2226/13/commat_proof%20%281%29.pdf" target="_blank" rel="noopener">eprints.cdu.edu.ua/2226</a> · <a href="https://doi.org/10.1016/j.commatsci.2019.109251" target="_blank" rel="noopener">doi:10.1016/j.commatsci.2019.109251</a>
+            <span class="why">У репозитарії — авторська коректура статті. Зв’язок амплітуди шуму з числом копій канонічного ансамблю (розд. 2, с. 2, рівн. (9)); порівняння флуктуацій складу в SKMF з усередненим кінетичним Монте-Карло для регулярних твердих розчинів на ГЦК-ґратці (розд. 4, с. 4–5, рис. 1–4) — підстава для того, що A<sub>n</sub> є параметром, який узгоджують із Монте-Карло. → розділи v, ix.</span></li>
+        </ol>
+      </section>
+    </article>
+  </div>
+</div>
+
+</div>
+<script src="../js/rotator-video.js"></script>
+<script src="../js/models/model-4_2-skmf.js"></script>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

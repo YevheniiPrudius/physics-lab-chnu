@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Розпад сплаву через вакансії у 3D · лабораторія</title>
+<!-- meta:start -->
+<meta name="description" content="Проста кубічна ґратка: біконтинуальна структура, коалесценція Np ∝ t−1, бінодаль за даними Монте-Карло проти середнього поля, сегрегація вакансій.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Віртуальна лабораторія · Термодинаміка і кінетика">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Розпад сплаву через вакансії у 3D · лабораторія">
+<meta property="og:description" content="Проста кубічна ґратка: біконтинуальна структура, коалесценція Np ∝ t−1, бінодаль за даними Монте-Карло проти середнього поля, сегрегація вакансій.">
+<meta property="og:url" content="https://physlab-chnu.netlify.app/models/model-8_2-vacancy-decomposition-3d.html">
+<meta property="og:image" content="https://physlab-chnu.netlify.app/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- meta:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/models/model-8_2-vacancy-decomposition-3d.css">
+</head>
+<body>
+<div class="app">
+<nav class="top-nav">
+  <a class="home-link" href="../index.html" aria-label="Повернутися на головну сторінку">← На головну</a>
+  <div class="top-nav-tabs" aria-label="Перемикання сторінок моделі">
+    <button id="tab-sim" class="active" data-page="sim"><span class="nav-title">Симуляція</span></button>
+    <button id="tab-docs" data-page="docs"><span class="nav-title">Документація</span></button>
+  </div>
+</nav>
+
+<div class="page active" id="page-sim">
+
+<header>
+  <div class="title-block">
+    <h1>Розпад сплаву через вакансії у 3D · <em>кінетичне Монте-Карло моделі ABV на простій кубічній ґратці</em></h1>
+    <p class="subtitle">ІНТЕРАКТИВНА ЛАБОРАТОРІЯ · 3D ІЗІНГ З ВАКАНСІЯМИ · БІНОДАЛЬ ЗА ДАНИМИ МОНТЕ-КАРЛО (Т<sub>c</sub> = 4.5115 J) · БІКОНТИНУАЛЬНА СТРУКТУРА, ЗАРОДЖЕННЯ, КОАЛЕСЦЕНЦІЯ N<sub>p</sub> ∝ t<sup>−1</sup> · ПАСТКИ ДЛЯ ВАКАНСІЙ · ПРЯМИЙ ОБМІН · СЕРЕДНЄ ПОЛЕ ПРОТИ МОНТЕ-КАРЛО</p>
+  </div>
+  <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusLabel">PAUSE</span></div>
+</header>
+
+<div class="panels">
+
+  <div class="panel spin-panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">i.</span><span id="latTitle">ґратка</span> <span id="latSub" style="font-family:var(--font-display);font-style:italic;color:var(--text-dim);text-transform:none;letter-spacing:0;"></span></div>
+      <div class="panel-header-right">
+        <div class="view-toggle" id="latView"><button data-v="vol" class="active">Об'єм</button><button data-v="slice">Шар</button></div>
+        <div class="walk-legend" id="latLegend"></div>
+        <label class="walk-legend" style="cursor:pointer;" id="trailBox"><input type="checkbox" id="showTrail" checked style="accent-color:var(--accent);"> шлях вакансії</label>
+        <button class="icon-btn" id="pngLatBtn">↓ PNG</button>
+      </div>
+    </div>
+    <div class="lat-stage" id="latStage">
+      <canvas class="spin-canvas" id="latCanvas" style="height:520px;" hidden></canvas>
+      <canvas class="spin-canvas vol-canvas" id="volCanvas" style="height:480px;"></canvas>
+      <canvas class="vol-overlay" id="volOverlay"></canvas>
+    </div>
+    <div class="vol-bar" id="volBar">
+      <span class="vol-bar-label">показати</span>
+      <div class="view-toggle" id="volShow"><button data-v="both">обидва</button><button data-v="A" class="active">атоми A</button><button data-v="B">атоми B</button><button data-v="vac">лише вакансії</button></div>
+      <label class="vol-bar-auto"><input type="checkbox" id="volCut" style="accent-color:var(--accent);"> розріз навпіл</label>
+      <label class="vol-bar-auto" title="Не показувати атоми, що мають менше двох сусідів свого сорту (розчинені атоми й пари), — лишаються виділення"><input type="checkbox" id="volSol" style="accent-color:var(--accent);"> лише скупчення</label>
+      <span class="vol-bar-note" id="volNote"></span>
+      <label class="vol-bar-auto"><input type="checkbox" id="volAuto" checked style="accent-color:var(--accent);"> обертати</label>
+    </div>
+    <div class="vol-bar" id="sliceBar" hidden>
+      <span class="vol-bar-label">шар</span>
+      <input type="range" id="z_slider" min="0" max="63" step="1" value="32" style="flex:1;max-width:280px;">
+      <span class="vol-bar-note" id="sliceNote">z = 32</span>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">ii.</span>керування</div></div>
+      <div class="panel-body">
+        <div class="button-row">
+          <button class="primary" id="startBtn">▶ Старт</button>
+          <button id="pauseBtn">‖ Пауза</button>
+          <button class="danger" id="resetBtn">↻ Скинути</button>
+          <button id="csvBtn">↓ CSV</button>
+        </div>
+        <div class="select-group" style="margin-top:14px;"><label>Сценарій</label><div id="scenMount"></div></div>
+        <p class="mode-note" id="modeNote"></p>
+
+        <div class="controls-grid" style="margin-top:18px;">
+          <div>
+            <div class="select-group"><label>Механізм дифузії</label>
+              <div class="view-toggle" id="mechToggle"><button data-m="vac" class="active">Через вакансію</button><button data-m="kaw">Прямий обмін A↔B</button></div>
+            </div>
+            <div class="select-group" id="rateGroup"><label>Частоти стрибків</label>
+              <div class="view-toggle" id="rateToggle"><button data-r="metro" class="active">Метрополіс</button><button data-r="bond">Розірвані зв'язки</button></div>
+            </div>
+            <div class="select-group"><label>Початковий стан</label>
+              <div class="view-toggle" id="startToggle"><button data-s="random" class="active">Загартований розчин</button><button data-s="slab">Дві фази (смуга)</button></div>
+            </div>
+            <label class="endless-row" id="cmpRow"><input type="checkbox" id="cmpBox" style="accent-color:var(--accent);"> <span><b>Паралельно — прямий обмін</b>: той самий початковий стан, але атоми A і B міняються місцями безпосередньо (Кавасакі); порівняння за однакової кількості стрибків на атом. У вигляді «Шар» видно обидві моделі поруч</span></label>
+          </div>
+          <div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="T">T/T<sub>c</sub> · температура</span><span class="value" id="T_val">0.60</span></div>
+              <input type="range" id="T_slider" min="0.3" max="1.5" step="0.01" value="0.6">
+            </div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="c">c · частка атомів A</span><span class="value" id="c_val">0.50</span></div>
+              <input type="range" id="c_slider" min="0.02" max="0.98" step="0.01" value="0.5">
+            </div>
+            <div class="slider-block">
+              <div class="slider-label"><span class="name" data-info="L">L · розмір ґратки</span><span class="value" id="L_val">42</span></div>
+              <input type="range" id="L_slider" min="16" max="64" step="2" value="42">
+            </div>
+            <div class="slider-block" id="blk_nV">
+              <div class="slider-label"><span class="name" data-info="nV">N<sub>V</sub> · кількість вакансій</span><span class="value" id="nV_val">4</span></div>
+              <input type="range" id="nV_slider" min="0" max="5" step="1" value="2">
+            </div>
+            <div class="slider-block" id="blk_a">
+              <div class="slider-label"><span class="name" data-info="a">a · асиметрія зв'язків</span><span class="value" id="a_val">0</span></div>
+              <input type="range" id="a_slider" min="-0.5" max="0.5" step="0.05" value="0">
+            </div>
+            <div class="slider-block" id="blk_nu">
+              <div class="slider-label"><span class="name" data-info="nu"><span class="greek">ν</span><sub>A</sub>/<span class="greek">ν</span><sub>B</sub> · відношення частот спроб</span><span class="value" id="nu_val">1</span></div>
+              <input type="range" id="nu_slider" min="0" max="6" step="1" value="3">
+            </div>
+          </div>
+        </div>
+        <div class="time-controls">
+          <div class="select-group"><label>Вісь графіків</label>
+            <div class="view-toggle" id="axisToggle"><button data-x="t" class="active">час t</button><button data-x="n">стрибки на атом n</button></div>
+          </div>
+          <div class="slider-block">
+            <div class="slider-label"><span class="name" data-info="speed">швидкість часу</span><span class="value" id="speed_val">1×</span></div>
+            <input type="range" id="speed_slider" min="0" max="6" step="1" value="3">
+          </div>
+        </div>
+        <div class="progress-line" id="progressLine">—</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><span class="num">iii.</span>спостереження</div></div>
+      <div class="panel-body">
+        <div class="stat-grid" id="statGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-two">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">iv.</span><span id="pdTitle">фазова діаграма</span></div>
+        <div class="panel-header-right"><button class="icon-btn" id="pngPdBtn">↓ PNG</button></div>
+      </div>
+      <canvas class="graph-canvas" id="pdGraph" style="height:330px;cursor:crosshair;"></canvas>
+      <div class="legend graph-legend" id="pdLegend"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="num">v.</span><span id="kinTitle">кінетика</span></div>
+        <div class="panel-header-right">
+          <div class="view-toggle" id="kinToggle"><button data-v="ell" class="active">ℓ(n)</button><button data-v="R">R̄, N<sub>p</sub></button></div>
+          <button class="icon-btn" id="pngKinBtn">↓ PNG</button>
+        </div>
+      </div>
+      <canvas class="graph-canvas" id="kinGraph" style="height:330px;"></canvas>
+      <div class="legend graph-legend" id="kinLegend"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="num">vi.</span><span id="vTitle">матриця і вакансії</span></div>
+      <div class="panel-header-right">
+        <div class="view-toggle" id="vToggle"><button data-v="sat" class="active">склад матриці</button><button data-v="vac">де вакансії</button></div>
+        <button class="icon-btn" id="pngVBtn">↓ PNG</button>
+      </div>
+    </div>
+    <canvas class="graph-canvas" id="vGraph" style="height:280px;"></canvas>
+    <div class="legend graph-legend" id="vLegend"></div>
+    <div class="panel-body" style="padding:14px 18px 6px;">
+      <table class="check-table">
+        <thead><tr><th>перевірка</th><th>виміряно</th><th>теорія</th><th>зміст</th></tr></thead>
+        <tbody id="checkBody"><tr><td colspan="4">—</td></tr></tbody>
+      </table>
+    </div>
+    <div class="panel-body" style="padding:6px 18px 14px;font-size:11.5px;color:var(--text-mute);line-height:1.6;" id="checkCaption"></div>
+  </div>
+
+</div>
+</div>
+
+<div class="page" id="page-docs">
+  <div class="docs-layout">
+    <aside class="docs-toc">
+      <div class="docs-toc-title">Зміст</div>
+      <ul class="docs-toc-list" id="docsTocList">
+        <li><a href="#sec-what"><span class="roman">i.</span>Що описує модель</a></li>
+        <li><a href="#sec-energy"><span class="roman">ii.</span>Енергія на кубічній ґратці</a></li>
+        <li><a href="#sec-pd"><span class="roman">iii.</span>Фазова діаграма без точного розв'язку</a></li>
+        <li><a href="#sec-mf"><span class="roman">iv.</span>Середнє поле проти Монте-Карло</a></li>
+        <li><a href="#sec-mech"><span class="roman">v.</span>Механізми і час</a></li>
+        <li><a href="#sec-stages"><span class="roman">vi.</span>Розпад у трьох вимірах</a></li>
+        <li><a href="#sec-vac"><span class="roman">vii.</span>Роль вакансії</a></li>
+        <li><a href="#sec-meas"><span class="roman">viii.</span>Що вимірюється</a></li>
+        <li><a href="#sec-exp"><span class="roman">ix.</span>Досліди</a></li>
+        <li><a href="#sec-params"><span class="roman">x.</span>Параметри</a></li>
+        <li><a href="#sec-limits"><span class="roman">xi.</span>Обмеження</a></li>
+        <li><a href="#sec-refs"><span class="roman">xii.</span>Джерела</a></li>
+      </ul>
+    </aside>
+    <article class="docs-content">
+      <h1>Розпад сплаву через вакансії у 3D · <em>кінетичне Монте-Карло моделі ABV на простій кубічній ґратці</em></h1>
+      <p class="lede">Той самий сплав A–B, що розпадається на дві фази через стрибки атомів у сусідні вакансії, але тепер на простій кубічній ґратці з шістьма сусідами. Розмірність змінює саму морфологію розпаду: при складі, близькому до рівного, фази не утворюють окремих острівців, як у моделі 8.1, а зростаються у дві переплетені суцільні мережі, і кількість виділень під час коалесценції спадає за іншим законом. Точного розв'язку для тривимірної ґратки немає, тож еталоном рівноваги слугують високоточні числові розрахунки, а поруч показано, що дало б для тієї самої задачі наближення середнього поля — те саме, на якому побудовано модель 4.3.</p>
+
+      <section id="sec-what">
+        <h2><span class="roman">i.</span>Що описує модель</h2>
+        <p>Проста кубічна ґратка L × L × L (будь-яке парне L від 16 до 64, за замовчуванням 42) з періодичними межами. Кожен вузол — атом A, атом B або вакансія V; склад і кількість вакансій сталі. Атоми рухаються лише стрибками в сусідню вакансію (кінетичне Монте-Карло без відмов) або — для порівняння — прямим обміном сусідніх A і B.</p>
+        <ul class="bullet-list">
+          <li><b>Загартований розчин</b> — атоми розставлені випадково (рівновага при T = ∞).</li>
+          <li><b>Дві фази (пластина)</b> — пластина фази A з двома плоскими межами x = const; обидві фази одразу мають еталонний рівноважний склад, але рівноважні кореляції встановлюються під час прогону.</li>
+        </ul>
+        <p>Відмінності від суміжних моделей: 8.1 — та сама фізика у 2D, де бінодаль відома точно і розрахунок швидший; 4.3 — тривимірна морфологія розпаду в стохастичному середньому полі (SKMF) з прямим обміном. Тут — атомістичне Монте-Карло з вакансіями, тобто без наближення середнього поля і з реальним механізмом дифузії.</p>
+      </section>
+
+      <section id="sec-energy">
+        <h2><span class="roman">ii.</span>Енергія на кубічній ґратці</h2>
+        <div class="formula-block" data-tex="E=\sum_{\langle ij\rangle}\varepsilon_{X_iX_j},\qquad \varepsilon_{AA}=-2J(1-a),\quad \varepsilon_{BB}=-2J(1+a),\quad \varepsilon_{AB}=\varepsilon_{XV}=0."></div>
+        <p>Як і у 2D, для атомів (s = ±1) енергія зв'язку −J + aJ(s<sub>i</sub> + s<sub>j</sub>) − J s<sub>i</sub>s<sub>j</sub>, тож без вакансій це модель Ізінга з J = (2ε<sub>AB</sub> − ε<sub>AA</sub> − ε<sub>BB</sub>)/4 = 1 і полем Z a J = 6aJ на вузол, яке за сталого складу лише зсуває енергію. Енергія утворення вакансії в чистій фазі X: атом забирають з об'єму (−Zε<sub>XX</sub>) і ставлять на злам поверхні (+(Z/2)ε<sub>XX</sub>):</p>
+        <div class="formula-block" data-tex="E_f^X=-\tfrac Z2\,\varepsilon_{XX}=-3\varepsilon_{XX},\qquad E_f^A-E_f^B=-12aJ."></div>
+      </section>
+
+      <section id="sec-pd">
+        <h2><span class="roman">iii.</span>Фазова діаграма без точного розв'язку</h2>
+        <p>Тривимірну модель Ізінга не розв'язано аналітично. Критичну точку простої кубічної ґратки знайдено чисельно з дуже високою точністю: K<sub>c</sub> = J/k<sub>B</sub>T<sub>c</sub> = 0.2216544 (Талапов і Бльоте, 1996; пізніший розрахунок Ференберга, Сюй і Ландау дав 0.221654626), тобто <b>k<sub>B</sub>T<sub>c</sub> = 4.5115 J</b>.</p>
+        <p>Бінодаль c<sub>±</sub> = (1 ± m<sub>0</sub>)/2 будується з еталонної спонтанної намагніченості m<sub>0</sub>(T), складеної з двох частин:</p>
+        <ul class="bullet-list">
+          <li><b>0.74 T<sub>c</sub> &lt; T &lt; T<sub>c</sub></b> — апроксимація Талапова–Бльоте їхніх даних Монте-Карло (чинна при 0.0005 &lt; t &lt; 0.26):</li>
+        </ul>
+        <div class="formula-block" data-tex="m_0=t^{\beta}\bigl(a_0-a_1t^{\theta}-a_2t\bigr),\quad t=1-\frac{K_c}{K},\quad \beta=0.32694,\ \theta=0.50842,\ a_0=1.69190,\ a_1=0.34358,\ a_2=0.42572."></div>
+        <ul class="bullet-list">
+          <li><b>T ≤ 0.74 T<sub>c</sub></b> — наш розрахунок кластерним алгоритмом Вольфа (L = 48, крок 0.02 T<sub>c</sub>, лінійна інтерполяція). У перекритті 0.74–0.86 T<sub>c</sub> він збігається з апроксимацією в межах 2.5·10<sup>−4</sup>, а при T ≤ 0.5 T<sub>c</sub> — з низькотемпературним рядом m<sub>0</sub> = 1 − 2u³ − 12u⁵ + … (u = e<sup>−4K</sup>; перші члени — від перевернутого спіна, що розриває 6 зв'язків, і пари сусідніх, що розривають 10).</li>
+        </ul>
+        <p>Отже, це еталон <em class="acc">з чисельною похибкою ~10<sup>−4</sup></em>, а не точна формула, і — як у 8.1 — для моделі без вакансій. У сценаріях c<sub>V</sub> ≤ 2.4·10<sup>−4</sup>; найбільше можливе в інтерфейсі значення 32/32³ ≈ 10<sup>−3</sup>.</p>
+        <p>Спінодаль, як і в 8.1, показано лише як орієнтир середнього поля, перемасштабований до справжнього T<sub>c</sub>.</p>
+      </section>
+
+      <section id="sec-mf">
+        <h2><span class="roman">iv.</span>Середнє поле проти Монте-Карло</h2>
+        <p>У наближенні середнього поля (Брегг–Вільямс; так само рівновагу описують KMF і SKMF — моделі 4.2, 4.3) кожен атом відчуває середній склад сусідів:</p>
+        <div class="formula-block" data-tex="m=\tanh\frac{ZJ\,m}{k_BT},\qquad k_BT_c^{MF}=ZJ=6J\approx1.33\,k_BT_c ."></div>
+        <p>Середнє поле нехтує флуктуаціями і кореляціями, тож завищує T<sub>c</sub> на третину (у 2D — на 76 %, 4J проти 2.269J). На фазовій діаграмі видно обидві бінодалі. Сценарій «Де помиляється середнє поле» ставить сплав 50/50 при 1.15 T<sub>c</sub>: за середнім полем він глибоко у двофазній області, а насправді стійкий.</p>
+      </section>
+
+      <section id="sec-mech">
+        <h2><span class="roman">v.</span>Механізми і час</h2>
+        <p>Частоти стрибків у вакансію — як у моделі 8.1: Метрополіс w = ν<sub>X</sub> min(1, e<sup>−βΔE</sup>) або розірвані зв'язки w = ν<sub>X</sub> exp(βΣε). Обидва правила задовольняють детальний баланс з тим самим розподілом Больцмана. Алгоритм — Bortz–Kalos–Lebowitz / Ґіллеспі: шість частот на вакансію, Δt = −ln U/R<sub>tot</sub>; після стрибка частоти перераховуються для вакансій на відстані ≤ 3 від змін. Прямий обмін — Кавасакі з Метрополісом, час у кроках МК.</p>
+        <p>Графіки можна будувати від часу t (закони LSW сформульовано для t) або від n — переміщень на атом (спільна шкала для порівняння механізмів; паралельний прямий обмін показано лише на ній). У режимі порівняння вакансійна модель чекає, доки прямий обмін її наздожене за n.</p>
+      </section>
+
+      <section id="sec-stages">
+        <h2><span class="roman">vi.</span>Розпад у трьох вимірах</h2>
+        <p><b>Біконтинуальна структура.</b> Для c ≈ ½ обидві фази в 3D одночасно утворюють суцільні мережі, що пронизують увесь куб у всіх трьох напрямках. У 2D обидві фази можуть бути зв'язними хіба що вздовж одного напрямку (як смуги на періодичній площині), а наскрізна в обох напрямках мережа однієї фази відрізає іншу на острови. Масштаб ℓ росте як t<sup>1/3</sup> на пізній стадії (Хьюз, 1986).</p>
+        <p><b>Коалесценція виділень.</b> За Ліфшицем–Сльозовим–Вагнером R̄³ − R̄<sub>0</sub>³ ∝ t і c<sub>m</sub> − c<sub>eq</sub> ∝ t<sup>−1/3</sup>. Частка об'єму виділень стала, тож</p>
+        <div class="formula-block" data-tex="N_p\propto\bar R^{-3}\propto t^{-1}\quad(d=3),\qquad\text{тоді як у 2D}\quad N_p\propto t^{-2/3}."></div>
+        <p>На кубі 64³ виділення ще малі (R̄ ~ 2 вузли при n ~ 200), тож видно лише ранню частину коалесценції, і ефективні показники далекі від асимптотичних.</p>
+      </section>
+
+      <section id="sec-vac">
+        <h2><span class="roman">vii.</span>Роль вакансії</h2>
+        <p>Вакансія і тут проводить непропорційно багато часу на міжфазних межах і біля домішок. При a &gt; 0 вона збирається у виділеннях (енергія утворення там нижча на 12aJ), при a &lt; 0 — у матриці. В атомістичних розрахунках сплавів Fe–Cu (Soisson, Fu 2007) пастка вакансій робить кластери рухливими й прискорює коалесценцію; у цій спрощеній моделі на кубі 64³ ефект на кількість виділень помітно слабший, ніж у 2D (розділ x). Рухливість кластерів окремо не вимірюється.</p>
+        <p>Рівноважна сегрегація має точне значення. Для оточення з Z однакових атомів і співіснування фаз (μ<sub>A</sub> − μ<sub>B</sub> = 2ZaJ):</p>
+        <div class="formula-block" data-tex="\frac{P(V|6A)/P(A|6A)}{P(V|6B)/P(B|6B)}=e^{Z\beta(\varepsilon_{AA}-\varepsilon_{BB})-\beta(\mu_A-\mu_B)}=e^{2ZaJ/k_BT}=e^{12aJ/k_BT}."></div>
+        <p>Це відношення нормованих збагачень, а не повних концентрацій вакансій у фазах; воно точне в межі малих c<sub>V</sub> і лише при рівноважному співіснуванні фаз.</p>
+      </section>
+
+      <section id="sec-meas">
+        <h2><span class="roman">viii.</span>Що вимірюється</h2>
+        <ul class="bullet-list">
+          <li><b>ℓ</b> — 2π/⟨k⟩ за сферично усередненим структурним фактором (3D-ШПФ, k ≤ π/2).</li>
+          <li><b>Виділення</b> — 6-зв'язні кластери меншості з ≥ 10 атомів (у 3D тепловий кластер з 5 атомів — звичайна флуктуація розчину); R̄ = ⟨(3n/4π)<sup>1/3</sup>⟩.</li>
+          <li><b>c<sub>m</sub></b> — частка меншості поза такими кластерами: геометрична характеристика, наближено — склад матриці для розріджених виділень; вище T<sub>c</sub> — склад усього розчину. Обмеження: тепловий кластер з 10 атомів теж вважається «виділенням», два виділення, з'єднані містком, — одним, поріг впливає на N<sub>p</sub>, R̄ і c<sub>m</sub>, а атоми більшості всередині виділень не вилучаються зі знаменника (неважливо для майже чистих виділень, помітно ближче до T<sub>c</sub>). R̄ — еквівалентний сферичний радіус за кількістю атомів, а не виміряний геометричний.</li>
+          <li><b>Склад фаз</b> — частка A у «глибинних» вузлах: поле згладжено кубом 5³, вузол глибинний, якщо в кубі 5³ довкола нього мітка всюди однакова; середнє за останні 30 % прогону з вагою часу перебування 1/R<sub>tot</sub>. Знімки беруться нерівномірно (за приростом n і часом роботи сторінки), тож це оцінка часового середнього лише в стаціонарному режимі, а не точний часовий інтеграл.</li>
+          <li><b>Де вакансії</b> — частки часу в оточеннях 6A, 6B і змішаному та частки таких оточень серед атомів.</li>
+        </ul>
+        <p>Вигляд «Об'єм» показує атоми одного сорту кулями (решта прихована), вакансії — темними порожніми кільцями, шлях вакансії №1 — червоною лінією; «розріз навпіл» ховає половину куба x ≥ L/2. Вигляд «Шар» — переріз z = const (у режимі порівняння — обидві моделі поруч).</p>
+      </section>
+
+      <section id="sec-exp">
+        <h2><span class="roman">ix.</span>Досліди</h2>
+        <ul class="bullet-list">
+          <li><b>Біконтинуальна структура.</b> «Спінодальний розпад»: перемикайте «атоми A» / «атоми B» — обидві фази суцільні. Порівняйте з 8.1.</li>
+          <li><b>N<sub>p</sub> ∝ t<sup>−1</sup>.</b> «Виділення»: після максимуму кількість виділень спадає; нахил на графіку v поступово наближається до −1, але на 64³ лише починає до нього підходити.</li>
+          <li><b>Середнє поле.</b> «Де помиляється середнє поле»: при 1.15 T<sub>c</sub> ℓ не росте; клікніть на діаграмі між двома бінодалями при інших c.</li>
+          <li><b>Сегрегація вакансій.</b> «Двофазна рівновага»: відношення збагачень має збігтися з e<sup>12a/k<sub>B</sub>T</sup>; змінюйте a і T у режимі «Дві фази».</li>
+        </ul>
+      </section>
+
+      <section id="sec-params">
+        <h2><span class="roman">x.</span>Параметри</h2>
+        <table class="data-table">
+          <thead><tr><th>параметр</th><th>значення</th><th>зміст</th></tr></thead>
+          <tbody>
+            <tr><td>T/T<sub>c</sub></td><td>0.3 – 1.5</td><td>температура, T<sub>c</sub> = 4.5115 J/k<sub>B</sub></td></tr>
+            <tr><td>c</td><td>0.02 – 0.98</td><td>частка атомів A</td></tr>
+            <tr><td>L</td><td>16 – 64 (парні), типово 42</td><td>куб L³, періодичні межі; для L ≠ 2<sup>k</sup> структурний фактор — пряме ДПФ</td></tr>
+            <tr><td>N<sub>V</sub></td><td>1 – 32</td><td>кількість вакансій</td></tr>
+            <tr><td>a</td><td>−0.5 – +0.5</td><td>асиметрія зв'язків; J від неї не залежить</td></tr>
+            <tr><td>ν<sub>A</sub>/ν<sub>B</sub></td><td>0.1 – 10</td><td>відношення частот спроб; ν<sub>A</sub> = 1</td></tr>
+            <tr><td>тривалість</td><td>без обмежень</td><td>розрахунок триває до «Паузи»</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="sec-limits">
+        <h2><span class="roman">xi.</span>Обмеження</h2>
+        <ul class="bullet-list">
+          <li><b>Еталон, а не точний розв'язок.</b> Бінодаль — чисельна (Монте-Карло), з похибкою ~10<sup>−4</sup>, і для моделі без вакансій.</li>
+          <li><b>Малий куб.</b> 64³ — це лише 64 вузли вздовж ребра: пізня стадія коалесценції, де виконуються асимптотичні закони, тут недосяжна.</li>
+          <li><b>Швидкість.</b> Один стрибок на атом на 64³ — це 2.6·10<sup>5</sup> стрибків; браузер рахує близько мільйона стрибків за секунду.</li>
+          <li><b>Проста кубічна ґратка</b> і взаємодія лише найближчих сусідів; реальні метали мають ОЦК або ГЦК ґратку, а виділення — пружні напруження.</li>
+          <li><b>Стала кількість вакансій</b>, без джерел і стоків.</li>
+        </ul>
+      </section>
+
+      <section id="sec-refs">
+        <h2><span class="roman">xii.</span>Джерела</h2>
+        <ol class="refs">
+          <li>A. L. Talapov, H. W. J. Blöte, <em>The magnetization of the 3D Ising model</em>, J. Phys. A <b>29</b>, 5727 (1996). <a href="https://doi.org/10.1088/0305-4470/29/17/042" target="_blank" rel="noopener">doi:10.1088/0305-4470/29/17/042</a> · <a href="https://arxiv.org/abs/cond-mat/9603013" target="_blank" rel="noopener">arXiv:cond-mat/9603013</a>
+            <span class="why">K<sub>c</sub> і апроксимація m<sub>0</sub>(T) простої кубічної моделі Ізінга — еталон бінодалі.</span></li>
+          <li>A. M. Ferrenberg, J. Xu, D. P. Landau, <em>Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model</em>, Phys. Rev. E <b>97</b>, 043301 (2018). <a href="https://doi.org/10.1103/PhysRevE.97.043301" target="_blank" rel="noopener">doi:10.1103/PhysRevE.97.043301</a>
+            <span class="why">Уточнене K<sub>c</sub> = 0.221654626.</span></li>
+          <li>U. Wolff, <em>Collective Monte Carlo updating for spin systems</em>, Phys. Rev. Lett. <b>62</b>, 361 (1989). <a href="https://doi.org/10.1103/PhysRevLett.62.361" target="_blank" rel="noopener">doi:10.1103/PhysRevLett.62.361</a>
+            <span class="why">Кластерний алгоритм, яким пораховано еталон нижче 0.74 T<sub>c</sub>.</span></li>
+          <li>A. B. Bortz, M. H. Kalos, J. L. Lebowitz, J. Comput. Phys. <b>17</b>, 10 (1975). <a href="https://doi.org/10.1016/0021-9991(75)90060-1" target="_blank" rel="noopener">doi:10.1016/0021-9991(75)90060-1</a>
+            <span class="why">Кінетичне Монте-Карло без відмов.</span></li>
+          <li>K. Kawasaki, Phys. Rev. <b>145</b>, 224 (1966). <a href="https://doi.org/10.1103/PhysRev.145.224" target="_blank" rel="noopener">doi:10.1103/PhysRev.145.224</a>
+            <span class="why">Динаміка прямого обміну.</span></li>
+          <li>I. M. Lifshitz, V. V. Slyozov, J. Phys. Chem. Solids <b>19</b>, 35 (1961). <a href="https://doi.org/10.1016/0022-3697(61)90054-3" target="_blank" rel="noopener">doi:10.1016/0022-3697(61)90054-3</a>; C. Wagner, Z. Elektrochem. <b>65</b>, 581 (1961).
+            <span class="why">Теорія коалесценції: R̄³ ∝ t, пересичення ∝ t<sup>−1/3</sup>.</span></li>
+          <li>D. A. Huse, Phys. Rev. B <b>34</b>, 7845 (1986). <a href="https://doi.org/10.1103/PhysRevB.34.7845" target="_blank" rel="noopener">doi:10.1103/PhysRevB.34.7845</a>
+            <span class="why">ℓ ∝ t<sup>1/3</sup> для спінодального розпаду і поправки до нього.</span></li>
+          <li>F. Soisson, G. Martin, Phys. Rev. B <b>62</b>, 203 (2000). <a href="https://doi.org/10.1103/PhysRevB.62.203" target="_blank" rel="noopener">doi:10.1103/PhysRevB.62.203</a>
+            <span class="why">Тривимірне KMC з вакансійним механізмом: від зародження до коалесценції.</span></li>
+          <li>F. Soisson, C.-C. Fu, <em>Cu-precipitation kinetics in α-Fe from atomistic simulations: Vacancy-trapping effects and Cu-cluster mobility</em>, Phys. Rev. B <b>76</b>, 214102 (2007). <a href="https://doi.org/10.1103/PhysRevB.76.214102" target="_blank" rel="noopener">doi:10.1103/PhysRevB.76.214102</a>
+            <span class="why">Пастка вакансій у виділеннях і рухливість кластерів.</span></li>
+          <li>P. Fratzl, O. Penrose, Phys. Rev. B <b>50</b>, 3477 (1994). <a href="https://doi.org/10.1103/PhysRevB.50.3477" target="_blank" rel="noopener">doi:10.1103/PhysRevB.50.3477</a>
+            <span class="why">Вакансійна динаміка проти прямого обміну (2D).</span></li>
+          <li>Z. Erdélyi, M. Pasichnyy, V. Bezpalchuk, J. J. Tomán, B. Gajdics, A. M. Gusak, <em>Stochastic kinetic mean field model</em>, Comput. Phys. Commun. <b>204</b>, 31 (2016). <a href="https://doi.org/10.1016/j.cpc.2016.03.003" target="_blank" rel="noopener">doi:10.1016/j.cpc.2016.03.003</a>
+            <span class="why">SKMF (моделі 4.2, 4.3) — підхід середнього поля, з яким тут порівнюється бінодаль.</span></li>
+        </ol>
+      </section>
+    </article>
+  </div>
+</div>
+
+</div>
+<script src="../js/models/model-8_2-vacancy-decomposition-3d.js"></script>
+<script src="../js/common.js"></script>
+
+</body>
+</html>
